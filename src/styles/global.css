@@ -1,0 +1,76 @@
+@import './tokens.css';
+:root { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .11 0 0 0 0 .07 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+html.lenis, html.lenis body { height: auto; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background-color: var(--paper);
+  /* paper grain: one tiny inline SVG, rasterised once */
+  background-image: var(--grain);
+  font-family: var(--serif);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+:focus-visible { outline: 2px dashed var(--ink); outline-offset: 4px; }
+::selection { background: var(--paper-3); }
+
+h1, h2, h3, .hand { font-family: var(--hand); font-weight: 700; line-height: 1.05; letter-spacing: 0.005em; margin: 0; }
+h2 { font-size: var(--step-3); }
+h3 { font-size: var(--step-1); }
+p { margin: 0; max-width: 62ch; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+.wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+.section { padding-block: var(--section); position: relative; }
+.section--deep { background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 18%, var(--paper-2) 82%, var(--paper) 100%); }
+:where(.kicker, .who, .era, figcaption, dt, .hero-mak-hint, .mak-close, .n) { font-feature-settings: 'calt' 0; }
+.kicker { font-family: var(--hand); font-size: var(--step-1); color: var(--ink-2); display: block; margin-bottom: 0.4rem; }
+.lede { font-size: var(--step-1); line-height: 1.4; }
+.muted { color: var(--ink-2); }
+.stack > * + * { margin-top: var(--space); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* hand-drawn rule and boxes */
+.scribble-rule { height: 10px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C60 3 120 8 200 5 S330 3 398 6' fill='none' stroke='%232a1c12' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; border: 0; margin: 0; }
+.box {
+  border: var(--stroke) solid var(--ink);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  background: color-mix(in oklab, var(--paper) 70%, white);
+}
+
+.btn {
+  --bg: var(--ink);
+  display: inline-flex; align-items: center; gap: 0.5em;
+  padding: 0.7em 1.25em 0.6em;
+  font: 700 var(--step-0) / 1 var(--hand);
+  color: var(--paper); background: var(--bg);
+  border: var(--stroke) solid var(--ink);
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  text-decoration: none; cursor: pointer;
+  transition: transform var(--t-1) var(--ease), box-shadow var(--t-1) var(--ease);
+  box-shadow: 3px 4px 0 var(--ink);
+}
+.btn:hover { transform: translate(-1px, -2px) rotate(-0.6deg); box-shadow: 5px 6px 0 var(--ink); }
+.btn:active { transform: translate(2px, 3px); box-shadow: 0 0 0 var(--ink); }
+.btn--ghost { color: var(--ink); background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Mak: mouth and shout lines follow html[data-shout] */
+.mak { overflow: visible; color: var(--ink); }
+.mak .mak-mouth-open, .mak .mak-shout { opacity: 0; transition: opacity var(--t-1) var(--ease); }
+.mak .mak-hand { transform-origin: 140px 104px; transition: transform var(--t-2) var(--ease); }
+html[data-shout] .mak .mak-mouth-open, html[data-shout] .mak .mak-shout { opacity: 1; }
+html[data-shout] .mak .mak-mouth-closed { opacity: 0; }
+html[data-shout] .mak .mak-hand { transform: rotate(-8deg) translateY(-2px); }
+html[data-shout] .mak .mak-shout { animation: shout 280ms steps(2) 3; }
+@keyframes shout { 50% { transform: translateX(3px); } }

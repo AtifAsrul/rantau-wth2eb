@@ -1,0 +1,80 @@
+---
+import { makSvg } from '../art/mak';
+const kids = [
+  ['Along', 'About', '#about'],
+  ['Angah', 'History', '#history'],
+  ['Alang', 'Vision & Mission', '#vision'],
+  ['Andak', 'Committee', '#committee'],
+  ['Uda', 'Festival Rantau', '#festival'],
+  ['Usu', 'Join us', '#join'],
+];
+---
+<aside class="demo-strip" aria-label="Demo notice">Demo content — fictional organisation</aside>
+<header class="site-header">
+  <a class="logo" href="#top">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v32"/><path d="M8 13c5-4 19-4 24 0-5 3-19 3-24 0z"/><path d="M11 21c3 5 15 5 18 0"/><path d="M13 30c3-3 11-3 14 0"/></g></svg>
+    <span class="hand">rantau<small>uk</small></span><span class="sr-only"> home</span>
+  </a>
+  <button class="mak-btn" type="button" data-mak-open aria-expanded="false" aria-controls="mak-menu">
+    <span class="mak-mini" set:html={makSvg} />
+    <span class="hand mak-btn-label">Menu</span>
+  </button>
+  <div class="mak-menu" id="mak-menu" hidden>
+    <p class="bubble hand" aria-hidden="true">BALIIIK!</p>
+    <nav aria-label="Sections">
+      <ul>
+        {kids.map(([kid, label, href]) => (
+          <li><a href={href}><span class="who">{kid}'s hiding in…</span><span class="hand where">{label}!</span></a></li>
+        ))}
+      </ul>
+    </nav>
+    <button class="mak-close hand" type="button" data-mak-close>Okay, Mak!</button>
+  </div>
+</header>
+
+<script>
+  import { initMakMenu } from '../scripts/mak-menu';
+  initMakMenu();
+</script>
+
+<style>
+  .demo-strip {
+    position: sticky; top: 0; z-index: 60;
+    text-align: center; padding: .35rem 1rem;
+    font: 600 var(--step--1) / 1.2 var(--serif); letter-spacing: .02em;
+    background: var(--ink); color: var(--paper);
+  }
+  .site-header {
+    position: sticky; top: 1.9rem; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .5rem var(--gutter);
+    background: color-mix(in oklab, var(--paper) 88%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  .logo { display: inline-flex; align-items: center; gap: .45rem; text-decoration: none; }
+  .logo svg { width: 2.1rem; }
+  .logo .hand { font-size: 1.8rem; }
+  .logo small { font-size: .55em; margin-left: .15em; vertical-align: super; }
+  .mak-btn { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .6rem .2rem .2rem; background: none; border: 0; color: var(--ink); cursor: pointer; }
+  .mak-mini { width: 3.2rem; display: block; }
+  .mak-btn-label { font-size: 1.35rem; }
+  .mak-menu {
+    position: absolute; right: var(--gutter); top: calc(100% + .25rem);
+    width: min(23rem, calc(100vw - 2 * var(--gutter)));
+    padding: 1.6rem 1.4rem 1.2rem;
+    background: var(--paper); color: var(--ink);
+    border: var(--stroke) solid var(--ink);
+    border-radius: 18px 225px 15px 255px / 255px 15px 225px 18px;
+    box-shadow: 6px 8px 0 var(--ink);
+    transform-origin: 85% 0;
+  }
+  .mak-menu:not([hidden]) { animation: drop var(--t-2) var(--ease); }
+  @keyframes drop { from { transform: translateY(-14px) rotate(-3deg) scale(.96); opacity: 0; } }
+  .bubble { position: absolute; top: -1.3rem; right: 2.5rem; padding: .2rem .8rem; font-size: 1.6rem; background: var(--paper); border: var(--stroke) solid var(--ink); border-radius: 50% 45% 55% 40%; transform: rotate(-4deg); }
+  .mak-menu ul { display: grid; gap: .15rem; }
+  .mak-menu a { display: grid; padding: .35rem .2rem; text-decoration: none; border-bottom: 1px dashed var(--rule); }
+  .mak-menu a:hover .where, .mak-menu a:focus-visible .where { text-decoration: underline wavy 1.5px; text-underline-offset: .2em; }
+  .who { font-size: var(--step--1); color: var(--ink-2); font-style: italic; }
+  .where { font-size: var(--step-2); }
+  .mak-close { margin-top: .9rem; padding: .3rem .8rem; font-size: 1.15rem; background: none; color: var(--ink); border: var(--stroke) solid var(--ink); border-radius: 999px; cursor: pointer; }
+</style>

@@ -1,0 +1,60 @@
+---
+const dialogs = [
+  ['dlg-tickets', 'Early-bird tickets', 'This is a demo: no ticket is sold, no payment is taken, and nothing is booked.', 'Pretend to book'],
+  ['dlg-volunteer', 'Volunteer at the festival', 'This is a demo: no application is sent or stored.', 'Pretend to sign up'],
+  ['dlg-stalls', 'Apply for a stall', 'This is a demo: no stall application is sent or stored.', 'Pretend to apply'],
+  ['dlg-join', 'Join Rantau UK', 'This is a demo: no membership is created and nothing you do here is saved.', 'Pretend to join'],
+];
+---
+{dialogs.map(([id, title, note, action]) => (
+  <dialog id={id} class="dlg box" aria-labelledby={`${id}-t`}>
+    <form method="dialog" class="stack">
+      <h2 id={`${id}-t`} class="hand">{title}</h2>
+      <p class="pick muted" data-pick-out></p>
+      <p>{note}</p>
+      <p class="done hand" role="status" hidden>Siap! Demo done. Nothing was saved.</p>
+      <div class="row">
+        <button class="btn" type="button" data-pretend>{action}</button>
+        <button class="btn btn--ghost" value="close">Close</button>
+      </div>
+    </form>
+  </dialog>
+))}
+<script>
+  document.addEventListener('click', e => {
+    const opener = (e.target as HTMLElement).closest<HTMLElement>('[data-dialog]');
+    if (opener) {
+      const d = document.getElementById(opener.dataset.dialog!) as HTMLDialogElement | null;
+      if (!d) return;
+      d.querySelector<HTMLElement>('[data-pick-out]')!.textContent = opener.dataset.pick ?? '';
+      d.querySelector<HTMLElement>('.done')!.hidden = true;
+      d.showModal();
+      return;
+    }
+    const pretend = (e.target as HTMLElement).closest('[data-pretend]');
+    if (pretend) (pretend.closest('dialog')!.querySelector('.done') as HTMLElement).hidden = false;
+  });
+  // Programme day tabs: arrow keys move between days.
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(root => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const pick = (i: number) => tabs.forEach((t, j) => {
+      t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1;
+      (document.getElementById(t.getAttribute('aria-controls')!) as HTMLElement).hidden = i !== j;
+      if (i === j) t.focus();
+    });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => pick(i));
+      t.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') pick((i + 1) % tabs.length);
+        if (e.key === 'ArrowLeft') pick((i - 1 + tabs.length) % tabs.length);
+      });
+    });
+  });
+</script>
+<style>
+  .dlg { max-width: min(30rem, 92vw); padding: 1.6rem; color: var(--ink); background: var(--paper); }
+  .dlg::backdrop { background: color-mix(in oklab, var(--ink) 45%, transparent); }
+  .dlg h2 { font-size: var(--step-2); }
+  .row { display: flex; gap: .8rem; flex-wrap: wrap; }
+  .done { font-size: var(--step-1); }
+</style>

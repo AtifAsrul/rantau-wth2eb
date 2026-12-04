@@ -1,0 +1,38 @@
+---
+import { makSvg } from '../art/mak';
+import c from '../../content.json';
+const a = c.about;
+---
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="kicker">{a.name} · {a.full_name}</span>
+      <h1 id="hero-title">{a.tagline}</h1>
+      <p class="lede">{a.summary}</p>
+      <div class="ctas">
+        <a class="btn" href={a.hero_cta_primary.href}>{a.hero_cta_primary.label}</a>
+        <a class="btn btn--ghost" href={a.hero_cta_secondary.href}>{a.hero_cta_secondary.label}</a>
+      </div>
+    </div>
+    <button class="hero-mak" type="button" data-mak-open aria-expanded="false" aria-controls="mak-menu">
+      <span class="sr-only">Open the menu: Mak is calling everyone home</span>
+      <span class="hero-mak-art" set:html={makSvg} />
+      <span class="hero-mak-hint hand" aria-hidden="true">tap Mak ↑</span>
+    </button>
+  </div>
+</section>
+<style>
+  .hero { padding-block: clamp(3rem, 8vw, 7rem) var(--section); }
+  .hero-grid { display: grid; gap: 2rem; align-items: end; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); }
+  h1 { font-size: var(--step-4); max-width: 11ch; margin-bottom: 1.4rem; }
+  .lede { margin-bottom: 2rem; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .hero-mak { position: relative; background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; justify-self: center; width: min(100%, 22rem); }
+  .hero-mak-art { display: block; transition: transform var(--t-2) var(--ease); }
+  .hero-mak:hover .hero-mak-art { transform: rotate(-1.5deg) translateY(-3px); }
+  .hero-mak-hint { display: block; text-align: center; font-size: 1.2rem; color: var(--ink-2); margin-top: .3rem; }
+  @media (max-width: 760px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-mak { width: min(55%, 12rem); }
+  }
+</style>

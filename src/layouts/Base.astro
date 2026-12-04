@@ -1,0 +1,37 @@
+---
+import { existsSync } from 'node:fs';
+import '@fontsource-variable/newsreader/wght.css';
+import '@fontsource-variable/newsreader/wght-italic.css';
+import '@fontsource/kalam/700.css';
+import '../styles/global.css';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+// Our own handwriting font is added once scripts/font produces it.
+const hasHand = existsSync('public/fonts/rantau-hand.woff2'); // build runs from the project root
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f2e9d9" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={Astro.site} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {hasHand && <link rel="preload" href="/fonts/rantau-hand.woff2" as="font" type="font/woff2" crossorigin />}
+    {hasHand && <style is:inline set:html="@font-face{font-family:'Rantau Hand';src:url(/fonts/rantau-hand.woff2) format('woff2');font-weight:100 900;font-display:swap}" />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+    <style>
+      .skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; padding: .5rem 1rem; background: var(--ink); color: var(--paper); }
+      .skip:focus { top: 3rem; }
+    </style>
+  </body>
+</html>

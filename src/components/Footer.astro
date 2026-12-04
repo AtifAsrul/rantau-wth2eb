@@ -1,0 +1,32 @@
+---
+import c from '../../content.json';
+const k = c.contact;
+const socials = [['Instagram', k.social.instagram], ['TikTok', k.social.tiktok], ['Facebook', k.social.facebook], ['LinkedIn', k.social.linkedin]];
+---
+<footer class="site-footer" aria-labelledby="contact-title">
+  <div class="wrap contact">
+    <h2 id="contact-title">Say hello</h2>
+    <dl>
+      <div><dt>Email</dt><dd>{k.email}</dd></div>
+      <div><dt>Festival</dt><dd>{k.festival_email}</dd></div>
+      <div><dt>Helpline</dt><dd>{k.helpline}</dd></div>
+      <div><dt>Address</dt><dd>{k.address}</dd></div>
+    </dl>
+    <ul class="socials" aria-label="Social media (demo handles)">
+      {socials.map(([net, handle]) => <li><a href="#" aria-label={`${net} (demo, not a real account): ${handle}`}>{net}: <span>{handle}</span></a></li>)}
+    </ul>
+  </div>
+  <div class="crowd" aria-hidden="true"><canvas data-crowd></canvas></div>
+  <p class="legal">{c.footer.text}</p>
+</footer>
+<style>
+  .site-footer { position: relative; padding-top: var(--section); background: linear-gradient(180deg, var(--paper), var(--paper-2) 60%, var(--paper-3)); }
+  .contact { display: grid; gap: 1.5rem; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 0; }
+  dt { font-family: var(--hand); color: var(--ink-2); }
+  dd { margin: 0; }
+  .socials { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
+  .crowd { height: clamp(14rem, 34vw, 24rem); margin-top: 2rem; }
+  .crowd canvas { width: 100%; height: 100%; display: block; }
+  .legal { max-width: none; text-align: center; padding: 1rem var(--gutter) 1.5rem; font-size: var(--step--1); background: var(--ink); color: var(--paper); }
+</style>

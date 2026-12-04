@@ -1,0 +1,33 @@
+---
+import Prop from './Prop.astro';
+import c from '../../content.json';
+const o = c.optional_extras;
+---
+<section class="section" id="join" aria-labelledby="join-title">
+  <div class="wrap stack">
+    <span class="kicker">Come in, duduk dulu</span>
+    <h2 id="join-title">Get involved</h2>
+    <ul class="testimonials">
+      {o.testimonials.map(t => <li><blockquote class="hand">“{t.quote}”</blockquote><p><strong>{t.name}</strong> · <span class="muted">{t.context}</span></p></li>)}
+    </ul>
+    <div class="join-row">
+      <Prop name="teh-tarik" label="Pull the teh tarik" />
+      <ul class="cards">
+        {o.get_involved.map((g, i) => (
+          <li class="box card"><h3>{g.title}</h3><p>{g.body}</p>
+            <button class="btn btn--ghost" type="button" data-dialog="dlg-join" data-pick={g.title}>{i === 0 ? c.about.hero_cta_secondary.label : 'Tell me more'}</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+<style>
+  .testimonials { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+  .testimonials blockquote { margin: 0 0 .6rem; font-size: var(--step-2); line-height: 1.2; }
+  .join-row { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); gap: 2rem; align-items: center; padding-top: 2rem; }
+  .cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+  .card { padding: 1.2rem; display: grid; gap: .6rem; align-content: start; }
+  .card .btn { justify-self: start; font-size: 1.05rem; }
+  @media (max-width: 760px) { .join-row { grid-template-columns: 1fr; } .join-row :global(.prop) { max-width: 15rem; } }
+</style>

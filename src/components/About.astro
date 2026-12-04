@@ -1,0 +1,42 @@
+---
+import Prop from './Prop.astro';
+import c from '../../content.json';
+const a = c.about;
+---
+<section class="section" id="about" aria-labelledby="about-title">
+  <div class="wrap about">
+    <header class="stack">
+      <span class="kicker">1 · Who we are</span>
+      <h2 id="about-title">{a.name}</h2>
+      <p class="names muted"><span>{a.full_name}</span> · <span lang="ms">{a.full_name_malay}</span></p>
+      <p class="muted">Founded {a.founded} · {a.based_in}</p>
+    </header>
+    <div class="copy stack">
+      <p class="meaning lede">{a.name_meaning}</p>
+      <p>{a.description}</p>
+    </div>
+    <ul class="facts" aria-label="Key facts">
+      {a.key_facts.map(f => <li class="box"><span class="hand fact-v">{f.value}</span><span class="fact-l">{f.label}</span></li>)}
+    </ul>
+    <div class="chapters">
+      <h3>Our {a.chapters.length} chapters</h3>
+      <div class="chapters-row">
+        <Prop name="gasing" label="Spin the gasing" />
+        <ul class="chapter-list">{a.chapters.map(ch => <li>{ch}</li>)}</ul>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .about { display: grid; gap: clamp(2rem, 5vw, 4rem); grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .names { font-style: italic; }
+  .facts { grid-column: 1 / -1; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+  .facts li { padding: 1.1rem 1.2rem; display: grid; gap: .2rem; }
+  .fact-v { font-size: var(--step-3); }
+  .fact-l { color: var(--ink-2); font-size: var(--step--1); }
+  .chapters { grid-column: 1 / -1; }
+  .chapters-row { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 2rem; align-items: center; margin-top: 1rem; }
+  .chapter-list { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .chapter-list li { font-family: var(--hand); font-size: var(--step-1); padding: .25rem .9rem; border: var(--stroke) solid var(--ink); border-radius: 999px 40px 999px 50px; }
+  @media (max-width: 760px) { .about, .chapters-row { grid-template-columns: 1fr; } .chapters-row :global(.prop) { max-width: 16rem; } }
+</style>

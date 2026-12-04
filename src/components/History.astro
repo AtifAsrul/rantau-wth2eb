@@ -1,0 +1,82 @@
+---
+import Prop from './Prop.astro';
+import c from '../../content.json';
+const h = c.history;
+const ms = h.milestones;
+const eras = ['Foundations', 'Foundations', 'Growing up', 'Growing up', 'Looking after', 'Looking after', 'Coming of age', 'Coming of age'];
+const first = String(ms[0].year);
+---
+<section class="section history" id="history" aria-labelledby="history-title">
+  <div class="wrap">
+    <span class="kicker">2 · How we got here</span>
+    <h2 id="history-title">History</h2>
+    <p class="lede intro">{h.intro}</p>
+  </div>
+  <div class="wrap hist" data-history>
+    <div class="year-col">
+      <div class="year-sticky">
+        <span class="era hand" data-era aria-hidden="true">{eras[0]}</span>
+        <Prop name="wau-bulan" label="Fly the wau" class="wau" />
+        <span class="year hand" data-year aria-hidden="true">{[...first].map(d => <span class="digit"><span>{d}</span></span>)}</span>
+      </div>
+    </div>
+    <div class="line-col">
+      <svg class="line" viewBox="0 0 12 1000" preserveAspectRatio="none" aria-hidden="true"><path data-line d="M6 0 C3 120 9 240 6 360 S3 620 6 760 S8 920 6 1000" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" pathLength="1"/></svg>
+      <ol class="milestones">
+        {ms.map((m, i) => (
+          <li class="milestone" data-year={m.year} data-era={eras[i]}>
+            <figure class="frame">
+              <div class="frame-art" data-art={m.year}></div>
+              <figcaption class="hand">illustration · fictional archive</figcaption>
+            </figure>
+            <p class="m-year hand">{m.year}</p>
+            <h3 class="rise">{m.title}</h3>
+            <p class="m-body">{m.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+<script>
+  import { initHistory } from '../scripts/history';
+  initHistory();
+</script>
+<style>
+  .intro { margin-top: 1rem; }
+  .hist { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); margin-top: 3rem; }
+  .year-sticky { position: sticky; top: 30vh; display: flex; align-items: flex-end; gap: 1rem; }
+  .year { display: inline-flex; font-size: clamp(5rem, 11vw, 11.5rem); line-height: .85; font-variant-numeric: tabular-nums; letter-spacing: -.06em; }
+  .digit { display: inline-block; overflow: clip; overflow-clip-margin: .05em; }
+  .digit > span { display: inline-block; }
+  .digit > span.roll { animation: roll var(--t-2) var(--ease); }
+  @keyframes roll { from { transform: translateY(70%); opacity: 0; } }
+  .year-sticky :global(.wau) { position: absolute; left: 2.5rem; top: calc(100% + 1.5rem); width: min(13rem, 45%); }
+  .era { font-size: var(--step-1); font-style: italic; color: var(--ink-2); padding-bottom: .9rem; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .line-col { position: relative; padding-left: 2.2rem; }
+  .line { position: absolute; left: 0; top: 0; width: 12px; height: 100%; overflow: visible; }
+  .line path { stroke-dasharray: 1; stroke-dashoffset: var(--draw, 0); }
+  .milestones { display: grid; gap: clamp(5rem, 22vh, 14rem); padding-block: 10vh 30vh; }
+  .milestone { display: grid; gap: .6rem; }
+  .frame { margin: 0 0 .6rem; width: min(100%, 17rem); padding: .7rem .7rem .4rem; background: color-mix(in oklab, var(--paper) 60%, white); border: var(--stroke) solid var(--ink); border-radius: 4px 10px 6px 12px; transform: rotate(-1.2deg); box-shadow: 4px 5px 0 var(--ink); }
+  .milestone:nth-child(even) .frame { transform: rotate(1.4deg); }
+  .frame-art { aspect-ratio: 4 / 5; background:
+      repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in oklab, var(--ink) 14%, transparent) 7px 8px),
+      var(--paper-2); }
+  .frame figcaption { font-size: .9rem; color: var(--ink-2); margin-top: .3rem; }
+  .m-year { font-size: var(--step-2); }
+  .milestone h3 { font-size: var(--step-2); }
+  .m-body { max-width: 40ch; }
+  .js-history .rise { opacity: 0; transform: translateY(.6em); transition: opacity var(--t-3) var(--ease), transform var(--t-3) var(--ease); }
+  .js-history .is-in .rise { opacity: 1; transform: none; }
+  @media (max-width: 760px) {
+    .hist { grid-template-columns: minmax(0, 1fr); }
+    .year-col { position: sticky; top: 4.6rem; z-index: 2; background: var(--grain), var(--paper); padding-bottom: .5rem; box-shadow: 0 10px 12px -8px var(--paper); }
+    .year-sticky { position: static; flex-wrap: wrap; column-gap: .75rem; row-gap: 0; }
+    .year { font-size: clamp(4rem, 24vw, 6rem); }
+    .year-sticky :global(.wau) { display: none; }
+    .era { writing-mode: horizontal-tb; transform: none; padding-bottom: .4rem; }
+    .milestones { gap: 5rem; padding-block: 2rem 20vh; }
+    .frame { width: min(72%, 15rem); }
+  }
+</style>

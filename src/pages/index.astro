@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import History from '../components/History.astro';
+import Vision from '../components/Vision.astro';
+import Committee from '../components/Committee.astro';
+import Festival from '../components/Festival.astro';
+import Join from '../components/Join.astro';
+import Footer from '../components/Footer.astro';
+import Dialogs from '../components/Dialogs.astro';
+import c from '../../content.json';
+---
+<Base title={`${c.about.name} · ${c.about.tagline}`} description={c.about.summary}>
+  <Header />
+  <main id="main">
+    <Hero />
+    <About />
+    <History />
+    <Vision />
+    <Committee />
+    <Festival />
+    <Join />
+  </main>
+  <Footer />
+  <Dialogs />
+</Base>
+<script>
+  import { getLenis } from '../scripts/scroll';
+  const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1200));
+  idle(() => getLenis());
+  // three.js and the five props load on idle, once any prop slot is within ~1.5 screens.
+  const near = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    near.disconnect();
+    idle(() => import('../scripts/props.js').then(m => m.initProps()));
+  }, { rootMargin: '150% 0px' });
+  document.querySelectorAll('[data-prop]').forEach(el => near.observe(el));
+</script>

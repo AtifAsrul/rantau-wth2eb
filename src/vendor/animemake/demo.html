@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rantau props</title>
+<style>
+:root { --paper: #EFE6D6; --cream: #D6C4A4; --ink: #2B1D14; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 16px 120px; }
+h1 { font-size: clamp(32px, 5vw, 56px); line-height: 1; margin: 0 0 8px; }
+.prop { display: grid; grid-template-columns: 320px 1fr; gap: 32px; align-items: center; padding: 32px 0; border-top: 1px solid var(--cream); }
+.slot { width: 320px; aspect-ratio: 1; touch-action: pan-y; border-radius: 12px; transition: background-color .25s ease-out; }
+.slot[data-prop="teh-tarik"] { touch-action: none; }
+.slot.flash { animation: flash .22s ease-out; }
+@keyframes flash { from { background: var(--cream); } to { background: transparent; } }
+h2 { margin: 0 0 4px; font-size: 26px; }
+p { margin: 0 0 16px; max-width: 44ch; }
+button { font: 600 16px/1 inherit; color: var(--paper); background: var(--ink); border: 0; border-radius: 999px; padding: 14px 22px; cursor: pointer; min-height: 44px; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.status { min-height: 1.5em; margin-top: 12px; font-size: 15px; }
+@media (max-width: 699px) { .prop { grid-template-columns: 1fr; gap: 16px; } .slot { width: min(320px, 100%); } }
+@media (prefers-reduced-motion: reduce) { .slot { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Rantau props</h1>
+  <p>Five ink props on one canvas. Each button plays its prop; the drawing stops when it comes to rest.</p>
+
+  <section class="prop"><div class="slot" data-prop="gasing"></div><div>
+    <h2>Gasing</h2><p>A spinning top, iron-banded for striking. Flick across it, or press.</p>
+    <button type="button" data-press="gasing">Spin the gasing</button><p class="status" data-status="gasing" aria-live="polite"></p></div></section>
+
+  <section class="prop"><div class="slot" data-prop="wau-bulan"></div><div>
+    <h2>Wau bulan</h2><p>The moon kite, crescent tail and humming bow.</p>
+    <button type="button" data-press="wau-bulan">Bank the wau</button><p class="status" data-status="wau-bulan" aria-live="polite"></p></div></section>
+
+  <section class="prop"><div class="slot" data-prop="kompang"></div><div>
+    <h2>Kompang</h2><p>A goatskin frame drum, held in one hand.</p>
+    <button type="button" data-press="kompang">Hit the kompang</button><p class="status" data-status="kompang" aria-live="polite"></p></div></section>
+
+  <section class="prop"><div class="slot" data-prop="tingkat"></div><div>
+    <h2>Tingkat</h2><p>The tiffin carrier: three tiers, a lid and a clamp.</p>
+    <button type="button" data-press="tingkat" aria-pressed="false">Open the tiers</button><p class="status" data-status="tingkat" aria-live="polite"></p></div></section>
+
+  <section class="prop"><div class="slot" data-prop="teh-tarik"></div><div>
+    <h2>Teh tarik</h2><p>Pulled tea. Drag up on the cups to pull the pour long, or press.</p>
+    <button type="button" data-press="teh-tarik">Pull the tea</button><p class="status" data-status="teh-tarik" aria-live="polite"></p></div></section>
+</main>
+<script type="module">
+// three.js and the props load only once the page is idle
+const go = () => import('./demo.bundle.js')
+'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 200)
+</script>
+</body>
+</html>

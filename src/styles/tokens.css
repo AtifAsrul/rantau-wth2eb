@@ -1,0 +1,31 @@
+/* 60 / 30 / 10: cream paper, darker cream, brown ink. No other hues. */
+:root {
+  --paper: #f2e9d9;
+  --paper-2: #e6d7bd;
+  --paper-3: #d8c4a3;
+  --ink: #2a1c12;
+  --ink-2: #4f3a2a;
+  --rule: color-mix(in oklab, var(--ink) 55%, transparent);
+
+  --hand: 'Rantau Hand', 'Kalam', 'Comic Sans MS', cursive;
+  --serif: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+
+  --step--1: clamp(0.88rem, 0.85rem + 0.15vw, 0.95rem);
+  --step-0: clamp(1.06rem, 1rem + 0.3vw, 1.2rem);
+  --step-1: clamp(1.3rem, 1.18rem + 0.6vw, 1.6rem);
+  --step-2: clamp(1.7rem, 1.4rem + 1.4vw, 2.5rem);
+  --step-3: clamp(2.3rem, 1.7rem + 3vw, 4.2rem);
+  --step-4: clamp(3.2rem, 2rem + 6vw, 7rem);
+
+  --space: clamp(1rem, 0.8rem + 1vw, 1.5rem);
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --section: clamp(5rem, 10vw, 9rem);
+  --max: 72rem;
+
+  /* one motion grammar: a single ease family, three durations */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-1: 160ms;
+  --t-2: 320ms;
+  --t-3: 640ms;
+  --stroke: 2.2px;
+}
