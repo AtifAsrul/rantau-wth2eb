@@ -1,0 +1,48 @@
+{
+  "archived_on": "2026-12-04",
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "content.json",
+      "original_filename": "content.json",
+      "sha256": "b764e94d56e85457f4fcf57e004cf085c3039fc49a584467a9d10828aee888b3",
+      "bytes": 17978
+    },
+    {
+      "path": "docs/hackathon/sources/images/01-key-dates.png",
+      "original_filename": "codex-clipboard-e6f25e4f-0fe8-4fc9-94e4-a2e4b089eb65.png",
+      "sha256": "7f8cc6bdfcb6c78a6fd688060bb6b1b893e5b31c482c7a5e15986a93d6261bc2",
+      "bytes": 339863
+    },
+    {
+      "path": "docs/hackathon/sources/images/02-the-challenge.png",
+      "original_filename": "codex-clipboard-14415e21-595a-414f-b952-678b13db0d57.png",
+      "sha256": "1bee1d937fce15425b506304a518e24530370209d6bf6f85fec67c06152c1f04",
+      "bytes": 628368
+    },
+    {
+      "path": "docs/hackathon/sources/images/03-judging-weighted.png",
+      "original_filename": "codex-clipboard-72656738-23b8-4e3f-992a-b7ddcb5017f4.png",
+      "sha256": "8e37d18c4ec3176ed9e48eb6f77117db2aaef9972cda9f1eac2ee63d1dade877",
+      "bytes": 446368
+    },
+    {
+      "path": "docs/hackathon/sources/images/04-hackathon-overview.png",
+      "original_filename": "codex-clipboard-7c1a6125-2448-4bbf-af50-8e5c4a7f8164.png",
+      "sha256": "7bb0a7d2b4d175dd4e1a4fe83929e3e6ed959cea62d5634753eab34086712fb2",
+      "bytes": 578119
+    },
+    {
+      "path": "docs/hackathon/sources/images/05-challenge-alternate-dates.png",
+      "original_filename": "codex-clipboard-f584a04d-57aa-4975-b8c7-d3b17617e5e2.png",
+      "sha256": "850bbaaab8774f4f5b6169615c59d43c430f87b27efc45a5833be2d5595578e2",
+      "bytes": 488343
+    },
+    {
+      "path": "docs/hackathon/sources/images/06-judging-prizes-contact.png",
+      "original_filename": "codex-clipboard-f6d196aa-ad2c-43d8-bd8a-cb0e69e02937.png",
+      "sha256": "73dfb0362a75d70be353ca2bdffb666b0eea24b3810d0083e94a168f6311d9ce",
+      "bytes": 478571
+    }
+  ]
+}

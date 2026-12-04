@@ -1,0 +1,5 @@
+# Preserve archived source bytes; keep authored documentation consistent.
+*.md text eol=lf
+docs/hackathon/sources/source-checksums.json text eol=lf
+/content.json -text
+*.png binary
