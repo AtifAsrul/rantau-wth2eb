@@ -8,3 +8,5 @@ scripts/font/.venv/
 .env*
 verify-out/
 src/vendor/animemake/demo.bundle.js
+scripts/doodles/raw/
+__pycache__/

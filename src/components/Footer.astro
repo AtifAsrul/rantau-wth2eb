@@ -1,6 +1,7 @@
 ---
 import c from '../../content.json';
 import { footerArt } from '../art/ink';
+import Doodle from './Doodle.astro';
 const k = c.contact;
 const socials = [['Instagram', k.social.instagram], ['TikTok', k.social.tiktok], ['Facebook', k.social.facebook], ['LinkedIn', k.social.linkedin]];
 ---
@@ -8,7 +9,7 @@ const socials = [['Instagram', k.social.instagram], ['TikTok', k.social.tiktok],
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <h2 id="contact-title">Say hello</h2>
+        <h2 id="contact-title">Say hello<Doodle name="hujan" size={1.2} /></h2>
         <dl class="contact">
           <div><dt class="hand">Email</dt><dd>{k.email}</dd></div>
           <div><dt class="hand">Festival</dt><dd>{k.festival_email}</dd></div>

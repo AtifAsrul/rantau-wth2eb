@@ -4,13 +4,25 @@ import { gasing2d } from '../art/ink';
 const a = c.about;
 // key facts sit round the gasing: three on the left, two on the right
 const left = a.key_facts.slice(0, 3), right = a.key_facts.slice(3);
+import Doodle from './Doodle.astro';
+// a looping character rides in the summary right after each of these words (before the space that follows, so the
+// sentence reads unchanged to anything that reads the text)
+const summary: (string | { name: string })[] = [];
+let rest = a.summary;
+for (const [word, name] of [['students,', 'pelajar'], ['families,', 'keluarga'], ['professionals', 'kerja']]) {
+  const i = rest.indexOf(word) + word.length;
+  if (i < word.length) continue;
+  summary.push(rest.slice(0, i), { name });
+  rest = rest.slice(i);
+}
+summary.push(rest);
 ---
 <section class="about" id="about" aria-labelledby="about-title" tabindex="-1">
   <div class="wrap about-top section">
-    <h2 id="about-title">What is {a.name}</h2>
+    <h2 id="about-title">What is {a.name}<Doodle name="gasing" size={1.1} /></h2>
     <div class="about-cols">
       <div>
-        <p class="lede">{a.summary}</p>
+        <p class="lede">{summary.map(s => typeof s === 'string' ? s : <Doodle name={s.name} size={2.2} />)}</p>
         <p class="meaning">{a.name_meaning}</p>
       </div>
       <div>
@@ -26,6 +38,7 @@ const left = a.key_facts.slice(0, 3), right = a.key_facts.slice(3);
   </div>
 
   <!-- the gasing scene (scene-gasing.ts): thrown in on its string, spins, the facts fly out of it, then it tips -->
+  <div class="spin-track">
   <div class="spin" data-spin>
     <svg class="string" aria-hidden="true" focusable="false"><path data-string fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
     <ul class="facts facts-l">{left.map(f => <li class="fact" data-fact><span class="hand v">{f.value}</span> {f.label}</li>)}</ul>
@@ -35,6 +48,7 @@ const left = a.key_facts.slice(0, 3), right = a.key_facts.slice(3);
       <h3>Our {a.chapters.length} chapters</h3>
       <ul>{a.chapters.map(ch => <li>{ch}</li>)}</ul>
     </div>
+  </div>
   </div>
 </section>
 
@@ -61,6 +75,9 @@ const left = a.key_facts.slice(0, 3), right = a.key_facts.slice(3);
   .ids div { display: contents; }
   .ids dt { font: var(--t-1) / 1.3 var(--hand); }
 
+  /* the scene's scroll length: the stage sticks while the track scrolls by 160svh (only once the scene runs) */
+  .spin-track.run::after { content: ''; display: block; height: 160svh; }
+  .spin-track.run .spin { position: sticky; top: 0; }
   .spin {
     position: relative; min-height: calc(100svh - var(--bar));
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: 1fr auto;

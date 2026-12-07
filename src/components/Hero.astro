@@ -4,12 +4,20 @@ import { hero, ring } from '../art/ink';
 const a = c.about;
 // the scribbled circle goes round "home"
 const [before, after] = a.tagline.split('home');
+// each word drops into place on load, a little tilted, one after another: [text, order] (order -1 = a space)
+let n = 0;
+const settle = (text: string) => text.split(/(\s+)/).filter(Boolean).map(t => [t, t.trim() ? n++ : -1] as const);
+const head = settle(before), homeI = n++;
+// the punctuation straight after "home" stays on its line (nowrap), the rest of the line settles word by word
+const lead = after.match(/^\S*/)![0], tail = settle(after.slice(lead.length));
+const tilt = (i: number) => `--i:${i};--r:${i % 2 ? 3 : -4}deg`;
+import Flower from './Flower.astro';
 ---
 <section class="hero" id="top" aria-labelledby="hero-title" tabindex="-1">
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="who">{a.name}, the {a.full_name}</p>
-      <h1 id="hero-title">{before}<span class="ringed">home<Fragment set:html={ring} /></span>{after}</h1>
+      <h1 id="hero-title">{head.map(([t, i]) => (i < 0 ? t : <span class="w" style={tilt(i)}>{t}</span>))}<span class="nw"><span class="ringed w" style={tilt(homeI)}>home<Fragment set:html={ring} /></span>{lead}</span>{tail.map(([t, i]) => (i < 0 ? t : <span class="w" style={tilt(i)}>{t}</span>))}</h1>
       <div class="ctas">
         <a class="blob" href={a.hero_cta_primary.href}>{a.hero_cta_primary.label}</a>
         <a class="scribble" href={a.hero_cta_secondary.href}>{a.hero_cta_secondary.label}</a>
@@ -17,15 +25,26 @@ const [before, after] = a.tagline.split('home');
     </div>
     <figure class="hero-art" set:html={hero} />
   </div>
+  <Flower kind="raya" side="left" />
 </section>
 
 <style>
-  .hero { padding-block: clamp(2rem, 6vw, 5rem) var(--section); }
+  .hero { position: relative; padding-block: clamp(2rem, 6vw, 5rem) var(--section); }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
   .who { font-size: var(--t-1); margin-bottom: 1rem; }
   h1 { font-size: var(--h-4); line-height: .86; max-width: 9ch; }
-  h1 :global(.ring path) { stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1s var(--ease) .4s forwards; }
+  h1 :global(.ring) { left: max(-.4em, 4px - var(--gutter)); } /* the loop stays on screen when the word sits at the gutter */
+  h1 :global(.ring path) { stroke-width: 4; animation: draw 1s var(--ease) .4s forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
+  .nw { white-space: nowrap; }
+  .w { display: inline-block; animation: settle .7s var(--ease) calc(var(--i) * 70ms) both; }
+  @keyframes settle { from { transform: translateY(.3em) rotate(var(--r)); } }
+  /* the drawing lifts away a little faster than the page as you leave the hero */
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+    .hero-art { animation: lift linear both; animation-range: exit 0% exit 100%; }
+    .hero-grid .hero-art { animation-timeline: view(); }
+  } }
+  @keyframes lift { to { transform: translateY(-14%) rotate(-3deg); } }
   .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: clamp(2rem, 5vw, 3.5rem); }
   .hero-art { width: 100%; }
   .hero-art :global(svg) { width: 100%; height: auto; }

@@ -3,10 +3,13 @@ import c from '../../content.json';
 import { ring, tingkatLid, tingkatTier } from '../art/ink';
 const f = c.flagship_event;
 const [tCta, vCta, sCta] = f.ctas;
+import Flower from './Flower.astro';
+import Doodle from './Doodle.astro';
+import Crowd from './Crowd.astro';
 ---
 <section class="section festival" id="festival" aria-labelledby="festival-title" tabindex="-1">
   <div class="wrap">
-    <p class="edition hand">{f.edition}</p>
+    <p class="edition hand">{f.edition}<Doodle name="kompang" size={1.8} /></p>
     <h2 id="festival-title">{f.name}</h2>
     <p class="tagline hand">{f.tagline}</p>
 
@@ -30,7 +33,8 @@ const [tCta, vCta, sCta] = f.ctas;
 
     <!-- the tingkat (from our whiteboard): press the lid and the five tiers come apart, one highlight in each -->
     <div class="tk" data-tingkat>
-      <h3 class="sub" id="highlights-title">What's inside</h3>
+      <div class="tk-slot" data-tk-slot aria-hidden="true"></div>
+      <h3 class="sub" id="highlights-title">What's inside<Doodle name="tingkat" size={1.6} /></h3>
       <button class="tk-lid" type="button" aria-expanded="true" aria-controls="tk-tiers" data-tk-btn>
         <span class="lid-art" set:html={tingkatLid} />
         <span class="hand tk-say" data-tk-say>Close the tingkat</span>
@@ -45,7 +49,7 @@ const [tCta, vCta, sCta] = f.ctas;
       </ol>
     </div>
 
-    <h3 class="sub" id="programme-title">Programme</h3>
+    <h3 class="sub" id="programme-title">Programme<Doodle name="satay" size={1.5} /></h3>
     <div class="tabs" data-tabs>
       <div role="tablist" aria-labelledby="programme-title" class="tablist">
         {f.programme.map((d, i) => <button role="tab" id={`day-tab-${i}`} aria-controls={`day-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="tab hand"><span class="ringed">{d.day}<Fragment set:html={ring} /></span></button>)}
@@ -64,7 +68,9 @@ const [tCta, vCta, sCta] = f.ctas;
       <button class="scribble" type="button" id="volunteer" data-dialog="dlg-volunteer">{vCta.label}</button>
       <button class="scribble" type="button" id="stalls" data-dialog="dlg-stalls">{sCta.label}</button>
     </div>
+    <Crowd names={['roti', 'kuali', 'singa', 'congkak']} />
   </div>
+  <Flower kind="kantan" side="left" />
 </section>
 <script>
   // closed on load when JS runs; without JS the tiers simply stay open
@@ -75,9 +81,20 @@ const [tCta, vCta, sCta] = f.ctas;
     tk.classList.toggle('closed', !open);
     btn.setAttribute('aria-expanded', String(open));
     say.textContent = open ? 'Close the tingkat' : 'Open the tingkat';
+    tk.dispatchEvent(new CustomEvent('tingkat', { detail: open }));
   };
   set(false);
   btn.addEventListener('click', () => set(tk.classList.contains('closed')));
+  // the 3D tingkat (and three.js) loads when it is about a screen away; reduced motion keeps the drawn one
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      // no WebGL: the drawn tingkat simply stays
+      import('../scripts/scene-tingkat').then(m => m.initTingkat(tk)).catch(() => tk.classList.remove('tk-3d'));
+    }, { rootMargin: '100% 0px' });
+    near.observe(tk);
+  }
 </script>
 <style>
   .edition { font-size: var(--h-1); }
@@ -106,9 +123,17 @@ const [tCta, vCta, sCta] = f.ctas;
   .closed .tk-tiers li { margin-top: -.45rem; }
   .closed .tk-text { grid-template-rows: 0fr; opacity: 0; }
 
+  /* the 3D tingkat (scene-tingkat.ts) stands beside the highlights in place of the drawn tiers */
+  .tk-slot { display: none; }
+  .tk-3d { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-rows: auto auto auto 1fr; column-gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .tk-3d > * { grid-column: 2; }
+  .tk-3d .tk-slot { display: block; grid-column: 1; grid-row: 1 / span 4; position: sticky; top: calc(var(--bar) + 1rem); width: 100%; max-width: 22rem; aspect-ratio: 250 / 420; justify-self: center; margin-top: clamp(3rem, 7vw, 5rem); cursor: pointer; }
+  .tk-3d .lid-art, .tk-3d .tier-art { display: none; }
+  .tk-3d .tk-tiers li, .tk-3d.closed .tk-tiers li { grid-template-columns: 1fr; margin-top: 1.5rem; }
+  .tk-3d.closed .tk-tiers li { margin-top: 0; }
+
   .tablist { display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; margin-bottom: 1.5rem; }
   .tab { padding: .3em .2em; font-size: var(--h-1); background: none; border: 0; cursor: pointer; }
-  .tab :global(.ring path) { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--slow) var(--ease); }
   .tab[aria-selected='true'] :global(.ring path) { stroke-dashoffset: 0; }
   .schedule { display: grid; gap: .9rem; }
   .schedule li { display: grid; grid-template-columns: 5.5rem 1fr; align-items: baseline; }
@@ -120,6 +145,11 @@ const [tCta, vCta, sCta] = f.ctas;
   @media (max-width: 900px) {
     .facts, .stats { grid-template-columns: 1fr 1fr; }
     .intro-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .tk-3d { grid-template-columns: 1fr; grid-template-rows: none; }
+    .tk-3d > * { grid-column: 1; }
+    .tk-3d .tk-slot { grid-row: 2; position: static; max-width: min(60vw, 15rem); margin-top: 0; }
   }
   @media (max-width: 520px) {
     .tk-tiers li { grid-template-columns: 1fr; }

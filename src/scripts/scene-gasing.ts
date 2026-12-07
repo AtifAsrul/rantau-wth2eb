@@ -1,7 +1,8 @@
-// The gasing scene (from our whiteboard): About pins while you scroll. The gasing is thrown in from off-screen right
-// with its string trailing, lands and spins; the key facts fly out of it to their places; the chapters are written
+// The gasing scene (from our whiteboard): About holds still (a sticky stage in a taller track, not a GSAP pin, so
+// nothing shifts) while you scroll. The gasing hangs ready on its string at the right, is thrown in with the string trailing, lands and spins; the key facts fly out of it to their places; the chapters are written
 // in; then it slows, wobbles and tips onto its side. Scroll back and it all runs backwards.
 import { syncGsap } from './scroll';
+import { getStage } from './stage';
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -14,13 +15,12 @@ export async function initGasing(root: HTMLElement) {
   const string = root.querySelector<SVGPathElement>('[data-string]')!;
   const facts = [...root.querySelectorAll<HTMLElement>('[data-fact]')];
   const chapters = root.querySelector<HTMLElement>('[data-chapters]')!;
-  const [{ ScrollTrigger }, { createStage }, { PALETTE }, { default: spec }] = await Promise.all([
+  const track = root.parentElement!;
+  const [{ ScrollTrigger }, stage, { default: spec }] = await Promise.all([
     syncGsap(),
-    import('../vendor/animemake/kit/views.js'),
-    import('../vendor/animemake/specs/palette.js'),
+    getStage(),
     import('../vendor/animemake/specs/gasing.anime.js'),
   ]);
-  const stage = createStage({ zIndex: 4, palette: PALETTE });
   const v = stage.add(slot, spec);
   slot.querySelector<HTMLElement>('.g2d')!.style.visibility = 'hidden';
   const parts = Object.keys(v.parts);
@@ -34,13 +34,13 @@ export async function initGasing(root: HTMLElement) {
   };
 
   let p = 0, angle = 0, last = 0, raf = 0, alive = false;
-  const omega = () => (p < 0.12 ? 0.6 : 1 - span(p, 0.5, 0.86)) * 1500; // degrees per second, dying away to a stall
+  const omega = () => (p < 0.12 ? 0.6 : 1 - span(p, 0.5, 0.86)) * 2600; // degrees per second, dying away to a stall
 
   function draw() {
-    // the throw: off-screen right and high, an arc down into the slot; the string trails back to the edge
+    // the throw: from hanging ready at the right, high, an arc down into the slot; the string trails back to the edge
     const t = out3(span(p, 0, 0.16));
     const w = root.clientWidth, h = root.clientHeight;
-    const dx = (1 - t) * w * 0.7, dy = -(1 - t) * (1 - t) * h * 0.55;
+    const dx = (1 - t) * w * 0.3, dy = -(1 - t) * (1 - t) * h * 0.28;
     slot.style.transform = `translate(${dx}px, ${dy}px) rotate(${(1 - t) * 40}deg)`;
     const s = slot.getBoundingClientRect(), r = root.getBoundingClientRect();
     const gx = s.left - r.left + s.width / 2, gy = s.top - r.top + s.height * 0.42;
@@ -78,12 +78,14 @@ export async function initGasing(root: HTMLElement) {
   const run = (on: boolean) => { alive = on; if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } };
 
   measure();
+  track.classList.add('run'); // the track grows by the scene's scroll length only now the scene runs
   ScrollTrigger.create({
-    trigger: root, start: 'top top', end: '+=280%', pin: true, scrub: true,
+    trigger: track, start: 'top top', end: 'bottom bottom', scrub: true,
     onUpdate: self => { p = self.progress; if (!alive) draw(); },
     onToggle: self => run(self.isActive),
     onRefreshInit: () => { facts.forEach(f => (f.style.transform = '')); slot.style.transform = ''; },
     onRefresh: self => { measure(); p = self.progress; draw(); },
   });
+  ScrollTrigger.refresh();
   draw();
 }

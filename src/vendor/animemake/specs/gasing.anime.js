@@ -11,7 +11,7 @@ export default {
   palette: PALETTE,
   spanX: 122, spanY: 122,  // 102 across the band, 65 tall, room for the wobble
   center: [0, 33, 0],
-  view: { tilt: 14, roll: 0, yaw: 0 },  // low, so the cone under it shows: a top, not a plate
+  view: { tilt: 22, roll: 0, yaw: 0 },  // the dome and its marks show on top and the cone under it: a top, not a plate
   parts: [
     // turned hardwood body: shallow cone underneath, a rounded shoulder, a low dome and a short stem on top
     { id: 'body', pivot: TIP,

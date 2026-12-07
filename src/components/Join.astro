@@ -11,10 +11,13 @@ const items = [
   { kind: 'say', ...o.testimonials[1] },
   { kind: 'join', ...o.get_involved[3], cta: 'Tell me more' },
 ] as const;
+import Flower from './Flower.astro';
+import Doodle from './Doodle.astro';
+import Crowd from './Crowd.astro';
 ---
 <section class="section" id="join" aria-labelledby="join-title" tabindex="-1">
   <div class="wrap">
-    <h2 id="join-title">Come in, duduk dulu</h2>
+    <h2 id="join-title">Come in, duduk dulu<Doodle name="tehtarik" size={1.2} /></h2>
     <div class="teh-grid" data-teh>
       <ul class="pours">
         {items.map(it => it.kind === 'join' ? (
@@ -38,7 +41,9 @@ const items = [
         </svg>
       </div>
     </div>
+    <Crowd names={['tube', 'skate', 'boba', 'tablet', 'kafe', 'gym']} />
   </div>
+  <Flower kind="teratai" side="right" />
 </section>
 <script>
   const root = document.querySelector<HTMLElement>('[data-teh]')!;
@@ -58,7 +63,7 @@ const items = [
   .pour { display: grid; justify-items: start; gap: .6rem; max-width: 30rem; }
   .pour:nth-child(even) { margin-left: clamp(0rem, 8vw, 8rem); }
   .pour h3 { font-size: var(--h-2); }
-  .say .balloon { font: 1.25rem / 1.4 var(--text); padding: 1em 1.3em; border-radius: 48% 52% 46% 54% / 40% 44% 56% 60%; }
+  .say .balloon { font: 1.25rem / 1.4 var(--text); padding: 1.3em 2.3em; /* the text's corners stay inside the oval */ border-radius: 48% 52% 46% 54% / 40% 44% 56% 60%; }
   .who .hand { font-size: 1.5rem; }
   .teh-art { position: relative; }
   .teh-art svg { position: sticky; top: calc(var(--bar) + 4vh); width: 100%; max-width: 20rem; height: auto; max-height: 82svh; }

@@ -1,0 +1,12 @@
+---
+// A row of looping ink characters standing on one line, like people on the same street. Decorative only.
+import Doodle from './Doodle.astro';
+interface Props { names: string[] }
+const { names } = Astro.props;
+---
+<div class="crowd" aria-hidden="true">{names.map(n => <Doodle name={n} size={1} />)}</div>
+<style>
+  .crowd { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; margin-top: clamp(2.5rem, 6vw, 5rem); font-size: clamp(8rem, 5.5rem + 7vw, 13rem); line-height: 1; }
+  /* each loop has wide white paper round the figure: overlap the frames so the people stand close */
+  .crowd :global(.doodle) { margin: 0 -.12em; vertical-align: bottom; }
+</style>

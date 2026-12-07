@@ -30,7 +30,19 @@ h3 { font-size: var(--h-1); }
 
 .wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
 .section { padding-block: var(--section); position: relative; }
-.paper-2 { background: var(--paper-2); }
+.paper-2 { position: relative; background: var(--paper-2); }
+/* the second paper begins on a hand-cut wavy edge, not a ruled line; the edge drifts a little as the page scrolls */
+.paper-2::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 14px; pointer-events: none;
+  background: var(--paper-2);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14'%3E%3Cpath d='M0 14V8C22 2 38 3 60 7s42 5 64 0 36-6 58-1 38 6 58 1v9z'/%3E%3C/svg%3E") 0 100% / 240px 14px repeat-x;
+}
+@supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) {
+  .paper-2::before { animation: tide linear both; }
+  /* its own rule: the minifier folds a same-rule timeline into the shorthand, which Chrome rejects */
+  :is(.paper-2)::before { animation-timeline: scroll(root); }
+} }
+@keyframes tide { to { mask-position: 960px 100%; } }
 
 /* drawings: a static wobble always, the 3-frame boil while on screen (src/scripts/boil.ts) */
 .ink { filter: url(#wobble); }
@@ -40,7 +52,7 @@ h3 { font-size: var(--h-1); }
 .blob {
   display: inline-flex; align-items: center; gap: .5em;
   padding: .55em 1.1em .5em;
-  font: 400 var(--h-1) / 1 var(--hand);
+  font: 400 clamp(1.4rem, 1.1rem + 1.1vw, 2.2rem) / 1 var(--hand); text-wrap: balance; /* one line on a phone */
   color: var(--paper); background: var(--ink);
   border: 0; border-radius: 1.4em .6em 1.2em .5em / .7em 1.3em .6em 1.1em;
   text-decoration: none; cursor: pointer;
@@ -63,8 +75,9 @@ h3 { font-size: var(--h-1); }
 
 /* a hand-drawn circle round a word: <span class="ringed">word<svg class="ring">…</svg></span> */
 .ringed { position: relative; white-space: nowrap; }
-.ring { position: absolute; inset: -18% -12%; width: 124%; height: 136%; overflow: visible; pointer-events: none; }
-.ring path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.ring { position: absolute; inset: -18% -.4em; width: calc(100% + .8em); height: 136%; max-width: none; overflow: visible; pointer-events: none; }
+/* a dash parked just before the start: a 0-length dash with a round cap would paint a dot */
+.ring path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.02; transition: stroke-dashoffset var(--slow) var(--ease); }
 
 /* spoken quotes are comic speech balloons pointing down at the speaker: the one bordered shape on the page */
 .balloon {

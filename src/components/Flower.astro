@@ -1,0 +1,28 @@
+---
+// A small Malaysian flower that grows (draws itself stem first) as it scrolls into view. Pure CSS: browsers
+// without scroll-driven animations, and reduced motion, show it fully drawn. Sits in a section's bottom padding.
+import { flowers, type Kind } from '../art/flowers';
+interface Props { kind: Kind; side?: 'left' | 'right' }
+const { kind, side = 'right' } = Astro.props;
+---
+<svg class={`flower ink ${side}`} viewBox="0 0 100 140" aria-hidden="true" focusable="false"><g set:html={flowers[kind]} /></svg>
+
+<style>
+  .flower { position: absolute; bottom: 14px; height: min(calc(var(--section) * .85), 9rem); width: auto; aspect-ratio: 100 / 140; pointer-events: none; view-timeline: --grow block; }
+  .right { right: var(--gutter); }
+  .left { left: var(--gutter); }
+  .flower :global(path) { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* each part draws in its turn: --o 0 stem, 1 leaves, 2–4 petals and details */
+      .flower :global(path) {
+        stroke-dasharray: 1 2; stroke-dashoffset: 1.02;
+        animation: grow linear both;
+        animation-range: cover calc(8% + var(--o) * 7%) cover calc(26% + var(--o) * 7%);
+      }
+      /* its own rule: the minifier folds a same-rule timeline into the shorthand, which Chrome rejects */
+      .flower :global(g path) { animation-timeline: --grow; }
+    }
+  }
+  @keyframes grow { to { stroke-dashoffset: 0; } }
+</style>

@@ -61,7 +61,6 @@ const items = [
   .menu-list { align-self: center; display: grid; gap: .2em; padding-block: 1rem; font-size: clamp(3rem, 1.6rem + 6.4vw, 7.5rem); }
   .menu-list li { line-height: 1; }
   .menu-list a { text-decoration: none; display: inline-block; padding: .04em .1em; }
-  .menu-list :global(.ring path) { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--slow) var(--ease); }
   .menu-list a:hover :global(.ring path), .menu-list a:focus-visible :global(.ring path), .menu-list a[aria-current='true'] :global(.ring path) { stroke-dashoffset: 0; }
   .menu-list a:focus-visible { outline: none; }
   .menu-foot { font-size: 1rem; }

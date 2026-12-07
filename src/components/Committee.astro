@@ -1,28 +1,19 @@
 ---
 import c from '../../content.json';
-import { face, svg, type Face } from '../art/faces';
+import { shoes } from '../art/shoes';
 const m = c.committee;
-// our own cartoon cast, one face per member, in content order
-const cast: Face[] = [
-  { hair: 'side', tache: true, tie: true, age: 'mid' },
-  { hair: 'bob', age: 'mid' },
-  { hair: 'long', earrings: true },
-  { hair: 'crop', beard: true },
-  { hair: 'tudung' },
-  { hair: 'spiky', glasses: true },
-  { hair: 'wavy', tache: true },
-  { hair: 'long', glasses: true },
-];
+import Flower from './Flower.astro';
 ---
 <section class="section paper-2" id="committee" aria-labelledby="committee-title" tabindex="-1">
   <div class="wrap">
     <h2 id="committee-title">The committee, {m.term}</h2>
     <p class="lede intro">{m.intro}</p>
+    <p class="door hand">At a Malaysian door you know who's home by the shoes outside. Here's ours.</p>
     <ul class="people">
       {m.members.map((p, i) => (
         <li class="person">
           <blockquote class="balloon hand"><p>{p.quote}</p></blockquote>
-          <div class="face" set:html={svg(face(cast[i]))} />
+          <div class="pair" set:html={shoes[i]} />
           <h3>{p.name}</h3>
           <p class="role">{p.role}</p>
           <p class="where">{p.hometown} → {p.uk_base}</p>
@@ -31,15 +22,22 @@ const cast: Face[] = [
       ))}
     </ul>
   </div>
+  <Flower kind="kemboja" side="right" />
 </section>
 <style>
   h2 { max-width: 14ch; }
-  .intro { margin: 1.5rem 0 clamp(3rem, 7vw, 5rem); }
-  .people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 3vw, 3rem); align-items: start; }
-  .person { display: grid; gap: .3rem; }
-  .face { width: 8.5rem; transition: transform var(--fast) var(--ease); }
-  .person:hover .face { transform: rotate(-6deg) translateY(-4px); }
-  .face :global(svg) { width: 100%; height: auto; }
+  .intro { margin-top: 1.5rem; }
+  .door { font-size: var(--h-1); max-width: 26ch; margin: 1.2rem 0 clamp(3rem, 7vw, 5rem); }
+  /* each person spans six shared rows, so balloons, shoes and names line up across a row of people */
+  .people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(1.5rem, 3vw, 3rem); }
+  .person { display: grid; grid-row: span 6; grid-template-rows: subgrid; align-content: start; padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .person > * { margin-top: .3rem; }
+  .person :global(.balloon), .pair { align-self: end; }
+  /* the balloon points down at the pair on the step; pointing at a person shuffles their shoes */
+  .pair { width: 100%; max-width: 15rem; margin-top: -.4rem; transform-origin: 50% 85%; }
+  .pair :global(svg) { width: 100%; height: auto; }
+  .person:hover .pair { animation: shuffle .5s var(--ease); }
+  @keyframes shuffle { 25% { transform: rotate(-3deg) translateX(-3px); } 60% { transform: rotate(2deg) translateX(3px); } }
   h3 { margin-top: .6rem; }
   .role { font: 1.45rem / 1.1 var(--hand); }
   .where { font-size: .95rem; }

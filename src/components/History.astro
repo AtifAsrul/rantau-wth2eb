@@ -3,6 +3,8 @@ import c from '../../content.json';
 import { scenes } from '../art/history-scenes';
 const h = c.history;
 const first = String(h.milestones[0].year);
+import Flower from './Flower.astro';
+import Crowd from './Crowd.astro';
 ---
 <section class="section history" id="history" aria-labelledby="history-title" tabindex="-1">
   <div class="wrap">
@@ -27,6 +29,8 @@ const first = String(h.milestones[0].year);
       </ol>
     </div>
   </div>
+  <div class="wrap"><Crowd names={['beca', 'basikal', 'burung', 'batu', 'kelapa', 'sekolah']} /></div>
+  <Flower kind="melur" side="right" />
 </section>
 <script>
   import { initHistory } from '../scripts/history';
@@ -42,7 +46,7 @@ const first = String(h.milestones[0].year);
   .digit > span.roll { animation: roll 360ms var(--ease); }
   @keyframes roll { from { transform: translateY(70%); opacity: 0; } }
   .line-col { position: relative; padding-left: 2.4rem; }
-  .line { position: absolute; left: 0; top: 0; width: 12px; height: 100%; overflow: visible; }
+  .line { position: absolute; left: 0; top: 0; width: 12px; height: calc(100% - 24vh); overflow: visible; } /* ends at the last milestone, not in the padding below it */
   .line path { stroke-dasharray: 1; stroke-dashoffset: var(--draw, 0); }
   .milestones { display: grid; gap: clamp(6rem, 18vh, 11rem); padding-block: 2rem 24vh; }
   .milestone { display: grid; gap: .5rem; max-width: 32rem; }
@@ -57,5 +61,6 @@ const first = String(h.milestones[0].year);
     .year-col { position: sticky; top: var(--bar); z-index: 2; background: var(--paper); padding-block: .3rem .5rem; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
     .year { position: static; font-size: clamp(4.5rem, 24vw, 7rem); }
     .milestones { gap: 5rem; padding-block: 2rem 20vh; }
+    .line { height: calc(100% - 20vh); }
   }
 </style>

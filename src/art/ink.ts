@@ -6,7 +6,7 @@ const solid = 'fill="currentColor"';
 const paper = (w = 2.6) => `fill="var(--paper)" stroke="currentColor" stroke-width="${w}" stroke-linejoin="round"`;
 
 // a loose loop drawn round a word; pathLength 1 so it can be drawn on with stroke-dashoffset
-export const ring = `<svg class="ring" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M176 18C140 2 52 4 20 24 2 36 6 62 44 72c42 11 118 6 144-12 16-11 10-34-14-44C150 6 104 6 70 12"/></svg>`;
+export const ring = `<svg class="ring" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M168 8C120-2 40 2 12 22-8 38 6 66 50 74c46 8 118 4 140-16 16-16 4-42-30-50-30-6-64-4-86 2"/></svg>`;
 
 // gasing, side view: the turned body, its iron band, the knob and the steel spike (centre 0,0 at the band)
 const gasingSide = (wound = false) => `<g>

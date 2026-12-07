@@ -2,12 +2,14 @@
 import c from '../../content.json';
 import { doodles } from '../art/ink';
 const v = c.vision_mission;
+const words = v.vision.split(' ');
+import Flower from './Flower.astro';
 ---
 <section class="section paper-2" id="vision" aria-labelledby="vision-title" tabindex="-1">
   <div class="wrap">
     <h2 id="vision-title" class="sr-only">Vision and mission</h2>
     <h3 class="tag">Our vision</h3>
-    <p class="vision hand">{v.vision}</p>
+    <p class="vision hand">{words.map((w, i) => <><span class="w" style={`--i:${i}`}>{w}</span>{' '}</>)}</p>
     <h3 class="tag">Our mission</h3>
     <p class="lede mission">{v.mission}</p>
 
@@ -28,6 +30,7 @@ const v = c.vision_mission;
       ))}
     </ul>
   </div>
+  <Flower kind="orkid" side="left" />
 </section>
 <style>
   .tag { margin-bottom: .6rem; }
@@ -35,6 +38,15 @@ const v = c.vision_mission;
   .mission { max-width: 40ch; margin-bottom: clamp(5rem, 12vw, 9rem); }
   .commit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem clamp(1.5rem, 3vw, 3rem); margin-bottom: clamp(5rem, 12vw, 9rem); }
   .commit li { display: grid; gap: .5rem; align-content: start; }
+  /* the sentence is written in a word at a time as it comes up the screen (scroll-driven; elsewhere it just shows) */
+  .vision { view-timeline: --say block; }
+  .w { display: inline-block; }
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+    .w { animation: ink linear both; animation-range: cover calc(8% + var(--i) * 1.7%) cover calc(14% + var(--i) * 1.7%); }
+    /* its own rule: the minifier folds a same-rule timeline into the shorthand, which Chrome rejects */
+    .vision .w { animation-timeline: --say; }
+  } }
+  @keyframes ink { from { clip-path: inset(-25% 100% -25% -5%); transform: translateY(.12em) rotate(2deg); } to { clip-path: inset(-25% -5% -25% -5%); transform: none; } }
   .doodle { width: 5.5rem; }
   .doodle :global(svg) { width: 100%; height: auto; }
   .commit li:nth-child(even) { margin-top: 2.5rem; }
