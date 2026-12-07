@@ -13,15 +13,18 @@ const text = (s, gap = ' ') => s.replace(/<[^>]+>/g, gap).replace(/&amp;/g, '&')
 const strings = new Set();
 (function walk(v) { if (typeof v === 'string') strings.add(v.trim()); else if (v && typeof v === 'object') Object.values(v).forEach(walk); })(content);
 
-// the speech balloon is the one bordered shape we allow (a quote is a balloon in a comic)
-const BORDER_OK = /balloon/;
+// the speech balloon is the one bordered shape we allow (a quote is a balloon in a comic); the menu's Back chevron is
+// a control's icon drawn with two borders (motion-library drawer menu, kept as shipped)
+const BORDER_OK = /balloon|mldm_back_icon/;
+// italic is for Malay words in <em> and pencil marginal notes only (v4 rule 12), plus the italic face that serves them
+const ITALIC_OK = /^(em|\.note|@font-face)$/;
 const hits = [];
 const flag = (rule, what) => hits.push(`${rule}: ${what}`);
 
 for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   const s = sel.trim();
   if (/text-transform:\s*uppercase/.test(body)) flag('ALL CAPS', s);
-  if (/font-style:\s*italic/.test(body)) flag('italics', s);
+  if (/font-style:\s*italic|font:\s*italic/.test(body) && !ITALIC_OK.test(s)) flag('italics', s);
   if (/monospace|Plex Mono|ui-monospace/.test(body)) flag('mono font', s);
   if (/letter-spacing:\s*-/.test(body)) flag('negative kerning', s);
   if (/(linear|radial|conic)-gradient\(/.test(body)) flag('gradient / dithering', s);
@@ -38,7 +41,7 @@ for (const [, , inner] of html.matchAll(/<h([1-4])[^>]*>([\s\S]*?)<\/h\1>/g)) {
   const t = text(inner, ''); // inline markup inside a heading (the drawn ring) adds no space
   if (t.endsWith('.') && !strings.has(t)) flag('period in our own title', t);
 }
-for (const tag of ['<em', '<i>', '<i ']) if (html.includes(tag)) flag('italics', tag);
+for (const tag of ['<i>', '<i ']) if (html.includes(tag)) flag('italics', tag);
 const faces = new Set([...css.matchAll(/@font-face\{[^}]*font-family:\s*['"]?([^;'"]+)/g)].map(m => m[1]));
 if (faces.size > 2) flag('too many typefaces', [...faces].join(', '));
 

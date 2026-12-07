@@ -1,55 +1,66 @@
 ---
+// The hero: "Rantau UK" in huge red type with the gasing spinning inside it, where moneyincheck keeps its knight.
+// The title is painted from the first frame (it is the LCP element); the preloader only lives in the gasing's slot.
+import Underline from './Underline.astro';
+import Ring from './Ring.astro';
+import { gasing2d } from '../art/ink';
+import { hand } from '../utils/hand';
+import './lib/split-flap-board/flap.css';
 import c from '../../content.json';
-import { hero, ring } from '../art/ink';
 const a = c.about;
-// the scribbled circle goes round "home"
-const [before, after] = a.tagline.split('home');
-// each word drops into place on load, a little tilted, one after another: [text, order] (order -1 = a space)
-let n = 0;
-const settle = (text: string) => text.split(/(\s+)/).filter(Boolean).map(t => [t, t.trim() ? n++ : -1] as const);
-const head = settle(before), homeI = n++;
-// the punctuation straight after "home" stays on its line (nowrap), the rest of the line settles word by word
-const lead = after.match(/^\S*/)![0], tail = settle(after.slice(lead.length));
-const tilt = (i: number) => `--i:${i};--r:${i % 2 ? 3 : -4}deg`;
-import Flower from './Flower.astro';
 ---
-<section class="hero" id="top" aria-labelledby="hero-title" tabindex="-1">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <p class="who">{a.name}, the {a.full_name}</p>
-      <h1 id="hero-title">{head.map(([t, i]) => (i < 0 ? t : <span class="w" style={tilt(i)}>{t}</span>))}<span class="nw"><span class="ringed w" style={tilt(homeI)}>home<Fragment set:html={ring} /></span>{lead}</span>{tail.map(([t, i]) => (i < 0 ? t : <span class="w" style={tilt(i)}>{t}</span>))}</h1>
-      <div class="ctas">
-        <a class="blob" href={a.hero_cta_primary.href}>{a.hero_cta_primary.label}</a>
-        <a class="scribble" href={a.hero_cta_secondary.href}>{a.hero_cta_secondary.label}</a>
+<section class="hero" id="top" aria-labelledby="hero-t">
+  <div class="wrap hero__in">
+    <p class="hero__tag" {...hand(a.tagline, { force: true, max: 1.2 })}>{a.tagline}</p>
+
+    <h1 id="hero-t" class="hero__title overprint" data-proximity>
+      <span class="hero__word" data-prox-word>Rantau</span>
+      <span class="hero__slot" data-gasing-home data-cursor="Spin" aria-hidden="true">
+        <span class="hero__g2d" set:html={gasing2d} />
+        <svg class="hero__tali" viewBox="0 0 200 200" data-tali-wind aria-hidden="true">
+          <path pathLength="1" d="M100 100m-62 0a62 62 0 1 0 124 0a62 62 0 1 0-124 0M100 100m-50 4a50 46 0 1 1 100 0a50 46 0 1 1-100 0M100 100m-38 6a38 36 0 1 0 76 0a38 36 0 1 0-76 0" />
+        </svg>
+        <span class="hero__count sfb_host" data-count aria-hidden="true" hidden></span>
+      </span>
+      <span class="hero__word" data-prox-word>UK</span>
+    </h1>
+
+    <div class="hero__foot">
+      <p class="hero__full ui">{a.full_name}<span class="pencil"> · since {a.founded}</span></p>
+      <div class="hero__ctas">
+        <a class="btn" href={a.hero_cta_primary.href} data-magnetic>{a.hero_cta_primary.label}</a>
+        <a class="link" href={a.hero_cta_secondary.href} data-magnetic>{a.hero_cta_secondary.label}<Underline /></a>
       </div>
     </div>
-    <figure class="hero-art" set:html={hero} />
+    <p class="note hero__note" aria-hidden="true">give it a <span class="ringed">spin<Ring variant={1} /></span> ↓</p>
   </div>
-  <Flower kind="raya" side="left" />
 </section>
 
 <style>
-  .hero { position: relative; padding-block: clamp(2rem, 6vw, 5rem) var(--section); }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
-  .who { font-size: var(--t-1); margin-bottom: 1rem; }
-  h1 { font-size: var(--h-4); line-height: .86; max-width: 9ch; }
-  h1 :global(.ring) { left: max(-.4em, 4px - var(--gutter)); } /* the loop stays on screen when the word sits at the gutter */
-  h1 :global(.ring path) { stroke-width: 4; animation: draw 1s var(--ease) .4s forwards; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  .nw { white-space: nowrap; }
-  .w { display: inline-block; animation: settle .7s var(--ease) calc(var(--i) * 70ms) both; }
-  @keyframes settle { from { transform: translateY(.3em) rotate(var(--r)); } }
-  /* the drawing lifts away a little faster than the page as you leave the hero */
-  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
-    .hero-art { animation: lift linear both; animation-range: exit 0% exit 100%; }
-    .hero-grid .hero-art { animation-timeline: view(); }
-  } }
-  @keyframes lift { to { transform: translateY(-14%) rotate(-3deg); } }
-  .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: clamp(2rem, 5vw, 3.5rem); }
-  .hero-art { width: 100%; }
-  .hero-art :global(svg) { width: 100%; height: auto; }
-  @media (max-width: 820px) {
-    .hero-grid { grid-template-columns: 1fr; }
-    .hero-art { width: min(100%, 26rem); justify-self: end; }
+  .hero { position: relative; min-height: calc(100svh - var(--bar) - 2rem); display: grid; padding-block: var(--s-5) var(--s-6); }
+  .hero__in { display: grid; align-content: center; justify-items: center; gap: var(--s-4); text-align: center; }
+  .hero__tag { font-size: var(--t-2); line-height: 1; }
+  .hero__title {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: .04em;
+    font-size: var(--t-5); line-height: .8; white-space: nowrap;
+  }
+  .hero__word { display: inline-block; }
+  /* the gasing's slot: an inline gap in the title, sized in em so it scales with the type */
+  .hero__slot { position: relative; display: inline-grid; place-items: center; width: .82em; height: .82em; margin-inline: -.03em; }
+  .hero__g2d { width: 100%; color: var(--ink); text-shadow: none; }
+  .hero__g2d :global(svg) { width: 100%; height: auto; }
+  :global(.world-on) .hero__g2d { visibility: hidden; }
+  .hero__tali { position: absolute; inset: -6%; width: 112%; height: 112%; max-width: none; pointer-events: none; overflow: visible; }
+  .hero__tali path { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; vector-effect: non-scaling-stroke; }
+  /* the preloader's year, on split-flap tiles (lib/split-flap-board) under the gasing */
+  .hero__count { position: absolute; bottom: -.16em; font-size: max(.075em, .85rem); line-height: 1; text-shadow: none; }
+  .hero__foot { display: grid; justify-items: center; gap: var(--s-3); }
+  .hero__ctas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-2) var(--s-5); }
+  .hero__note { position: absolute; right: clamp(1rem, 8vw, 9rem); bottom: var(--s-5); rotate: -4deg; }
+  .hero__note :global(.ring) { color: var(--pencil); }
+  @media (max-width: 767px) {
+    .hero__title { font-size: clamp(4.5rem, 27vw, 9rem); }
+    .hero__slot { order: 3; width: 1.1em; height: 1.1em; margin-top: .04em; }
+    .hero__note { position: static; }
   }
 </style>

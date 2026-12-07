@@ -1,27 +1,41 @@
-/* One pen, two papers. See docs/design/line-bible.md */
+/* Rantau UK v4: one paper, one ink, one red. Everything sits on --paper; nothing gets a box. */
 :root {
-  --paper: #f2e9d9;
-  --paper-2: #e6d7bd;
-  --ink: #2a1c12;
+  --paper: #ECEAE4;
+  --paper-2: #E2DFD7;   /* grid lines and the shader light leak only, never a fill */
+  --ink: #1E1A17;
+  --pencil: #6B675F;    /* marginal notes and small labels: 4.67:1 on paper, so it passes as text */
+  --red: #B4182D;       /* songket red: title, primary action, the lit part, the current place */
+  --navy: #0B1033;      /* airmail stripe only */
 
-  --hand: 'Nanum Pen Script', 'Comic Sans MS', cursive;
-  --text: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  --serif: 'Instrument Serif', 'Times New Roman', serif;
+  --sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
 
-  /* the hand font is small on its body, so its steps run larger than the text steps */
-  --t-0: clamp(1.06rem, 1rem + 0.3vw, 1.2rem);
-  --t-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
-  --h-1: clamp(1.9rem, 1.6rem + 1.2vw, 2.6rem);
-  --h-2: clamp(2.6rem, 2rem + 2.6vw, 4.2rem);
-  --h-3: clamp(3.6rem, 2.4rem + 5.4vw, 7.5rem);
-  --h-4: clamp(4.6rem, 2.4rem + 10vw, 13rem);
+  /* one fluid type scale, six steps */
+  --t-s: 0.875rem;
+  --t-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --t-1: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  --t-2: clamp(1.75rem, 1.35rem + 1.7vw, 3rem);
+  --t-3: clamp(2.75rem, 1.9rem + 3.8vw, 5.75rem);
+  --t-4: clamp(4rem, 2rem + 9vw, 11rem);
+  --t-5: clamp(5rem, 17vw, 18rem);
 
-  --gutter: clamp(1.25rem, 4vw, 3.5rem);
-  --section: clamp(6rem, 14vw, 12rem);
-  --max: 84rem;
-  --bar: 3.6rem;
+  /* 8px spacing grid */
+  --s-1: 0.5rem;
+  --s-2: 1rem;
+  --s-3: 1.5rem;
+  --s-4: 2rem;
+  --s-5: 3rem;
+  --s-6: 5rem;
+  --s-7: 8rem;
+  --section: clamp(6rem, 4rem + 9vw, 12rem);
 
-  /* drawn timing: quick out, slight settle */
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* the 12-column page grid; the faint lines on the paper are the same columns */
+  --gutter: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  --max: 92rem;
+  --bar: 4rem;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-line: cubic-bezier(0.645, 0.045, 0.355, 1);
   --fast: 180ms;
   --slow: 520ms;
 }

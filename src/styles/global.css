@@ -1,92 +1,125 @@
 @import './tokens.css';
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar) + 1rem); }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar) + var(--s-2)); }
 html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: clip; }
 body {
   margin: 0;
   color: var(--ink);
   background: var(--paper);
-  font: 400 var(--t-0) / 1.6 var(--text);
-  font-optical-sizing: auto;
+  font: 400 var(--t-1) / 1.32 var(--serif);
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
-img, svg { display: block; max-width: 100%; }
-a { color: inherit; }
-:focus-visible { outline: 2px dashed currentColor; outline-offset: 5px; }
+img, svg, video, canvas { display: block; max-width: 100%; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; border-radius: 2px; }
 ::selection { background: var(--ink); color: var(--paper); }
-h1, h2, h3, h4, p, dl, dd, figure { margin: 0; }
+h1, h2, h3, h4, p, dl, dd, figure, blockquote { margin: 0; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
-p { max-width: 60ch; }
-button { font: inherit; color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+input { font: inherit; color: inherit; }
+em { font-style: italic; }
+[hidden] { display: none !important; }
 
-/* the hand: headings, years, prices, drawn labels */
-h1, h2, h3, .hand { font-family: var(--hand); font-weight: 400; line-height: .95; }
-h2 { font-size: var(--h-3); }
-h3 { font-size: var(--h-1); }
-.lede { font-size: var(--t-1); line-height: 1.45; }
-.small { font-size: .9rem; }
+h1, h2, h3 { font-weight: 400; line-height: .92; text-wrap: balance; }
+h2 { font-size: var(--t-3); }
+h3 { font-size: var(--t-2); line-height: 1; }
+p { max-width: 34em; text-wrap: pretty; }
+.ui { font: 450 var(--t-s) / 1.4 var(--sans); font-variant-numeric: tabular-nums; }
+.ui-0 { font: 450 var(--t-0) / 1.45 var(--sans); }
+.read { font-size: var(--t-2); line-height: 1.12; max-width: 24em; }
+.pencil { color: var(--pencil); }
+.red { color: var(--red); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* the 12-column page grid and the faint lines that show it */
 .wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
-.section { padding-block: var(--section); position: relative; }
-.paper-2 { position: relative; background: var(--paper-2); }
-/* the second paper begins on a hand-cut wavy edge, not a ruled line; the edge drifts a little as the page scrolls */
-.paper-2::before {
-  content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 14px; pointer-events: none;
-  background: var(--paper-2);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14'%3E%3Cpath d='M0 14V8C22 2 38 3 60 7s42 5 64 0 36-6 58-1 38 6 58 1v9z'/%3E%3C/svg%3E") 0 100% / 240px 14px repeat-x;
-}
-@supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) {
-  .paper-2::before { animation: tide linear both; }
-  /* its own rule: the minifier folds a same-rule timeline into the shorthand, which Chrome rejects */
-  :is(.paper-2)::before { animation-timeline: scroll(root); }
-} }
-@keyframes tide { to { mask-position: 960px 100%; } }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+.section { position: relative; padding-block: var(--section); }
+.paper-grid { position: fixed; inset: 0; z-index: -1; pointer-events: none; } /* behind the page but above its paper, so nothing else needs a z-index */
+.paper-grid .wrap { height: 100%; }
+.paper-grid span { box-shadow: inset 1px 0 0 var(--paper-2); }
+.paper-grid span:nth-child(3n + 2), .paper-grid span:nth-child(3n) { box-shadow: none; }
+.paper-grid span:last-child { box-shadow: inset -1px 0 0 var(--paper-2); }
+/* the WebGL world: placed right after the grid, so it draws under every line of text */
+.world { position: fixed; inset: 0 auto auto 0; z-index: -1; pointer-events: none; }
+/* no z-index on main or the footer: a stacking context there would give multiply a transparent backdrop (white boxes) */
 
-/* drawings: a static wobble always, the 3-frame boil while on screen (src/scripts/boil.ts) */
-.ink { filter: url(#wobble); }
-.ink.boil { filter: url(#boil); }
+/* set by hand: a seeded tilt and nudge from utils/hand.ts (a transform only, so layout never moves) */
+[data-hand] { rotate: var(--tilt, 0deg); translate: var(--nudge, 0) 0; }
 
-/* buttons: a filled ink blob (primary) or a word with a scribbled underline (secondary) */
-.blob {
+/* the riso print run: red titles carry an ink copy a hair off register */
+.overprint { color: var(--red); text-shadow: 2px 1.5px 0 var(--ink); }
+
+/* actions: a red ink blob, cut by hand, and a word with a drawn underline */
+.btn {
   display: inline-flex; align-items: center; gap: .5em;
-  padding: .55em 1.1em .5em;
-  font: 400 clamp(1.4rem, 1.1rem + 1.1vw, 2.2rem) / 1 var(--hand); text-wrap: balance; /* one line on a phone */
-  color: var(--paper); background: var(--ink);
-  border: 0; border-radius: 1.4em .6em 1.2em .5em / .7em 1.3em .6em 1.1em;
-  text-decoration: none; cursor: pointer;
-  transition: transform var(--fast) var(--ease);
+  padding: .62em 1.15em .58em;
+  font: 500 var(--t-0) / 1 var(--sans);
+  color: var(--paper); background: var(--red);
+  border-radius: 1.3em .5em 1.1em .45em / .6em 1.2em .55em 1em;
+  text-decoration: none;
+  transition: background-color var(--fast) var(--ease);
 }
-.blob:hover { transform: rotate(-2deg) scale(1.03); }
-.blob:active { transform: scale(.97); }
-.scribble {
-  position: relative; display: inline-block;
-  font: 400 var(--h-1) / 1 var(--hand);
-  text-decoration: none; cursor: pointer; background: none; border: 0; padding: .2em 0;
+.btn:hover { background: var(--ink); }
+.link {
+  position: relative; display: inline-block; padding-block: .2em;
+  font: 500 var(--t-0) / 1.1 var(--sans);
+  text-decoration: none;
 }
-.scribble::after {
-  content: ''; position: absolute; left: -3%; right: -3%; bottom: -.12em; height: .32em;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M3 12C40 5 90 4 140 8s45 4 57-2M18 16c50-5 100-4 150-2' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  transition: clip-path var(--slow) var(--ease);
-}
-.scribble:hover::after { clip-path: inset(0 0 0 60%); }
+.link svg { position: absolute; left: -2%; width: 104%; bottom: -.38em; height: .5em; overflow: visible; pointer-events: none; }
+.link path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 
-/* a hand-drawn circle round a word: <span class="ringed">word<svg class="ring">…</svg></span> */
+/* one hand-drawn ring round a word: <span class="ringed">word<svg class="ring">…</svg></span> */
 .ringed { position: relative; white-space: nowrap; }
-.ring { position: absolute; inset: -18% -.4em; width: calc(100% + .8em); height: 136%; max-width: none; overflow: visible; pointer-events: none; }
-/* a dash parked just before the start: a 0-length dash with a round cap would paint a dot */
-.ring path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.02; transition: stroke-dashoffset var(--slow) var(--ease); }
+.ring { position: absolute; inset: -22% -.32em -14%; width: calc(100% + .64em); height: 136%; max-width: none; overflow: visible; pointer-events: none; color: var(--red); }
+.ring path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 
-/* spoken quotes are comic speech balloons pointing down at the speaker: the one bordered shape on the page */
+/* a quote is a balloon, as in a newspaper strip: the one bordered shape on the page */
 .balloon {
-  position: relative; justify-self: start; margin: 0 0 1.4rem; padding: 1em 1.5em .9em;
-  font-size: 1.55rem; line-height: 1.05;
-  background: var(--paper); border: 2.5px solid var(--ink); border-radius: 46% 54% 50% 50% / 58% 48% 52% 42%;
+  position: relative; display: inline-block; padding: .8em 1.2em .75em;
+  font-size: var(--t-1); line-height: 1.08;
+  background: var(--paper); border: 1.6px solid var(--ink);
+  border-radius: 46% 54% 50% 50% / 58% 48% 52% 42%;
 }
-.balloon::after { content: ''; position: absolute; left: 28%; bottom: -21px; width: 26px; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 24'%3E%3Cpath d='M1 0C6 8 6 15 3 23 11 17 17 9 25 0' fill='%23f2e9d9' stroke='%232a1c12' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat; }
+.balloon::after {
+  content: ''; position: absolute; left: 22%; top: calc(100% - 1px); width: 22px; height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M1 0C5 7 5 13 2 19 9 14 14 7 21 0' fill='%23ECEAE4' stroke='%231E1A17' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;
+}
+
+/* marginalia: a pencil note with an arrow, as if written in afterwards */
+.note { font: italic 400 var(--t-1) / 1.1 var(--serif); color: var(--pencil); }
+
+/* doodles and films are ink on white; multiply lays them straight onto the paper */
+.ink-media { mix-blend-mode: multiply; filter: brightness(1.02); /* h264 decodes white as ~253: lift it so no box shows */ }
+/* a transform on an ancestor (hand tilt, a rising title) isolates it, and the media would multiply onto nothing:
+   multiply that whole ancestor instead (ink text on paper barely changes) */
+/* sticky stages are stacking contexts too (sticky always makes one), so they blend as a group as well */
+:is([data-hand], [data-rise], [data-track-row], .hist__stage, .spin__stage, .tk__stage, .film__stage):has(.ink-media) { mix-blend-mode: multiply; }
+
+.skip { position: absolute; left: var(--s-2); top: -5rem; z-index: 200; padding: .6rem 1rem; background: var(--ink); color: var(--paper); font: 500 var(--t-0) var(--sans); text-decoration: none; }
+.skip:focus { top: var(--s-2); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* pieces the motion layer adds at runtime */
+.ink-w { white-space: nowrap; }
+.prox-c, .mark__ch { display: inline-block; transform-origin: 50% 85%; }
+/* the cursor badge: hidden until the pointer is over something to play with, then a red scribbled ring and a word */
+.cursor { position: fixed; left: 0; top: 0; z-index: 90; width: 0; height: 0; pointer-events: none; }
+.cursor svg, .cursor__w { position: absolute; left: 0; top: 0; translate: -50% -50%; }
+.cursor svg { width: 5.5rem; height: 5.5rem; overflow: visible; scale: .3; opacity: 0; transition: scale var(--slow) var(--ease), opacity var(--fast); }
+.cursor path { fill: none; stroke: var(--red); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.cursor__w { font: 500 var(--t-s) / 1 var(--sans); color: var(--red); white-space: nowrap; opacity: 0; transition: opacity var(--fast); }
+.cursor.is-on.is-big svg { scale: 1; opacity: 1; }
+.cursor.is-on.is-big .cursor__w { opacity: 1; }
+/* the committee portrait that floats beside the cursor */
+.portrait { position: fixed; left: 0; top: 0; z-index: 30; width: 9rem; color: var(--ink); pointer-events: none; opacity: 0; transition: opacity var(--fast); }
+.portrait svg { width: 100%; height: auto; }
+.portrait.is-on { opacity: 1; }

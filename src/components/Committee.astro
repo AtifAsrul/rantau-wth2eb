@@ -1,47 +1,143 @@
 ---
+// Committee: an index of eight big rows (name, role, hometown → UK base). Pointing at a row floats that person's
+// portrait beside the cursor; opening it grows the row into a full-screen takeover (a real modal dialog, GSAP Flip
+// from the motion layer) with the bio and their quote in a speech balloon. Esc or Close puts it back.
+import Ring from './Ring.astro';
+import { face, svg, type Face } from '../art/faces';
 import c from '../../content.json';
-import { shoes } from '../art/shoes';
 const m = c.committee;
-import Flower from './Flower.astro';
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// our own cartoon cast, from each avatar description (the committee sheet's tiles replace these when it arrives)
+const looks: Face[] = [
+  { hair: 'side', tache: true, age: 'mid' },
+  { hair: 'bob', glasses: true, age: 'mid' },
+  { hair: 'long', earrings: true },
+  { hair: 'crop', beard: true },
+  { hair: 'tudung', age: 'young' },
+  { hair: 'crop' },
+  { hair: 'wavy' },
+  { hair: 'long', earrings: true },
+];
+const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(looks[i]), 'ink face', '0 0 120 120') }));
 ---
-<section class="section paper-2" id="committee" aria-labelledby="committee-title" tabindex="-1">
-  <div class="wrap">
-    <h2 id="committee-title">The committee, {m.term}</h2>
-    <p class="lede intro">{m.intro}</p>
-    <p class="door hand">At a Malaysian door you know who's home by the shoes outside. Here's ours.</p>
-    <ul class="people">
-      {m.members.map((p, i) => (
-        <li class="person">
-          <blockquote class="balloon hand"><p>{p.quote}</p></blockquote>
-          <div class="pair" set:html={shoes[i]} />
-          <h3>{p.name}</h3>
-          <p class="role">{p.role}</p>
-          <p class="where">{p.hometown} → {p.uk_base}</p>
-          <p class="bio">{p.bio}</p>
-        </li>
-      ))}
-    </ul>
+<section class="committee section" id="committee" aria-labelledby="committee-t">
+  <div class="wrap grid com__head">
+    <h2 id="committee-t" class="com__t" data-rise>The <span class="ringed">committee<Ring variant={1} /></span></h2>
+    <p class="com__term ui-0">Term {m.term}</p>
+    <p class="com__intro read" data-inkset>{m.intro}</p>
   </div>
-  <Flower kind="kemboja" side="right" />
+
+  <ol class="wrap rows" data-committee>
+    {people.map((p, i) => (
+      <li class="row" id={`m-${p.id}`} style={`--i:${i}`}>
+        <button class="row__btn" type="button" aria-haspopup="dialog" aria-controls={`dlg-m-${p.id}`} data-member={p.id} data-cursor="Open">
+          <span class="row__name">{p.name}</span>
+          <span class="row__role ui-0">{p.role}</span>
+          <span class="row__from ui-0"><span>{p.hometown}</span> <span aria-hidden="true">→</span><span class="sr-only">, now in</span> <span>{p.uk_base}</span></span>
+          <span class="row__face" aria-hidden="true" set:html={p.art} data-portrait />
+        </button>
+      </li>
+    ))}
+  </ol>
+
+  {people.map((p, i) => (
+    <dialog class="take" id={`dlg-m-${p.id}`} aria-labelledby={`dlg-m-${p.id}-t`} data-take={p.id}>
+      <div class="take__in wrap grid">
+        <div class="take__face" aria-hidden="true" set:html={p.art} data-take-face />
+        <div class="take__text">
+          <p class="take__role ui-0">{p.role} · {m.term}</p>
+          <h3 class="take__name" id={`dlg-m-${p.id}-t`}>{p.name}</h3>
+          <p class="take__from ui-0">From {p.hometown}, now in {p.uk_base}</p>
+          <p class="take__bio">{p.bio}</p>
+          <blockquote class="balloon take__q"><p>{p.quote}</p></blockquote>
+        </div>
+        <nav class="take__nav ui-0" aria-label="Committee">
+          <button type="button" class="link" data-step="-1">← {people[(i + people.length - 1) % people.length].name}</button>
+          <button type="button" class="link" data-step="1">{people[(i + 1) % people.length].name} →</button>
+          <button type="button" class="btn take__close" data-close>Close</button>
+        </nav>
+      </div>
+    </dialog>
+  ))}
 </section>
+
+<script>
+  // Open, step and close. The motion layer listens for 'take:open' / 'take:close' to run the Flip; without it the
+  // dialog simply appears. Focus returns to the row that opened it.
+  const rows = [...document.querySelectorAll<HTMLButtonElement>('[data-member]')];
+  const dialogs = [...document.querySelectorAll<HTMLDialogElement>('[data-take]')];
+  let opener: HTMLButtonElement | null = null;
+
+  const open = (i: number, from?: HTMLButtonElement) => {
+    const d = dialogs[i];
+    dialogs.forEach(x => x !== d && x.open && x.close());
+    opener = from ?? rows[i];
+    d.showModal();
+    window.__lenis?.stop();
+    d.dispatchEvent(new CustomEvent('take:open', { bubbles: true, detail: { row: opener } }));
+  };
+  rows.forEach((r, i) => r.addEventListener('click', () => open(i, r)));
+  dialogs.forEach((d, i) => {
+    d.addEventListener('click', e => {
+      const t = e.target as HTMLElement;
+      const step = t.closest<HTMLElement>('[data-step]');
+      if (step) open((i + Number(step.dataset.step) + dialogs.length) % dialogs.length, rows[(i + Number(step.dataset.step) + dialogs.length) % dialogs.length]);
+      else if (t.closest('[data-close]') || t === d) d.close();
+    });
+    d.addEventListener('close', () => {
+      if (dialogs.some(x => x.open)) return;
+      window.__lenis?.start();
+      d.dispatchEvent(new CustomEvent('take:close', { bubbles: true, detail: { row: opener } }));
+      opener?.focus({ preventScroll: true });
+    });
+  });
+</script>
+
 <style>
-  h2 { max-width: 14ch; }
-  .intro { margin-top: 1.5rem; }
-  .door { font-size: var(--h-1); max-width: 26ch; margin: 1.2rem 0 clamp(3rem, 7vw, 5rem); }
-  /* each person spans six shared rows, so balloons, shoes and names line up across a row of people */
-  .people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(1.5rem, 3vw, 3rem); }
-  .person { display: grid; grid-row: span 6; grid-template-rows: subgrid; align-content: start; padding-bottom: clamp(3rem, 6vw, 5rem); }
-  .person > * { margin-top: .3rem; }
-  .person :global(.balloon), .pair { align-self: end; }
-  /* the balloon points down at the pair on the step; pointing at a person shuffles their shoes */
-  .pair { width: 100%; max-width: 15rem; margin-top: -.4rem; transform-origin: 50% 85%; }
-  .pair :global(svg) { width: 100%; height: auto; }
-  .person:hover .pair { animation: shuffle .5s var(--ease); }
-  @keyframes shuffle { 25% { transform: rotate(-3deg) translateX(-3px); } 60% { transform: rotate(2deg) translateX(3px); } }
-  h3 { margin-top: .6rem; }
-  .role { font: 1.45rem / 1.1 var(--hand); }
-  .where { font-size: .95rem; }
-  .bio { margin-top: .4rem; font-size: .98rem; }
-  @media (max-width: 1000px) { .people { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 480px) { .people { grid-template-columns: 1fr; } }
+  .com__head { row-gap: var(--s-5); margin-bottom: var(--s-6); align-items: end; }
+  .com__t { grid-column: 1 / 9; font-size: var(--t-4); line-height: .86; }
+  .com__t :global(.ring) { inset: -10% -.2em -12%; height: 122%; }
+  .com__term { grid-column: 10 / -1; justify-self: end; }
+  .com__intro { grid-column: 3 / 11; }
+
+  .rows { display: grid; }
+  .row + .row { margin-top: -1px; }
+  .row__btn {
+    position: relative; width: 100%; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter);
+    align-items: baseline; padding: var(--s-2) 0; text-align: left; color: var(--ink); background: none; border: 0; cursor: pointer;
+    box-shadow: inset 0 -1px 0 var(--pencil);
+  }
+  .row__name { grid-column: 1 / 7; font: 400 var(--t-3) / 1 var(--serif); transition: color var(--fast), translate var(--slow) var(--ease); }
+  .row__role { grid-column: 7 / 10; }
+  .row__from { grid-column: 10 / -1; color: var(--pencil); }
+  .row__face { display: none; }
+  .row__btn:hover .row__name, .row__btn:focus-visible .row__name { color: var(--red); translate: .25em 0; }
+  .row__btn:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+
+  /* the takeover: a full sheet of paper with the portrait big on one side */
+  .take { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; color: var(--ink); background: var(--paper); overscroll-behavior: contain; }
+  .take::backdrop { background: var(--paper); }
+  .take__in { min-height: 100%; align-content: center; row-gap: var(--s-4); padding-block: var(--s-6) var(--s-4); }
+  .take__face { grid-column: 1 / 6; color: var(--ink); }
+  .take__face :global(svg) { width: 100%; height: auto; max-height: 64svh; }
+  .take__text { grid-column: 7 / -1; display: grid; gap: var(--s-2); align-content: center; justify-items: start; }
+  .take__name { font-size: var(--t-4); line-height: .88; }
+  .take__bio { font-size: var(--t-1); max-width: 24em; }
+  .take__q { margin-top: var(--s-3); max-width: 22em; }
+  .take__nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); }
+  .take__nav .link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); font: inherit; }
+  .take__close { margin-left: auto; }
+
+  @media (max-width: 899px) {
+    .com__t, .com__term, .com__intro { grid-column: 1 / -1; justify-self: start; }
+    .com__t :global(.ring) { inset-inline: -.06em; width: calc(100% + .12em); } /* the word nearly fills a phone: keep the ring inside the edge */
+    .row__btn { grid-template-columns: 4.5rem minmax(0, 1fr); row-gap: .2rem; }
+    .row__face { display: block; grid-column: 1; grid-row: 1 / 4; width: 4rem; align-self: center; color: var(--ink); }
+    .row__face :global(svg) { width: 100%; height: auto; }
+    .row__name, .row__role, .row__from { grid-column: 2; }
+    .row__name { font-size: var(--t-2); }
+    .take__face { grid-column: 3 / 11; max-width: 16rem; justify-self: center; }
+    .take__text { grid-column: 1 / -1; }
+  }
 </style>

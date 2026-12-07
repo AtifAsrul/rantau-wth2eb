@@ -1,26 +1,23 @@
 ---
-// A looping ink character (scripts/doodles: Higgsfield still -> Seedance loop -> ffmpeg). It sits inline with the
-// text like a word, and multiply blends its white paper away so it is drawn straight onto our paper. Until its
+// A looping ink drawing (scripts/doodles: Higgsfield still -> Seedance loop -> ffmpeg re-ink). Inline it sits in a
+// line of text like a word; `block` makes it fill its box. Multiply lays its white paper straight onto ours. Until its
 // files exist in public/doodles it renders nothing, so the page never shows a broken player.
 import { existsSync } from 'node:fs';
-interface Props { name: string; size?: number }
-const { name, size = 1.6 } = Astro.props;
+interface Props { name: string; size?: number; block?: boolean; class?: string; label?: string }
+const { name, size = 1.6, block = false, class: cls = '', label } = Astro.props;
 const has = existsSync(`${process.cwd()}/public/doodles/${name}.mp4`);
 ---
 {has && (
-  <video class="doodle" style={`--s:${size}em`} data-doodle muted loop playsinline preload="none" poster={`/doodles/${name}.jpg`} width="360" height="360" aria-hidden="true" tabindex="-1">
+  <video
+    class:list={['doodle', 'ink-media', { 'doodle--block': block }, cls]}
+    style={block ? undefined : `--s:${size}em`}
+    data-doodle muted loop playsinline preload="none"
+    poster={`/doodles/${name}.jpg`} width="360" height="360"
+    aria-hidden={label ? undefined : 'true'} aria-label={label} role={label ? 'img' : undefined} tabindex="-1">
     <source src={`/doodles/${name}.mp4`} type="video/mp4" />
   </video>
 )}
-<script>
-  // play only while on screen; reduced motion keeps the poster (the first drawing)
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    const v = e.target as HTMLVideoElement;
-    if (e.isIntersecting && !still.matches) v.play().catch(() => {}); else v.pause();
-  }), { rootMargin: '10% 0px' });
-  document.querySelectorAll<HTMLVideoElement>('[data-doodle]').forEach(v => io.observe(v));
-</script>
-<style>
-  .doodle { display: inline-block; height: var(--s); width: auto; aspect-ratio: 1; margin: 0 .05em; vertical-align: -.32em; margin-block: -.45em; mix-blend-mode: multiply; pointer-events: none; filter: brightness(1.02); /* h264 decodes paper white as ~253: push it back to 255 so multiply leaves no box */ }
+<style is:global>
+  .doodle { display: inline-block; height: var(--s); width: auto; aspect-ratio: 1; margin: -.45em .04em; vertical-align: -.3em; pointer-events: none; }
+  .doodle--block { display: block; width: 100%; height: auto; margin: 0; }
 </style>

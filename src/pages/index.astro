@@ -1,34 +1,50 @@
 ---
+// One journey, top to bottom: kampung → the flight → London 1998 → 28 years → the festival field → you joining → home.
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import About from '../components/About.astro';
+import Film from '../components/Film.astro';
 import History from '../components/History.astro';
 import Vision from '../components/Vision.astro';
 import Committee from '../components/Committee.astro';
 import Festival from '../components/Festival.astro';
+import Tingkat from '../components/Tingkat.astro';
+import Programme from '../components/Programme.astro';
 import Join from '../components/Join.astro';
 import Footer from '../components/Footer.astro';
 import Dialogs from '../components/Dialogs.astro';
 import c from '../../content.json';
+
+// Door 1 stand-in: the gasing's rings as one spiral the scroll dives into (the film replaces it when it exists)
+const spiral = Array.from({ length: 240 }, (_, i) => {
+  const a = i / 240 * Math.PI * 12, r = 4 + i * 0.95;
+  return `${i ? 'L' : 'M'}${(320 + Math.cos(a) * r * 1.35).toFixed(1)} ${(180 + Math.sin(a) * r * .62).toFixed(1)}`;
+}).join('');
 ---
 <Base title={`${c.about.name} · ${c.about.tagline}`} description={c.about.summary}>
   <Header />
   <main id="main">
     <Hero />
     <About />
+    <Film name="door1" say="Berangkat: from a kampung, up through the clouds, down onto a kitchen table in Bloomsbury.">
+      <svg viewBox="0 0 640 360" data-spiral><path d={spiral} fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" pathLength="1" vector-effect="non-scaling-stroke" /></svg>
+    </Film>
     <History />
     <Vision />
     <Committee />
+    <Film name="door2" say="Terbang wau: the kite climbs until the whole festival field is underneath it.">
+      <svg viewBox="0 0 640 360" data-curtain-fallback><path d="M40 300C140 40 220 320 320 80s180 220 280-40" fill="none" stroke="var(--red)" stroke-width="28" stroke-linecap="round" pathLength="1" /></svg>
+    </Film>
     <Festival />
+    <Tingkat />
+    <Programme />
     <Join />
   </main>
   <Footer />
   <Dialogs />
 </Base>
+
 <script>
-  import { getLenis } from '../scripts/scroll';
-  import { initBoil } from '../scripts/boil';
-  const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1200));
-  idle(() => { getLenis(); initBoil(); });
+  import '../animations/main';
 </script>

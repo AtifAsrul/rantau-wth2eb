@@ -1,0 +1,52 @@
+// The motion layer, in the order the page is met. Everything here is decoration over a complete static page:
+// with reduced motion the page is left as written (no scrub, no fly-outs) apart from the doodles holding still.
+import { startScroll, ScrollTrigger } from './scroll';
+import { reduceMotion } from '../utils/motion';
+import { runPreloader } from './preloader';
+import { initScribbles, drawScribbles } from './scribble';
+import { initRise } from './rise';
+import { initInkset } from './inkset';
+import { initDoodles } from './doodles';
+import { initProximity } from './proximity';
+import { initBoard, initOdometers } from './numbers';
+import { initHistory } from './history';
+import { initFilms } from './films';
+import { initTali } from './tali';
+import { initPointer } from './pointer';
+import { initVelocity } from './velocity';
+import { initCommittee } from './committee';
+import { initCrowd } from './crowd';
+
+const html = document.documentElement;
+
+if (reduceMotion()) {
+  html.classList.remove('has-motion', 'has-world');
+  initCrowd(); // one still frame of the street
+} else {
+  html.classList.add('has-motion');
+  startScroll();
+  const hero = document.getElementById('top');
+  runPreloader().catch(() => {}).then(() => {
+    if (hero) drawScribbles(hero);
+    // the 3D world loads on its own once the hero is up; without WebGL the sticky stages fold back to drawn lists
+    if (html.classList.contains('has-world')) import('../webgl/start')
+      .then(m => m.startWorld())
+      .catch(() => { html.classList.remove('has-world'); ScrollTrigger.refresh(); });
+  });
+  initRise(); // before the scribbles: it rebuilds the titles the rings sit in
+  initScribbles();
+  initInkset();
+  initDoodles();
+  initProximity();
+  initBoard();
+  initOdometers();
+  initHistory();
+  initFilms();
+  initTali();
+  initPointer();
+  initVelocity();
+  initCommittee();
+  initCrowd();
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+}

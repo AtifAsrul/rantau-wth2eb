@@ -1,64 +1,79 @@
 ---
-import c from '../../content.json';
+// Vision & mission: the vision is the one giant claim on the page, outlined in pencil until the scroll inks it in.
+// The mission sets in ink, the four commitments sit in a row with their drawn icons, and the three values are Malay
+// words (italic, as the content's own language rule asks) each underlined by a short length of the tali.
+import Underline from './Underline.astro';
+import Ring from './Ring.astro';
+import { hand } from '../utils/hand';
 import { doodles } from '../art/ink';
+import c from '../../content.json';
 const v = c.vision_mission;
-const words = v.vision.split(' ');
-import Flower from './Flower.astro';
 ---
-<section class="section paper-2" id="vision" aria-labelledby="vision-title" tabindex="-1">
-  <div class="wrap">
-    <h2 id="vision-title" class="sr-only">Vision and mission</h2>
-    <h3 class="tag">Our vision</h3>
-    <p class="vision hand">{words.map((w, i) => <><span class="w" style={`--i:${i}`}>{w}</span>{' '}</>)}</p>
-    <h3 class="tag">Our mission</h3>
-    <p class="lede mission">{v.mission}</p>
+<section class="vision section" id="vision" aria-labelledby="vision-t">
+  <div class="wrap grid vis">
+    <h2 id="vision-t" class="vis__claim" data-inkset="outline">{v.vision}</h2>
 
-    <ul class="commit">
-      {v.commitments.map(m => (
-        <li>
-          <div class="doodle" set:html={doodles[m.title]} />
-          <h3>{m.title}</h3>
+    <div class="vis__mission" id="mission">
+      <h3 class="vis__label">Our <span class="ringed">mission<Ring variant={2} /></span></h3>
+      <p class="read" data-inkset>{v.mission}</p>
+    </div>
+
+    <ol class="commit" aria-label="What we commit to">
+      {v.commitments.map((m, i) => (
+        <li class="commit__i" style={`--i:${i}`} {...hand(m.title)}>
+          <span class="commit__art" set:html={doodles[m.title]} />
+          <h3 class="commit__t">{m.title}</h3>
           <p>{m.body}</p>
         </li>
       ))}
-    </ul>
+    </ol>
 
-    <h3 class="values-title">What we hold to</h3>
-    <ul class="values">
-      {v.values.map(val => (
-        <li><p class="hand name">{val.name}</p><p>{val.meaning}</p></li>
-      ))}
-    </ul>
+    <div class="vals" id="values">
+      <h3 class="vis__label">What we hold to</h3>
+      <dl class="vals__list">
+        {v.values.map(x => (
+          <div class="val">
+            <dt class="val__w"><em class="link-ish">{x.name}<Underline /></em></dt>
+            <dd class="val__m">{x.meaning}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   </div>
-  <Flower kind="orkid" side="left" />
 </section>
+
 <style>
-  .tag { margin-bottom: .6rem; }
-  .vision { max-width: 22ch; font-size: var(--h-3); line-height: .95; margin-bottom: clamp(3rem, 7vw, 5rem); }
-  .mission { max-width: 40ch; margin-bottom: clamp(5rem, 12vw, 9rem); }
-  .commit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem clamp(1.5rem, 3vw, 3rem); margin-bottom: clamp(5rem, 12vw, 9rem); }
-  .commit li { display: grid; gap: .5rem; align-content: start; }
-  /* the sentence is written in a word at a time as it comes up the screen (scroll-driven; elsewhere it just shows) */
-  .vision { view-timeline: --say block; }
-  .w { display: inline-block; }
-  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
-    .w { animation: ink linear both; animation-range: cover calc(8% + var(--i) * 1.7%) cover calc(14% + var(--i) * 1.7%); }
-    /* its own rule: the minifier folds a same-rule timeline into the shorthand, which Chrome rejects */
-    .vision .w { animation-timeline: --say; }
-  } }
-  @keyframes ink { from { clip-path: inset(-25% 100% -25% -5%); transform: translateY(.12em) rotate(2deg); } to { clip-path: inset(-25% -5% -25% -5%); transform: none; } }
-  .doodle { width: 5.5rem; }
-  .doodle :global(svg) { width: 100%; height: auto; }
-  .commit li:nth-child(even) { margin-top: 2.5rem; }
-  .values-title { margin-bottom: 1.5rem; }
-  .values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
-  .name { font-size: var(--h-2); line-height: 1; margin-bottom: .3rem; }
-  @media (max-width: 900px) {
-    .commit { grid-template-columns: 1fr 1fr; }
-    .values { grid-template-columns: 1fr; }
+  .vis { row-gap: var(--s-7); }
+  .vis__label { font-size: var(--t-2); line-height: 1; }
+  .vision > .vis > .vis__label { grid-column: 1 / -1; margin-bottom: calc(-1 * var(--s-6)); }
+  .vis__claim { grid-column: 1 / -1; font-size: var(--t-4); line-height: .92; max-width: 14em; text-wrap: balance; }
+
+  .vis__mission { grid-column: 4 / -1; display: grid; gap: var(--s-3); }
+
+  .commit { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-5); }
+  .commit__i { display: grid; gap: var(--s-1); align-content: start; }
+  .commit__art { display: block; width: 5.5rem; color: var(--ink); margin-bottom: var(--s-1); }
+  .commit__art :global(svg) { width: 100%; height: auto; overflow: visible; }
+  .commit__t { font-size: var(--t-2); line-height: 1; }
+
+  .vals { grid-column: 1 / -1; display: grid; gap: var(--s-4); }
+  .vals__list { display: grid; gap: var(--s-5); }
+  .val { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: baseline; }
+  /* each word on one line (Gotong-royong must not break at its hyphen), stepped in by hand */
+  .val__w { grid-column: 1 / 10; font-size: min(var(--t-4), 13vw); line-height: .9; white-space: nowrap; }
+  .val:nth-child(2) .val__w { padding-left: 6vw; }
+  .val:nth-child(3) .val__w { padding-left: 12vw; }
+  .val__m { grid-column: 10 / -1; font-size: var(--t-1); max-width: 18em; }
+  .link-ish { position: relative; display: inline-block; }
+  .link-ish :global(svg) { position: absolute; left: -2%; bottom: -.12em; width: 104%; height: .22em; overflow: visible; pointer-events: none; color: var(--ink); }
+  .link-ish :global(path) { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+  @media (max-width: 899px) {
+    .vis__mission { grid-column: 1 / -1; }
+    .commit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .val__w, .val:nth-child(n) .val__w, .val__m { grid-column: 1 / -1; }
+    .val:nth-child(n) .val__w { padding-left: 0; }
+    .val__m { margin-top: var(--s-2); }
   }
-  @media (max-width: 480px) {
-    .commit { grid-template-columns: 1fr; }
-    .commit li:nth-child(even) { margin-top: 0; }
-  }
+  @media (max-width: 479px) { .commit { grid-template-columns: 1fr; } }
 </style>

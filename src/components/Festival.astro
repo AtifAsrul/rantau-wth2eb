@@ -1,159 +1,126 @@
 ---
-import c from '../../content.json';
-import { ring, tingkatLid, tingkatTier } from '../art/ink';
-const f = c.flagship_event;
-const [tCta, vCta, sCta] = f.ctas;
-import Flower from './Flower.astro';
+// Festival Rantau: the title behind a red scribble curtain, a departure board (KUL to LDN, the one boxed object on
+// the page), the facts as one written ticket-stub line, the description setting in ink, last year's numbers rolling
+// up, and a drawing of the (fictional) field with its five zones.
+import Postmark from './Postmark.astro';
 import Doodle from './Doodle.astro';
-import Crowd from './Crowd.astro';
+import { hand } from '../utils/hand';
+import './lib/split-flap-board/flap.css';
+import { existsSync } from 'node:fs';
+import c from '../../content.json';
+const f = c.flagship_event;
+
+// the board: three lines of flaps; the same facts are in the stub line below as text
+const board = ['KUL  >  LDN', 'SAT 12 - SUN 13 JUN', '11:00 - 21:00', 'RIVERSIDE FIELDS'];
+// a phone gets the same board in shorter lines, so its tiles stay big enough to read
+const boardNarrow = ['KUL  >  LDN', 'SAT 12 JUN', 'SUN 13 JUN', '11:00-21:00', 'RIVERSIDE', 'FIELDS'];
+// label positions over the stand-in drawing (the venue-map still needs its own when it arrives)
+const zones = [
+  { name: 'Jalan Makan', x: 6, y: 76 },
+  { name: 'Pentas Utama', x: 60, y: 76 },
+  { name: 'Kampung Kids', x: 86, y: 44 },
+  { name: 'Rantau Talks', x: 33, y: 76 },
+  { name: 'Pasar Malam', x: 34, y: 12 },
+];
+const map = existsSync(`${process.cwd()}/public/art/venue-map.png`);
 ---
-<section class="section festival" id="festival" aria-labelledby="festival-title" tabindex="-1">
-  <div class="wrap">
-    <p class="edition hand">{f.edition}<Doodle name="kompang" size={1.8} /></p>
-    <h2 id="festival-title">{f.name}</h2>
-    <p class="tagline hand">{f.tagline}</p>
-
-    <dl class="facts">
-      <div><dt class="hand">When</dt><dd><time datetime={f.dates.start}>{f.dates.display}</time></dd></div>
-      <div><dt class="hand">Hours</dt><dd>{f.hours}</dd></div>
-      <div><dt class="hand">Where</dt><dd>{f.venue}</dd></div>
-      <div><dt class="hand">Time zone</dt><dd>{f.dates.timezone}</dd></div>
-    </dl>
-
-    <div class="intro-row">
-      <p class="lede">{f.description}</p>
-      <figure class="venue">
-        <svg class="ink" viewBox="0 0 320 170" role="img" aria-label="Drawing of the fictional Riverside Fields: tents by a river under string lights"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 150c50-10 100 8 150 0s100-8 150 2"/><path d="M10 162c50-8 100 6 150 0s100-6 150 0" stroke-width="1.8"/><path d="M30 120l30-36 30 36zM168 120l34-40 34 40z" fill="currentColor"/><path d="M100 120l26-30 26 30z"/><path d="M60 84v-12l10 4-10 4M126 90v-10l9 3-9 3M202 80v-14l11 4-11 4"/><path d="M30 120h206M250 124c4-30 14-40 22-40s14 18 10 40"/><path d="M266 124v-28"/><path d="M14 40c40 16 80 16 120 0s80-16 120 0 40 10 56 4" stroke-width="1.8"/></g>{[30, 62, 94, 126, 158, 190, 222, 254, 286].map((x, i) => <circle cx={x} cy={44 + (i % 2 ? 6 : 0)} r="3.4" fill="currentColor" />)}</svg>
-        <figcaption>Riverside Fields is fictional, so this is a drawing, not a map.</figcaption>
-      </figure>
-    </div>
-
-    <h3 class="sub">Last year</h3>
-    <ul class="stats">{f.last_year.map(s => <li><span class="hand v">{s.value}</span>{s.label}</li>)}</ul>
-
-    <!-- the tingkat (from our whiteboard): press the lid and the five tiers come apart, one highlight in each -->
-    <div class="tk" data-tingkat>
-      <div class="tk-slot" data-tk-slot aria-hidden="true"></div>
-      <h3 class="sub" id="highlights-title">What's inside<Doodle name="tingkat" size={1.6} /></h3>
-      <button class="tk-lid" type="button" aria-expanded="true" aria-controls="tk-tiers" data-tk-btn>
-        <span class="lid-art" set:html={tingkatLid} />
-        <span class="hand tk-say" data-tk-say>Close the tingkat</span>
-      </button>
-      <ol class="tk-tiers" id="tk-tiers" aria-labelledby="highlights-title">
-        {f.highlights.map((h, i) => (
-          <li style={`--i:${i}`}>
-            <span class="tier-art" set:html={tingkatTier} />
-            <div class="tk-text"><div><h4 class="hand">{h.title}</h4><p>{h.body}</p></div></div>
-          </li>
-        ))}
-      </ol>
-    </div>
-
-    <h3 class="sub" id="programme-title">Programme<Doodle name="satay" size={1.5} /></h3>
-    <div class="tabs" data-tabs>
-      <div role="tablist" aria-labelledby="programme-title" class="tablist">
-        {f.programme.map((d, i) => <button role="tab" id={`day-tab-${i}`} aria-controls={`day-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="tab hand"><span class="ringed">{d.day}<Fragment set:html={ring} /></span></button>)}
-      </div>
-      {f.programme.map((d, i) => (
-        <div role="tabpanel" id={`day-${i}`} aria-labelledby={`day-tab-${i}`} hidden={i !== 0} tabindex="0">
-          <ol class="schedule">{d.items.map(it => <li><time class="hand t">{it.time}</time><span>{it.title}</span></li>)}</ol>
-        </div>
-      ))}
-    </div>
-
-    <h3 class="sub" id="tickets">Tickets</h3>
-    <ul class="tickets">{f.tickets.map(t => <li><span>{t.type}</span><span class="hand price">{t.price}</span></li>)}</ul>
-    <div class="ctas">
-      <button class="blob" type="button" data-dialog="dlg-tickets">{tCta.label}</button>
-      <button class="scribble" type="button" id="volunteer" data-dialog="dlg-volunteer">{vCta.label}</button>
-      <button class="scribble" type="button" id="stalls" data-dialog="dlg-stalls">{sCta.label}</button>
-    </div>
-    <Crowd names={['roti', 'kuali', 'singa', 'congkak']} />
+<section class="festival section" id="festival" aria-labelledby="festival-t">
+  <div class="wrap grid fest__head">
+    <h2 id="festival-t" class="fest__t overprint" data-curtain>{f.name}</h2>
+    <p class="fest__tag" {...hand(f.tagline, { force: true, max: 1 })}>{f.tagline}</p>
+    <Postmark rim="RIVERSIDE FIELDS" mid="12·6·27" class="fest__pm" />
   </div>
-  <Flower kind="kantan" side="left" />
+
+  <div class="wrap board sfb_host" aria-hidden="true" data-board={board.join('|')} data-board-narrow={boardNarrow.join('|')}>
+    {[board, boardNarrow].map((set, k) => (
+      <div class={k ? 'board__set board__set--narrow' : 'board__set board__set--wide'}>
+        {set.map(line => (
+          <p class="board__row">
+            {line.padEnd(Math.max(...set.map(l => l.length))).split('').map(ch => <span class="flap" data-flap={ch}><span>{ch === ' ' ? ' ' : ch}</span></span>)}
+          </p>
+        ))}
+      </div>
+    ))}
+  </div>
+
+  <div class="wrap grid fest__body">
+    <p class="stub ui-0">
+      <time datetime={f.dates.start}>{f.dates.display}</time><span aria-hidden="true"> · </span>
+      <span>{f.edition}</span><span aria-hidden="true"> · </span>
+      <span>{f.hours}</span><span aria-hidden="true"> · </span>
+      <span>{f.venue}</span><span aria-hidden="true"> · </span>
+      <span class="pencil">Times in {f.dates.timezone}</span>
+    </p>
+    <p class="fest__desc read" data-inkset>{f.description}</p>
+  </div>
+
+  <div class="wrap last">
+    <h3 class="last__t">Last year<Doodle name="keluarga" size={1.4} /></h3>
+    <ul class="last__list">
+      {f.last_year.map(s => (
+        <li class="last__i">
+          <span class="last__v" data-odometer>{s.value}</span>
+          <span class="last__l ui-0">{s.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <figure class="wrap venue">
+    <div class="venue__art">
+      {map ? (
+        <img class="ink-media" src="/art/venue-map.png" alt="" width="1600" height="900" loading="lazy" decoding="async" />
+      ) : (
+        <svg viewBox="0 0 320 170" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 150c50-10 100 8 150 0s100-8 158 2"/><path d="M10 162c50-8 100 6 150 0s100-6 150 0" stroke-width="1.6"/><path d="M30 120l30-36 30 36zM168 120l34-40 34 40z" fill="currentColor"/><path d="M100 120l26-30 26 30z"/><path d="M60 84v-12l10 4-10 4M126 90v-10l9 3-9 3M202 80v-14l11 4-11 4"/><path d="M30 120h206M250 124c4-30 14-40 22-40s14 18 10 40"/><path d="M266 124v-28"/><path d="M14 40c40 16 80 16 120 0s80-16 120 0 40 10 56 4" stroke-width="1.6"/></g>{[30, 62, 94, 126, 158, 190, 222, 254, 286].map((x, i) => <circle cx={x} cy={44 + (i % 2 ? 6 : 0)} r="3.2" fill="currentColor" />)}</svg>
+      )}
+      <ul class="venue__zones" aria-label="Zones on the field">
+        {zones.map(z => <li style={`--x:${z.x}%;--y:${z.y}%`}><span class="venue__dot" aria-hidden="true"></span>{z.name}</li>)}
+      </ul>
+    </div>
+    <figcaption class="note venue__cap">Riverside Fields is made up, so this is a drawing, not a map.</figcaption>
+  </figure>
 </section>
-<script>
-  // closed on load when JS runs; without JS the tiers simply stay open
-  const tk = document.querySelector<HTMLElement>('[data-tingkat]')!;
-  const btn = tk.querySelector<HTMLButtonElement>('[data-tk-btn]')!;
-  const say = tk.querySelector<HTMLElement>('[data-tk-say]')!;
-  const set = (open: boolean) => {
-    tk.classList.toggle('closed', !open);
-    btn.setAttribute('aria-expanded', String(open));
-    say.textContent = open ? 'Close the tingkat' : 'Open the tingkat';
-    tk.dispatchEvent(new CustomEvent('tingkat', { detail: open }));
-  };
-  set(false);
-  btn.addEventListener('click', () => set(tk.classList.contains('closed')));
-  // the 3D tingkat (and three.js) loads when it is about a screen away; reduced motion keeps the drawn one
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const near = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      near.disconnect();
-      // no WebGL: the drawn tingkat simply stays
-      import('../scripts/scene-tingkat').then(m => m.initTingkat(tk)).catch(() => tk.classList.remove('tk-3d'));
-    }, { rootMargin: '100% 0px' });
-    near.observe(tk);
-  }
-</script>
+
 <style>
-  .edition { font-size: var(--h-1); }
-  h2 { font-size: var(--h-4); line-height: .85; max-width: 10ch; }
-  .tagline { font-size: var(--h-2); max-width: 22ch; margin: 1rem 0 clamp(3rem, 7vw, 5rem); }
-  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: clamp(3rem, 7vw, 5rem); }
-  .facts dt { font-size: var(--h-1); line-height: 1; }
-  .facts dd { margin-top: .3rem; }
-  .intro-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
-  .venue figcaption { margin-top: .6rem; font-size: .95rem; }
-  .sub { font-size: var(--h-2); margin: clamp(5rem, 11vw, 8rem) 0 1.5rem; }
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
-  .v { display: block; font-size: var(--h-3); line-height: .9; }
+  .fest__head { position: relative; row-gap: var(--s-3); margin-bottom: var(--s-6); }
+  .fest__t { grid-column: 1 / -1; font-size: var(--t-5); line-height: .82; max-width: 8em; }
+  .fest__tag { grid-column: 5 / -1; font-size: var(--t-2); line-height: 1.05; max-width: 16em; }
+  .fest__head :global(.fest__pm) { position: absolute; right: 4%; top: 0; }
 
-  /* tingkat: the tiers stack tight under the lid when closed, and drop apart with their highlight when open */
-  .tk-lid { display: flex; align-items: center; gap: 1.5rem; padding: 0; background: none; border: 0; cursor: pointer; text-align: left; }
-  .lid-art, .tier-art { flex: none; display: block; width: clamp(9rem, 22vw, 15rem); }
-  .lid-art :global(svg), .tier-art :global(svg) { width: 100%; height: auto; }
-  .tk-say { font-size: var(--h-1); }
-  .tk-lid:hover .lid-art { transform: rotate(-3deg) translateY(-4px); }
-  .lid-art { transition: transform var(--fast) var(--ease); }
-  .tk-tiers li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-top: 1.5rem; transition: margin-top var(--slow) var(--ease) calc(var(--i) * 60ms); }
-  .tk-text { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--slow) var(--ease) calc(var(--i) * 60ms), opacity var(--slow) var(--ease) calc(var(--i) * 60ms); }
-  .tk-text > div { overflow: hidden; }
-  .tk-text h4 { font-size: var(--h-1); font-weight: 400; line-height: 1; }
-  .closed .tk-tiers li { margin-top: -.45rem; }
-  .closed .tk-text { grid-template-rows: 0fr; opacity: 0; }
+  /* the departure board: ink flaps, paper letters. The page's only boxed object, on purpose (slop-check exception). */
+  .board { display: grid; gap: .3rem; justify-content: start; margin-bottom: var(--s-6); font: 500 clamp(1rem, .6rem + 1.6vw, 2rem) / 1 var(--sans); font-variant-numeric: tabular-nums; }
+  .board__row { display: flex; gap: .14em; }
+  .flap { position: relative; display: grid; place-items: center; width: 1.08em; height: 1.5em; color: var(--paper); background: var(--ink); border-radius: .12em; overflow: clip; }
+  .flap::after { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--pencil); }
 
-  /* the 3D tingkat (scene-tingkat.ts) stands beside the highlights in place of the drawn tiers */
-  .tk-slot { display: none; }
-  .tk-3d { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-rows: auto auto auto 1fr; column-gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-  .tk-3d > * { grid-column: 2; }
-  .tk-3d .tk-slot { display: block; grid-column: 1; grid-row: 1 / span 4; position: sticky; top: calc(var(--bar) + 1rem); width: 100%; max-width: 22rem; aspect-ratio: 250 / 420; justify-self: center; margin-top: clamp(3rem, 7vw, 5rem); cursor: pointer; }
-  .tk-3d .lid-art, .tk-3d .tier-art { display: none; }
-  .tk-3d .tk-tiers li, .tk-3d.closed .tk-tiers li { grid-template-columns: 1fr; margin-top: 1.5rem; }
-  .tk-3d.closed .tk-tiers li { margin-top: 0; }
+  .fest__body { row-gap: var(--s-4); margin-bottom: var(--s-7); }
+  .stub { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 .2em; }
+  .fest__desc { grid-column: 3 / -1; }
 
-  .tablist { display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; margin-bottom: 1.5rem; }
-  .tab { padding: .3em .2em; font-size: var(--h-1); background: none; border: 0; cursor: pointer; }
-  .tab[aria-selected='true'] :global(.ring path) { stroke-dashoffset: 0; }
-  .schedule { display: grid; gap: .9rem; }
-  .schedule li { display: grid; grid-template-columns: 5.5rem 1fr; align-items: baseline; }
-  .t { font-size: var(--h-1); font-variant-numeric: tabular-nums; }
-  .tickets { display: grid; gap: .8rem; max-width: 30rem; }
-  .tickets li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-  .price { font-size: var(--h-2); line-height: 1; }
-  .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 2.5rem; }
-  @media (max-width: 900px) {
-    .facts, .stats { grid-template-columns: 1fr 1fr; }
-    .intro-row { grid-template-columns: 1fr; }
+  .last { margin-bottom: var(--s-7); }
+  .last__t { font-size: var(--t-2); line-height: 1; margin-bottom: var(--s-4); }
+  .last__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); }
+  .last__i { display: grid; gap: var(--s-1); }
+  .last__v { font-size: var(--t-4); line-height: .85; font-variant-numeric: tabular-nums lining-nums; }
+
+  .venue { display: grid; gap: var(--s-2); justify-items: center; }
+  .venue__art { position: relative; width: min(100%, 52rem); color: var(--ink); }
+  .venue__art svg, .venue__art img { display: block; width: 100%; height: auto; }
+  .venue__zones li { position: absolute; left: var(--x); top: var(--y); display: flex; align-items: center; gap: .35rem; padding: .1rem .3rem; font: 450 var(--t-s) / 1.2 var(--sans); white-space: nowrap; background: var(--paper); }
+  .venue__dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--red); }
+
+  @media (max-width: 899px) {
+    .fest__tag, .fest__desc { grid-column: 1 / -1; }
+    .fest__head :global(.fest__pm) { display: none; }
+    .last__list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-5); }
+    .venue__zones { position: static; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin-top: var(--s-2); }
+    .venue__zones li { position: static; }
   }
-  @media (max-width: 760px) {
-    .tk-3d { grid-template-columns: 1fr; grid-template-rows: none; }
-    .tk-3d > * { grid-column: 1; }
-    .tk-3d .tk-slot { grid-row: 2; position: static; max-width: min(60vw, 15rem); margin-top: 0; }
-  }
-  @media (max-width: 520px) {
-    .tk-tiers li { grid-template-columns: 1fr; }
-    .closed .tk-tiers li { margin-top: -.3rem; }
-    .schedule li { grid-template-columns: 4.5rem 1fr; }
+  .board__set { display: grid; gap: .3rem; }
+  .board__set--narrow { display: none; }
+  @media (max-width: 479px) {
+    .board { font-size: min(1.4rem, 6vw); }
+    .board__set--wide { display: none; }
+    .board__set--narrow { display: grid; }
   }
 </style>

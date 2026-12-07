@@ -12,6 +12,10 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW, PUB = ROOT / 'scripts/doodles/raw', ROOT / 'public/doodles'
 FPS, SIZE, XF, MIN_LEN = 24, 480, 4, 48  # native 24 fps (drawn on twos); loops at least 2 s
 INK = (0x2a, 0x1c, 0x12)
+PAPER = 212  # grey at or above this is paper: pure white
+# ffmpeg filter that cleans the paper and re-inks black to INK (grid.py and door.py import it too)
+REINK = ','.join(['format=gray', f"lut=y='if(gte(val,{PAPER}),255,val)'", 'format=rgb24',
+                  "lutrgb=r='{0}+val*{3}/255':g='{1}+val*{4}/255':b='{2}+val*{5}/255'".format(*INK, *(255 - c for c in INK))])
 # boxes (at SIZE px) where a printed logo rides on a flat grey surface: the tablet's Apple mark
 SCRUB = {'tablet': (225, 150, 405, 330)}
 
@@ -74,9 +78,7 @@ def loop_frames(fr, i, j):
 def encode(name, frames, tmp):
     for k, f in enumerate(frames):
         f.save(f'{tmp}/o{k:03d}.png')
-    r, g, b = INK
-    vf = ','.join([f'scale=360:360:flags=lanczos', 'format=gray', "lut=y='if(gte(val,212),255,val)'", 'format=rgb24',
-                   f"lutrgb=r='{r}+val*{255 - r}/255':g='{g}+val*{255 - g}/255':b='{b}+val*{255 - b}/255'"])
+    vf = ','.join([f'scale=360:360:flags=lanczos', REINK])
     base = ['ffmpeg', '-nostdin', '-y', '-v', 'error', '-framerate', str(FPS), '-i', f'{tmp}/o%03d.png', '-vf', vf, '-an']
     # h264 only: at this size VP9 came out 3x bigger, and every browser plays h264
     subprocess.run(base + ['-c:v', 'libx264', '-crf', '24', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
@@ -91,15 +93,20 @@ def main(names):
     for clip in clips:
         if not clip.exists():
             sys.exit(f'no raw clip: {clip}')
-        with tempfile.TemporaryDirectory() as tmp:
-            fr = frames_of(clip, tmp)
-            if clip.stem in SCRUB:
-                fr = [scrub(f, SCRUB[clip.stem]) for f in fr]
-            d, i, j = best_loop(fr)
-            out = loop_frames(fr, i, j)
-            assert len(out) == j - i and len(out) >= MIN_LEN
-            encode(clip.stem, out, tmp)
-            print(f'{clip.stem:10} frames {i}-{j} ({(j - i) / FPS:.2f}s)  seam diff {d:.1f}')
+        make_loop(clip, clip.stem)
+
+
+def make_loop(clip, name):
+    """One clip -> public/doodles/<name>.{mp4,jpg} (grid.py calls this for each cell of a sheet clip)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        fr = frames_of(clip, tmp)
+        if name in SCRUB:
+            fr = [scrub(f, SCRUB[name]) for f in fr]
+        d, i, j = best_loop(fr)
+        out = loop_frames(fr, i, j)
+        assert len(out) == j - i and len(out) >= MIN_LEN
+        encode(name, out, tmp)
+        print(f'{name:10} frames {i}-{j} ({(j - i) / FPS:.2f}s)  seam diff {d:.1f}')
 
 
 if __name__ == '__main__':

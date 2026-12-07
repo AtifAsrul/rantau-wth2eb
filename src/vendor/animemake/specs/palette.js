@@ -1,3 +1,2 @@
-// Rantau palette for the gasing (views.js uses one palette per canvas): the page paper, the ink, and the darker
-// paper a lit part fills with.
-export const PALETTE = { paper: '#f2e9d9', ink: '#2a1c12', accent: '#e6d7bd' }
+// Rantau palette (ink on paper): the page paper, the ink, and the accent red a picked part lights in.
+export const PALETTE = { paper: '#ECEAE4', ink: '#1E1A17', accent: '#B4182D' }

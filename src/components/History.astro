@@ -1,66 +1,119 @@
 ---
+// History: 28 years as one line. Static (and on phones) it is a plain list down the page. With the motion layer it
+// becomes a sticky horizontal track the page scrolls through 1:1, a big year rolling like an odometer, and the tali
+// running along it as the timeline. At 2006 the line leaves the track and draws the UK, and the 7 chapters pin on.
+import Doodle from './Doodle.astro';
+import { hand } from '../utils/hand';
+import { ukBox, gb, ni, pins } from '../art/uk';
 import c from '../../content.json';
-import { scenes } from '../art/history-scenes';
 const h = c.history;
-const first = String(h.milestones[0].year);
-import Flower from './Flower.astro';
-import Crowd from './Crowd.astro';
+const chapters = c.about.chapters;
+const [vbW, vbH] = ukBox.split(' ').slice(2).map(Number);
+
+// one loop per milestone until the history sheet arrives (scripts/doodles/grid.py swaps these for its 8 tiles)
+const art: Record<number, string> = { 1998: 'tehtarik', 2001: 'kuali', 2006: 'tube', 2012: 'tablet', 2017: 'pelajar', 2020: 'kafe', 2023: 'satay', 2026: 'keluarga' };
 ---
-<section class="section history" id="history" aria-labelledby="history-title" tabindex="-1">
-  <div class="wrap">
-    <h2 id="history-title">How we got here</h2>
-    <p class="lede intro">{h.intro}</p>
+<section class="history section" id="history" aria-labelledby="history-t">
+  <div class="wrap grid hist__head">
+    <h2 id="history-t" class="hist__t" data-rise>How we got here</h2>
+    <p class="hist__intro read" data-inkset>{h.intro}</p>
   </div>
-  <div class="wrap hist" data-history>
-    <div class="year-col">
-      <span class="year hand" data-year aria-hidden="true">{[...first].map(d => <span class="digit"><span>{d}</span></span>)}</span>
-    </div>
-    <div class="line-col">
-      <svg class="line" viewBox="0 0 12 1000" preserveAspectRatio="none" aria-hidden="true"><path data-line d="M6 0C3 120 9 240 6 360S3 620 6 760s2 160 0 240" fill="none" stroke="currentColor" stroke-width="2.6" vector-effect="non-scaling-stroke" pathLength="1"/></svg>
-      <ol class="milestones">
+
+  <div class="hist" data-track>
+    <div class="hist__stage" data-track-stage>
+      <p class="hist__roll" aria-hidden="true" data-year-roll>{String(h.milestones[0].year).split('').map(d => <span class="roll__d"><span>{d}</span></span>)}</p>
+      <svg class="hist__line" aria-hidden="true" focusable="false" data-tali="history"><path pathLength="1" d="" /></svg>
+      <ol class="miles" data-track-row>
         {h.milestones.map(m => (
-          <li class="milestone" data-year={m.year}>
-            <div class="art ink" set:html={scenes[m.year]} />
-            <p class="m-year hand">{m.year}</p>
-            <h3>{m.title}</h3>
-            <p>{m.body}</p>
+          <li class:list={['mile', { 'mile--map': m.year === 2006 }]} id={`y${m.year}`} data-year={m.year}>
+            <div class="mile__art"><Doodle name={art[m.year]} block /></div>
+            <p class="mile__year" {...hand(m.title, { max: 2.4 })}>{m.year}</p>
+            <h3 class="mile__t">{m.title}</h3>
+            <p class="mile__b">{m.body}</p>
+            {m.year === 2006 && (
+              <figure class="ukmap" id="chapters" aria-labelledby="chapters-t">
+                <div class="ukmap__box">
+                <svg class="ukmap__svg" viewBox={ukBox} aria-hidden="true" focusable="false" data-uk>
+                  <path pathLength="1" d={gb} />
+                  <path pathLength="1" d={ni} />
+                </svg>
+                <ol class="ukmap__pins">
+                  {chapters.map((name, i) => (
+                    <li class="pin" style={`--x:${(pins[name][0] / vbW * 100).toFixed(2)}%;--y:${(pins[name][1] / vbH * 100).toFixed(2)}%;--i:${i}`}>
+                      <span class="pin__dot" aria-hidden="true"></span>
+                      <span class="pin__l">{name}</span>
+                    </li>
+                  ))}
+                </ol>
+                </div>
+                <figcaption id="chapters-t" class="ukmap__cap">Our {chapters.length} chapters</figcaption>
+              </figure>
+            )}
           </li>
         ))}
       </ol>
     </div>
   </div>
-  <div class="wrap"><Crowd names={['beca', 'basikal', 'burung', 'batu', 'kelapa', 'sekolah']} /></div>
-  <Flower kind="melur" side="right" />
 </section>
-<script>
-  import { initHistory } from '../scripts/history';
-  initHistory();
-</script>
+
 <style>
-  .intro { margin: 1.5rem 0 clamp(3rem, 8vw, 6rem); max-width: 30ch; }
-  .hist { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); }
-  .year-col { position: relative; }
-  .year { position: sticky; top: 24vh; display: inline-flex; font-size: clamp(6rem, 19vw, 19rem); line-height: .8; font-variant-numeric: tabular-nums; }
-  .digit { display: inline-block; overflow: clip; overflow-clip-margin: .08em; }
-  .digit > span { display: inline-block; }
-  .digit > span.roll { animation: roll 360ms var(--ease); }
-  @keyframes roll { from { transform: translateY(70%); opacity: 0; } }
-  .line-col { position: relative; padding-left: 2.4rem; }
-  .line { position: absolute; left: 0; top: 0; width: 12px; height: calc(100% - 24vh); overflow: visible; } /* ends at the last milestone, not in the padding below it */
-  .line path { stroke-dasharray: 1; stroke-dashoffset: var(--draw, 0); }
-  .milestones { display: grid; gap: clamp(6rem, 18vh, 11rem); padding-block: 2rem 24vh; }
-  .milestone { display: grid; gap: .5rem; max-width: 32rem; }
-  .art { --frame-bg: var(--paper); width: min(100%, 20rem); margin-bottom: .8rem; }
-  .art :global(svg) { width: 100%; height: auto; overflow: visible; }
-  .m-year { font-size: var(--h-1); }
-  :global(.js-history) .milestone .art, :global(.js-history) .milestone h3 { transition: transform .9s var(--ease), opacity .9s var(--ease); }
-  :global(.js-history) .milestone:not(.is-in) .art { transform: translateY(40px) rotate(-3deg); opacity: 0; }
-  :global(.js-history) .milestone:not(.is-in) h3 { transform: translateY(20px); opacity: 0; }
-  @media (max-width: 860px) {
-    .hist { grid-template-columns: minmax(0, 1fr); }
-    .year-col { position: sticky; top: var(--bar); z-index: 2; background: var(--paper); padding-block: .3rem .5rem; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
-    .year { position: static; font-size: clamp(4.5rem, 24vw, 7rem); }
-    .milestones { gap: 5rem; padding-block: 2rem 20vh; }
-    .line { height: calc(100% - 20vh); }
+  .history { padding-bottom: var(--s-6); }
+  .hist__head { row-gap: var(--s-3); margin-bottom: var(--s-6); }
+  .hist__t { grid-column: 1 / -1; font-size: var(--t-4); line-height: .86; }
+  .hist__intro { grid-column: 5 / -1; }
+
+  .hist { position: relative; }
+  .hist__stage { position: relative; }
+  .hist__roll, .hist__line { display: none; }
+
+  /* static: one milestone per row, the year big on the left */
+  .miles { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; display: grid; gap: var(--s-7); }
+  .mile { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-2); align-items: start; }
+  .mile__year { grid-column: 1 / 6; grid-row: 1 / 4; font-size: var(--t-4); line-height: .8; font-variant-numeric: lining-nums; }
+  .mile__art { grid-column: 9 / -1; grid-row: 1 / 4; max-width: 18rem; justify-self: end; }
+  .mile__t { grid-column: 6 / 9; font-size: var(--t-2); line-height: 1; }
+  .mile__b { grid-column: 6 / 9; }
+
+  .ukmap { grid-column: 2 / -1; display: grid; gap: var(--s-2); width: min(100%, 26rem); margin-top: var(--s-4); justify-self: center; }
+  .ukmap__box { position: relative; aspect-ratio: 360.4 / 545.2; }
+  .ukmap__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ukmap__svg path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .ukmap__cap { font-size: var(--t-2); line-height: 1; }
+  .pin { position: absolute; left: var(--x); top: var(--y); display: flex; align-items: center; gap: .4rem; translate: -.3rem -50%; white-space: nowrap; }
+  .pin__dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--red); flex: none; }
+  .pin__l { padding: 0 .2em; font: 450 var(--t-s) / 1.2 var(--sans); background: var(--paper); }
+  /* London sits on the east edge (its label would run off a phone) and Scotland and Wales would sit on the next
+     pin: those three read leftwards from their dot */
+  .pin:is(:nth-child(1), :nth-child(5), :nth-child(6)) .pin__l { order: -1; }
+  .pin:is(:nth-child(1), :nth-child(5), :nth-child(6)) { translate: calc(-100% + .3rem) -50%; }
+
+  /* motion: the stage sticks and the row slides sideways while the page scrolls down (JS sets the track height) */
+  @media (min-width: 900px) {
+    :global(.has-motion) .hist__stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
+    :global(.has-motion) .hist__roll { display: flex; position: absolute; left: var(--gutter); top: calc(var(--bar) + var(--s-3)); font-size: var(--t-5); line-height: .8; color: var(--ink); font-variant-numeric: lining-nums; }
+    :global(.has-motion) .roll__d { display: inline-block; overflow: clip; overflow-clip-margin: .06em; }
+    :global(.has-motion) .roll__d > span { display: inline-block; }
+    :global(.has-motion) .hist__line { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    :global(.has-motion) .hist__line path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    :global(.has-motion) .miles { position: absolute; left: 0; bottom: var(--s-5); width: max-content; margin: 0; padding-inline: 38vw 12vw; display: flex; align-items: end; gap: 9vw; will-change: transform; }
+    :global(.has-motion) .mile { width: clamp(20rem, 26vw, 28rem); grid-template-columns: 1fr; row-gap: var(--s-1); }
+    :global(.has-motion) .mile > * { grid-column: 1; grid-row: auto; }
+    :global(.has-motion) .mile__year { font-size: var(--t-2); color: var(--pencil); }
+    :global(.has-motion) .mile__art { max-width: 15rem; justify-self: start; margin-bottom: var(--s-2); }
+    :global(.has-motion) .mile--map { width: clamp(34rem, 52vw, 50rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--s-5); }
+    :global(.has-motion) .mile--map > * { grid-column: 1; }
+    :global(.has-motion) .mile--map .ukmap { grid-column: 2; grid-row: 1 / 6; width: auto; margin: 0; align-self: end; }
+    :global(.has-motion) .mile--map .ukmap__box { height: 54svh; }
+  }
+
+  @media (max-width: 899px) {
+    .hist__intro { grid-column: 1 / -1; }
+    .miles { gap: var(--s-6); }
+    .mile__year { grid-column: 1 / -1; grid-row: auto; font-size: var(--t-3); }
+    .mile__art { grid-column: 7 / -1; grid-row: 1; max-width: 9rem; }
+    .mile__t, .mile__b, .ukmap { grid-column: 1 / -1; }
+    .pin__l { font-size: .75rem; }
+    .pin:nth-child(4) .pin__l { order: -1; }
+    .pin:nth-child(4) { translate: calc(-100% + .3rem) -50%; }
   }
 </style>

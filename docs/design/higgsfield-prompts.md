@@ -90,3 +90,30 @@ If a still comes out wrong, delete `scripts/doodles/raw/<name>.png` and run that
 - **The background:** it stays pure white, with no new scenery.
 - **The ink:** the line weight matches the other characters, and there is no grey shading. Grey turns muddy under multiply.
 - **File size:** the `.webm` should be under about 250 KB at 360 px. If not, raise the `-crf` in `make.mjs`.
+
+## Cutting grid sheets and door films
+
+Both scripts re-ink with the same filter as `process.py` (`REINK`, ink colour `INK` there), so change the ink in one place.
+
+**Grid sheet → single drawings** (`scripts/doodles/grid.py`). Generate the sheet on pure white with clear white gutters between cells, then:
+
+```bash
+python3 scripts/doodles/grid.py sheet.png --cols 4 --rows 2 --names roti,beca,kuali,satay,boba,kafe,gym,tube
+python3 scripts/doodles/grid.py sheet.png sheet.mp4 --cols 4 --rows 2 --names roti,beca,kuali,satay,boba,kafe,gym,tube
+python3 scripts/doodles/grid.py crowd.png --sprites
+```
+
+- Stills go to `public/doodles/tiles/<name>.png` and `.jpg`, trimmed to the drawing.
+- With the sheet's video, each cell is also cropped out of the clip and looped like `process.py`. The result is `public/doodles/<name>.mp4` and `.jpg`.
+- `--sprites` (6 × 4 by default) repacks a crowd sheet into `public/doodles/crowd-sprites.png`. Every cell is the same size and every figure's feet sit on the cell's baseline. `crowd-sprites.json` gives `cols`, `rows`, `cellW`, `cellH` and `baseline`. Draw it on the canvas with `multiply`: the paper in it is white.
+- The script stops with an error, saying where, when a gutter is missing near its expected place (a drawing crosses it, or the grid is not `cols × rows`) or when a cell is empty. Regenerate the sheet, or fix `--cols` and `--rows`.
+
+**Door film → scroll-scrubbed video** (`scripts/doodles/door.py`):
+
+```bash
+python3 scripts/doodles/door.py door.mp4 pintu
+```
+
+- Writes `public/films/pintu.mp4` (16:9, at most 960 wide) and `pintu-tall.mp4` (a 4:5 centre crop for phones).
+- Also writes posters `pintu.jpg` (first frame), `pintu-end.jpg` (last frame) and `pintu-tall.jpg`.
+- Every frame is a keyframe, so setting `currentTime` from scroll lands at once. The files are bigger than normal video: about 380 KB for 3 s at 960 × 540 on the test clip.
