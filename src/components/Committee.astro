@@ -4,38 +4,54 @@ import c from '../../content.json';
 const m = c.committee;
 const initials = (n: string) => n.split(' ').map(w => w[0]).slice(0, 2).join('');
 ---
-<section class="section" id="committee" aria-labelledby="committee-title">
-  <div class="wrap stack">
-    <span class="kicker">4 · The people</span>
-    <h2 id="committee-title">Committee {m.term}</h2>
-    <p class="lede">{m.intro}</p>
-    <div class="kompang-row">
-<Prop name="kompang" label="Hit the kompang, meet the next one" />
+<section class="section tone-paper" id="committee" aria-labelledby="committee-title" tabindex="-1">
+  <div class="wrap">
+    <div class="s-head label"><span>(04)</span><span>The people</span><span>Committee</span></div>
+    <h2 id="committee-title" class="s-title" data-reveal>Committee <span class="it term">{m.term}</span></h2>
+    <div class="c-intro">
+      <p class="lede">{m.intro}</p>
+      <Prop name="kompang" label="Hit the kompang, meet the next one" />
     </div>
-    <ul class="members">
-      {m.members.map(p => (
-        <li class="member box">
-          <div class="avatar hand" aria-hidden="true">{initials(p.name)}</div>
-          <h3>{p.name}</h3>
-          <p class="role">{p.role}</p>
-          <p class="where muted"><span>{p.hometown}</span> → <span>{p.uk_base}</span></p>
-          <p class="bio">{p.bio}</p>
-          <blockquote class="quote hand">“{p.quote}”</blockquote>
+    <ol class="members rows">
+      {m.members.map((p, i) => (
+        <li class="member">
+          <span class="code">C — {String(i + 1).padStart(2, '0')}</span>
+          <div class="who">
+            <span class="avatar brush" aria-hidden="true">{initials(p.name)}</span>
+            <h3>{p.name}</h3>
+          </div>
+          <div class="meta">
+            <p class="label role">{p.role}</p>
+            <p class="label where"><span>{p.hometown}</span> → <span>{p.uk_base}</span></p>
+          </div>
+          <div class="words">
+            <p class="bio">{p.bio}</p>
+            <blockquote class="quote it">“{p.quote}”</blockquote>
+          </div>
         </li>
       ))}
-    </ul>
+    </ol>
   </div>
 </section>
 <style>
-  .kompang-row { display: flex; align-items: center; gap: 1rem; }
-  .kompang-row :global(.prop) { width: min(100%, 15rem); }
-  .members { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
-  .member { padding: 1.2rem; display: grid; gap: .35rem; align-content: start; transition: transform var(--t-2) var(--ease); }
-  .member.is-lit { transform: rotate(-1deg) translateY(-4px); box-shadow: 5px 6px 0 var(--ink); }
-  .avatar { width: 3.4rem; aspect-ratio: 1; display: grid; place-items: center; font-size: 1.4rem; border: var(--stroke) solid var(--ink); border-radius: 50% 46% 52% 44%; background: var(--paper-2); }
-  .member h3 { font-size: var(--step-1); }
-  .role { font-weight: 600; }
-  .where { font-size: var(--step--1); }
+  .term { font-size: .5em; vertical-align: .6em; margin-left: .2em; }
+  .c-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: 2rem; align-items: center; margin-bottom: clamp(2rem, 5vw, 4rem); }
+  .members > li { grid-template-columns: 5.5rem minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, 1.4fr); align-items: start; padding-block: 1.6rem; transition: background-color var(--t-2), padding var(--t-2) var(--ease); }
+  .members > li:hover, .member.is-lit { background: color-mix(in oklab, var(--ink) 6%, transparent); padding-inline: .8rem; }
+  .member.is-lit h3 { text-decoration: underline 2px; text-underline-offset: .15em; }
+  .who { display: flex; align-items: center; gap: .9rem; }
+  .avatar { flex: none; width: 3.2rem; aspect-ratio: 1; display: grid; place-items: center; font-size: 1.4rem; color: var(--paper); background: var(--ink); border-radius: 50% 46% 52% 44%; transition: rotate var(--t-2) var(--ease); }
+  .member:hover .avatar { rotate: -12deg; }
+  .member h3 { font-size: var(--step-2); line-height: .95; }
+  .meta { display: grid; gap: .35rem; }
+  .role { font-weight: 500; }
+  .where { opacity: .7; }
+  .words { display: grid; gap: .6rem; }
   .bio { font-size: var(--step--1); }
-  .quote { margin: .4rem 0 0; font-size: 1.15rem; line-height: 1.3; }
+  .quote { margin: 0; font-size: var(--step-1); line-height: 1.2; }
+  @media (max-width: 900px) {
+    .c-intro { grid-template-columns: 1fr; }
+    .c-intro :global(.prop) { width: min(100%, 14rem); }
+    .members > li { grid-template-columns: 1fr; }
+  }
 </style>

@@ -1,14 +1,16 @@
 ---
-import { existsSync } from 'node:fs';
 import '@fontsource-variable/newsreader/wght.css';
 import '@fontsource-variable/newsreader/wght-italic.css';
-import '@fontsource/kalam/700.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../styles/global.css';
 
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
-// Our own handwriting font is added once scripts/font produces it.
-const hasHand = existsSync('public/fonts/rantau-hand.woff2'); // build runs from the project root
+// Caveat Brush is self-hosted from public/fonts (subset of the fontsource latin file) so it can be preloaded.
+const brushFace = "@font-face{font-family:'Caveat Brush';src:url(/fonts/caveat-brush.woff2) format('woff2');font-weight:400;font-display:swap}";
+// Intro plays once per tab session, never under reduced motion, never without JS.
+const introGate = "try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('rantau-intro'))document.documentElement.classList.add('intro-on')}catch(e){}";
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -23,14 +25,15 @@ const hasHand = existsSync('public/fonts/rantau-hand.woff2'); // build runs from
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    {hasHand && <link rel="preload" href="/fonts/rantau-hand.woff2" as="font" type="font/woff2" crossorigin />}
-    {hasHand && <style is:inline set:html="@font-face{font-family:'Rantau Hand';src:url(/fonts/rantau-hand.woff2) format('woff2');font-weight:100 900;font-display:swap}" />}
+    <link rel="preload" href="/fonts/caveat-brush.woff2" as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={brushFace} />
+    <script is:inline set:html={introGate} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <slot />
     <style>
-      .skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; padding: .5rem 1rem; background: var(--ink); color: var(--paper); }
+      .skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; padding: .5rem 1rem; background: var(--ink); color: var(--paper); font: 500 var(--step--1) var(--mono); }
       .skip:focus { top: 3rem; }
     </style>
   </body>

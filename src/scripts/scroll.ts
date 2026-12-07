@@ -7,7 +7,8 @@ export const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)')
 export function getLenis(): Promise<Lenis | null> {
   if (reduceMotion()) return Promise.resolve(null);
   return (pending ??= import('lenis').then(({ default: L }) => {
-    lenis = new L({ lerp: 0.1, anchors: { offset: -80 } });
+    lenis = new L({ lerp: 0.1, anchors: { offset: -60 } });
+    (window as any).__lenis = lenis;
     let raf = (t: number) => { lenis!.raf(t); requestAnimationFrame(raf); };
     requestAnimationFrame(raf);
     return lenis;

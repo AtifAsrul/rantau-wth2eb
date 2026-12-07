@@ -4,80 +4,112 @@ import c from '../../content.json';
 const f = c.flagship_event;
 const [tCta, vCta, sCta] = f.ctas;
 ---
-<section class="section section--deep" id="festival" aria-labelledby="festival-title">
-  <div class="wrap stack">
-    <span class="kicker">5 · Flagship event · {f.edition}</span>
-    <h2 id="festival-title">{f.name}</h2>
-    <p class="lede hand tagline">{f.tagline}</p>
+<section class="section tone-ink torn-top torn-bottom fest" id="festival" aria-labelledby="festival-title" tabindex="-1">
+  <div class="wrap">
+    <div class="s-head label"><span>(05)</span><span>Flagship event · {f.edition}</span><span>Festival</span></div>
+    <h2 id="festival-title" class="s-title fest-title" data-reveal>{f.name}</h2>
+    <p class="tagline it">{f.tagline}</p>
+  </div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">{[...f.highlights, ...f.highlights].map(h => <span>{h.title}</span>)}</div>
+  </div>
+
+  <div class="wrap">
     <dl class="facts">
-      <div><dt>When</dt><dd><time datetime={f.dates.start}>{f.dates.display}</time></dd></div>
-      <div><dt>Hours</dt><dd>{f.hours}</dd></div>
-      <div><dt>Where</dt><dd>{f.venue}</dd></div>
-      <div><dt>Time zone</dt><dd>{f.dates.timezone}</dd></div>
+      <div><dt class="label">When</dt><dd><time datetime={f.dates.start}>{f.dates.display}</time></dd></div>
+      <div><dt class="label">Hours</dt><dd>{f.hours}</dd></div>
+      <div><dt class="label">Where</dt><dd>{f.venue}</dd></div>
+      <div><dt class="label">Time zone</dt><dd>{f.dates.timezone}</dd></div>
     </dl>
+
     <div class="intro-row">
-      <p>{f.description}</p>
-      <figure class="venue box">
-        <svg viewBox="0 0 320 170" role="img" aria-label="Illustration of the fictional Riverside Fields venue: tents by a river"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 150c50-10 100 8 150 0s100-8 150 2"/><path d="M10 162c50-8 100 6 150 0s100-6 150 0" stroke-width="1.4"/><path d="M30 120l30-36 30 36zM100 120l26-30 26 30zM168 120l34-40 34 40z" fill="var(--paper)"/><path d="M60 84v-12l10 4-10 4M126 90v-10l9 3-9 3M202 80v-14l11 4-11 4"/><path d="M30 120h206M250 124c4-30 14-40 22-40s14 18 10 40"/><path d="M266 124v-28"/></g></svg>
-        <figcaption class="muted">Riverside Fields is fictional: illustration, not a map.</figcaption>
+      <p class="lede">{f.description}</p>
+      <figure class="venue">
+        <svg viewBox="0 0 320 170" role="img" aria-label="Illustration of the fictional Riverside Fields venue: tents by a river"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 150c50-10 100 8 150 0s100-8 150 2"/><path d="M10 162c50-8 100 6 150 0s100-6 150 0" stroke-width="1.4"/><path d="M30 120l30-36 30 36zM168 120l34-40 34 40z" fill="currentColor"/><path d="M100 120l26-30 26 30z"/><path d="M60 84v-12l10 4-10 4M126 90v-10l9 3-9 3M202 80v-14l11 4-11 4"/><path d="M30 120h206M250 124c4-30 14-40 22-40s14 18 10 40"/><path d="M266 124v-28"/><path d="M14 40c40 16 80 16 120 0s80-16 120 0 40 10 56 4" stroke-width="1.4"/></g>{[30, 62, 94, 126, 158, 190, 222, 254, 286].map((x, i) => <circle cx={x} cy={44 + (i % 2 ? 6 : 0)} r="3" fill="currentColor" />)}</svg>
+        <figcaption class="label muted">Riverside Fields is fictional: illustration, not a map.</figcaption>
       </figure>
     </div>
-    <h3>Last year</h3>
-    <ul class="stats">{f.last_year.map(s => <li><span class="hand v">{s.value}</span> <span>{s.label}</span></li>)}</ul>
 
-    <h3>Highlights</h3>
-    <div class="tingkat-row">
-      <Prop name="tingkat" label="Open the tiers" class="tingkat-prop" />
-      <ol class="highlights">{f.highlights.map(h => <li class="box"><h4 class="hand">{h.title}</h4><p>{h.body}</p></li>)}</ol>
+    <div class="block">
+      <h3 class="label">(Last year)</h3>
+      <ul class="stats">{f.last_year.map(s => <li><span class="brush v" data-count>{s.value}</span><span class="label">{s.label}</span></li>)}</ul>
     </div>
 
-    <h3 id="programme-title">Programme</h3>
-    <div class="tabs" data-tabs>
-      <div role="tablist" aria-labelledby="programme-title">
-        {f.programme.map((d, i) => <button role="tab" id={`day-tab-${i}`} aria-controls={`day-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="hand">{d.day}</button>)}
+    <div class="block hl">
+      <div class="hl-side">
+        <h3 class="brush big">Highlights</h3>
+        <Prop name="tingkat" label="Open the tiers" class="tingkat-prop" />
       </div>
-      {f.programme.map((d, i) => (
-        <div role="tabpanel" id={`day-${i}`} aria-labelledby={`day-tab-${i}`} hidden={i !== 0} tabindex="0">
-          <ol class="schedule">{d.items.map(it => <li><time class="hand">{it.time}</time><span>{it.title}</span></li>)}</ol>
-        </div>
-      ))}
+      <ol class="rows highlights">{f.highlights.map((h, i) => <li><span class="code">F — {String(i + 1).padStart(2, '0')}</span><h4 class="brush">{h.title}</h4><p>{h.body}</p></li>)}</ol>
     </div>
 
-    <h3 id="tickets">Tickets</h3>
-    <ul class="tickets">
-      {f.tickets.map(t => <li class="ticket box"><span class="type">{t.type}</span><span class="hand price">{t.price}</span></li>)}
-    </ul>
-    <div class="ctas">
-      <button class="btn" type="button" data-dialog="dlg-tickets">{tCta.label}</button>
-      <button class="btn btn--ghost" type="button" id="volunteer" data-dialog="dlg-volunteer">{vCta.label}</button>
-      <button class="btn btn--ghost" type="button" id="stalls" data-dialog="dlg-stalls">{sCta.label}</button>
+    <div class="block">
+      <h3 id="programme-title" class="brush big">Programme</h3>
+      <div class="tabs" data-tabs>
+        <div role="tablist" aria-labelledby="programme-title" class="tablist">
+          {f.programme.map((d, i) => <button role="tab" id={`day-tab-${i}`} aria-controls={`day-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="tab label">{d.day}</button>)}
+        </div>
+        {f.programme.map((d, i) => (
+          <div role="tabpanel" id={`day-${i}`} aria-labelledby={`day-tab-${i}`} hidden={i !== 0} tabindex="0">
+            <ol class="rows schedule">{d.items.map(it => <li><time class="brush t">{it.time}</time><span>{it.title}</span></li>)}</ol>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="block">
+      <h3 id="tickets" class="brush big">Tickets</h3>
+      <ul class="rows tickets">
+        {f.tickets.map(t => <li><span class="type">{t.type}</span><span class="brush price">{t.price}</span></li>)}
+      </ul>
+      <div class="ctas">
+        <button class="pill" type="button" data-dialog="dlg-tickets">{tCta.label} <span class="arw">→</span></button>
+        <button class="pill pill--ghost" type="button" id="volunteer" data-dialog="dlg-volunteer">{vCta.label}</button>
+        <button class="pill pill--ghost" type="button" id="stalls" data-dialog="dlg-stalls">{sCta.label}</button>
+      </div>
     </div>
   </div>
 </section>
 <style>
-  .tagline { font-size: var(--step-2); }
-  .facts { margin-top: 1.5rem !important; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; margin: 0; }
-  .facts dt { font-family: var(--hand); color: var(--ink-2); }
-  .facts dd { margin: 0; font-weight: 600; }
-  .intro-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
-  .venue { margin: 0; padding: 1rem; }
-  .venue figcaption { font-size: var(--step--1); margin-top: .4rem; }
-  h3 { padding-top: 2rem; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; }
-  .stats .v { display: block; font-size: var(--step-3); }
-  .tingkat-row { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); gap: 2rem; align-items: start; }
-  .tingkat-row :global(.tingkat-prop) { position: sticky; top: 7rem; }
-  .highlights { display: grid; gap: 1rem; }
-  .highlights li { padding: 1rem 1.2rem; }
-  .highlights h4 { margin: 0 0 .3rem; font-size: var(--step-1); }
-  [role='tablist'] { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
-  [role='tab'] { font-size: var(--step-1); padding: .35rem 1rem; color: var(--ink); background: none; border: var(--stroke) solid var(--ink); border-radius: 999px 30px 999px 40px; cursor: pointer; }
-  [role='tab'][aria-selected='true'] { background: var(--ink); color: var(--paper); }
-  .schedule li { display: grid; grid-template-columns: 5rem 1fr; gap: 1rem; padding: .7rem 0; border-bottom: 1px dashed var(--rule); }
-  .schedule time { font-size: var(--step-1); }
-  .tickets { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
-  .ticket { padding: 1rem 1.2rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-style: dashed; }
-  .price { font-size: var(--step-2); }
-  .ctas { display: flex; flex-wrap: wrap; gap: 1rem; padding-top: 1.5rem; }
-  @media (max-width: 760px) { .intro-row, .tingkat-row { grid-template-columns: 1fr; } .tingkat-row :global(.tingkat-prop) { position: static; max-width: 15rem; } }
+  .fest { margin-block: 28px; }
+  .fest-title { font-size: clamp(3.6rem, 1rem + 11vw, 13rem); }
+  .tagline { font-size: var(--step-3); line-height: 1; max-width: 20ch; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+  .fest .marquee { --dur: 34s; margin-bottom: clamp(3rem, 7vw, 5rem); }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin: 0 0 clamp(3rem, 7vw, 5rem); }
+  .facts div { border-top: 1px solid var(--rule); padding-top: .6rem; }
+  .facts dd { margin: .3rem 0 0; font-size: var(--step-1); line-height: 1.25; }
+  .intro-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .venue { margin: 0; }
+  .venue figcaption { margin-top: .6rem; }
+  .block { margin-top: clamp(4rem, 9vw, 7rem); }
+  .big { font-size: var(--step-4); margin-bottom: 1.5rem; }
+  .block > h3.label { margin-bottom: 1rem; font-family: var(--mono); }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+  .stats li { display: grid; gap: .3rem; padding: 1.2rem 1rem 0 0; }
+  .stats li + li { border-left: 1px solid var(--rule); padding-left: 1rem; }
+  .v { font-size: var(--step-4); line-height: .9; font-variant-numeric: tabular-nums; }
+  .hl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 2rem clamp(2rem, 6vw, 5rem); align-items: start; }
+  .hl-side { position: sticky; top: 6rem; }
+  .hl-side :global(.prop) { width: min(100%, 17rem); justify-self: start; }
+  .highlights > li { grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 1.3fr); align-items: baseline; }
+  .highlights h4 { font-size: var(--step-2); font-weight: 400; line-height: 1; }
+  .tablist { display: flex; gap: .6rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .tab { padding: .6rem 1rem; color: inherit; background: none; border: 1px solid currentColor; border-radius: 999px; cursor: pointer; }
+  .tab[aria-selected='true'] { color: var(--ink); background: var(--paper); }
+  .schedule > li { grid-template-columns: 7rem 1fr; align-items: baseline; }
+  .t { font-size: var(--step-2); font-variant-numeric: tabular-nums; }
+  .tickets > li { grid-template-columns: 1fr auto; align-items: center; }
+  .type { font-size: var(--step-1); }
+  .price { font-size: var(--step-3); line-height: 1; }
+  .ctas { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 2rem; }
+  @media (max-width: 900px) {
+    .facts, .stats { grid-template-columns: 1fr 1fr; }
+    .stats li, .stats li + li { border-left: 0; padding-left: 0; }
+    .stats li:nth-child(even) { border-left: 1px solid var(--rule); padding-left: 1rem; }
+    .intro-row, .hl { grid-template-columns: 1fr; }
+    .hl-side { position: static; }
+    .highlights > li { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) { .schedule > li { grid-template-columns: 4.5rem 1fr; } }
 </style>

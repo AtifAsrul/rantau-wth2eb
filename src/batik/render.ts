@@ -106,7 +106,7 @@ function genSpray(r: Rand, id: number, dir: number): El[] {
 
 export function createBatik(canvas: HTMLCanvasElement, opts: BatikOptions = {}): Batik {
   const C = opts.palette ?? PALETTE, seed = opts.seed ?? 1, reduce = !!opts.reduce;
-  const font = opts.font ?? '"Rantau Hand", Newsreader, Georgia, serif';
+  const font = opts.font ?? '"Caveat Brush", Newsreader, Georgia, serif';
   const ctx = canvas.getContext('2d')!;
   const bg = document.createElement('canvas'), bgc = bg.getContext('2d')!;
   const widths = new Map<string, number>();

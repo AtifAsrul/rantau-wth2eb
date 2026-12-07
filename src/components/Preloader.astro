@@ -1,0 +1,47 @@
+---
+import { gasingSide, gasingTop } from '../art/gasing';
+---
+<aside class="intro" id="intro" aria-label="Intro animation">
+  <div class="intro-bg"></div>
+  <div class="intro-stage" aria-hidden="true">
+    <div class="intro-hang" data-hang>
+      <svg class="intro-string" viewBox="0 0 40 1000" preserveAspectRatio="none" data-string><path d="M20 0 C14 300 26 640 20 1000" fill="none" stroke="currentColor" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>
+      <div class="intro-side" data-side set:html={gasingSide(true)} />
+    </div>
+    <svg class="intro-lines" viewBox="-120 -20 240 40" data-lines><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M-118 -6h-0M-112 -6h18M-110 6h26M94 -4h22M86 8h28"/></g></svg>
+    <div class="intro-shadow" data-shadow></div>
+  </div>
+  <div class="intro-fly" data-fly aria-hidden="true" set:html={gasingTop('spin-fast')} />
+  <p class="label intro-l">(Rantau UK) <span>— wind, pull, release</span></p>
+  <p class="label intro-r">Far from home, close at heart.</p>
+  <p class="intro-pct brush" aria-hidden="true"><span data-pct>0</span><small>%</small></p>
+  <button class="label intro-skip" type="button" data-skip>Skip intro →</button>
+</aside>
+
+<script>
+  import { runIntro } from '../scripts/preloader';
+  runIntro();
+</script>
+
+<style>
+  .intro { display: none; }
+  :global(html.intro-on) .intro { display: block; position: fixed; inset: 0; z-index: 200; color: var(--ink); }
+  :global(html.intro-on) { overflow: hidden; }
+  .intro-bg { position: absolute; inset: 0; background: var(--grain), var(--paper); }
+  .intro-stage { position: absolute; left: 50%; top: 0; width: min(46vw, 15rem); height: 100%; translate: -50% 0; }
+  .intro-hang { position: absolute; left: 0; right: 0; top: 0; height: 52%; transform-origin: 50% 0; }
+  .intro-string { position: absolute; left: calc(50% + 29%); top: 0; width: 40px; height: calc(100% - 4.4rem); translate: -50% 0; overflow: visible; }
+  .intro-side { position: absolute; left: 0; right: 0; bottom: 0; }
+  .intro-side :global(svg) { width: 100%; height: auto; overflow: visible; }
+  .intro-lines { position: absolute; left: -20%; right: -20%; top: 61%; width: 140%; opacity: 0; }
+  .intro-shadow { position: absolute; left: 22%; right: 22%; top: 86%; height: 10px; border-radius: 50%; background: color-mix(in oklab, var(--ink) 22%, transparent); opacity: 0; filter: blur(3px); }
+  .intro-fly { position: fixed; left: 50%; top: 66%; width: min(40vw, 13rem); aspect-ratio: 1; translate: -50% -50%; opacity: 0; color: var(--ink); z-index: 201; pointer-events: none; }
+  .intro-fly :global(svg) { width: 100%; height: 100%; }
+  .intro-l, .intro-r { position: absolute; top: calc(1.2rem + env(safe-area-inset-top)); }
+  .intro-l { left: var(--gutter); }
+  .intro-r { right: var(--gutter); text-align: right; }
+  .intro-pct { position: absolute; left: var(--gutter); bottom: .2rem; font-size: var(--step-5); line-height: .8; font-variant-numeric: tabular-nums; }
+  .intro-pct small { font-size: .4em; margin-left: .05em; }
+  .intro-skip { position: absolute; right: var(--gutter); bottom: 1.4rem; padding: .6rem .9rem; background: none; border: 1px solid currentColor; border-radius: 999px; color: inherit; cursor: pointer; }
+  @media (max-width: 600px) { .intro-l span, .intro-r { display: none; } }
+</style>
