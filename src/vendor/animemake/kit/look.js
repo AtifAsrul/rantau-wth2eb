@@ -1,5 +1,5 @@
 // animemake look: the parts every animemake drawing shares (fixed; a spec never touches it).
-//   toonMaterial  lit = paper, half-lit = 45-degree ink screentone, unlit = ink, hard cast shadow, paper rim light
+//   toonMaterial  lit = paper, shadow = solid ink (Rantau: screentone removed), hard cast shadow, paper rim light
 //   lineMaterial  the ink hull (and, wider and behind it, the paper "white gap" hull)
 //   buildPart     a spec part -> its meshes (toon body, ink hull, paper hull, flat-ink extra) and landing data
 //   disposeScene  frees a scene's geometries, materials and shadow map (a drawing's destroy)
@@ -49,19 +49,14 @@ export function toonMaterial(shared, base) {
       .replace('#include <common>', '#include <common>\nvarying vec3 vObj;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;')
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vObj;\nuniform vec3 uColor, uInk, uPaper;\nuniform float uPitch, uNoise, uFlat;\n${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vObj;\nuniform vec3 uColor, uInk, uPaper;\nuniform float uNoise, uFlat;\n${NOISE}`)
       .replace('#include <opaque_fragment>', /* glsl */ `
         float l = dot(outgoingLight, vec3(0.3333)) + (vn(vObj * uNoise) - 0.5) * 0.08; // a hand-cut cel edge
         float nl = 0.0;
         #if NUM_DIR_LIGHTS > 0
           nl = dot(normal, directionalLights[0].direction);
         #endif
-        vec2 g = mat2(0.7071, -0.7071, 0.7071, 0.7071) * gl_FragCoord.xy / uPitch;
-        float d = length(fract(g) - 0.5);
-        float rad = mix(0.16, 0.44, clamp((0.56 - l) / 0.3, 0.0, 1.0));
-        float aa = fwidth(d) * 0.75;
-        float dots = smoothstep(rad + aa, rad - aa, d);
-        vec3 c = l > 0.56 ? uColor : (l > 0.26 ? mix(uColor, uInk, dots) : uInk);
+        vec3 c = l > 0.3 ? uColor : uInk; // Rantau: two tones, solid ink shadow like a pen drawing (no screentone)
         float rim = 1.0 - abs(normal.z), raa = fwidth(rim);
         float rimOn = smoothstep(0.7 - raa, 0.7 + raa, rim) * step(nl, 0.05);
         c = mix(c, uPaper, rimOn * step(l, 0.3));
@@ -94,11 +89,11 @@ export function lineMaterial(shared, color, grow, push) {
 }
 
 
-/** Uniforms every material of one drawing shares (resize sets uRes, uPitch, uWidth). */
+/** Uniforms every material of one drawing shares (resize sets uRes, uWidth). */
 export function sharedUniforms(pal, grain = 1) {
   return {
     uInk: { value: new Color(...rgb(pal.ink)) }, uPaper: { value: new Color(...rgb(pal.paper)) },
-    uPitch: { value: 5 }, uWidth: { value: 2.2 }, uRes: { value: [1, 1] }, uNoise: { value: 0.22 * grain },
+    uWidth: { value: 2.2 }, uRes: { value: [1, 1] }, uNoise: { value: 0.22 * grain },
   }
 }
 /** The ink, halo and flat-ink materials for one set of shared uniforms. */

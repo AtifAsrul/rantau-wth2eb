@@ -1,65 +1,91 @@
 ---
-import Prop from './Prop.astro';
 import c from '../../content.json';
+import { gasing2d } from '../art/ink';
 const a = c.about;
+// key facts sit round the gasing: three on the left, two on the right
+const left = a.key_facts.slice(0, 3), right = a.key_facts.slice(3);
 ---
-<section class="section tone-paper" id="about" aria-labelledby="about-title" tabindex="-1">
-  <div class="wrap">
-    <div class="s-head label"><span>(01)</span><span>Who we are</span><span>About</span></div>
-    <h2 id="about-title" class="s-title" data-reveal>{a.name}</h2>
-    <dl class="ids">
-      <div><dt class="label">Full name</dt><dd>{a.full_name}</dd></div>
-      <div><dt class="label">In Malay</dt><dd>{a.full_name_malay}</dd></div>
-      <div><dt class="label">Founded</dt><dd>{a.founded}</dd></div>
-      <div><dt class="label">Based in</dt><dd>{a.based_in}</dd></div>
-    </dl>
-    <p class="statement" data-scrub>{a.name_meaning}</p>
-    <div class="desc">
-      <span class="label">(What we do)</span>
-      <p class="lede">{a.description}</p>
-    </div>
-    <ul class="facts">
-      {a.key_facts.map(f => <li><span class="brush v" data-count>{f.value}</span><span class="label">{f.label}</span></li>)}
-    </ul>
-    <div class="chapters">
-      <div class="ch-side">
-        <h3 class="ch-title">Our 7 chapters</h3>
-        <Prop name="gasing" label="Spin the gasing" />
+<section class="about" id="about" aria-labelledby="about-title" tabindex="-1">
+  <div class="wrap about-top section">
+    <h2 id="about-title">What is {a.name}</h2>
+    <div class="about-cols">
+      <div>
+        <p class="lede">{a.summary}</p>
+        <p class="meaning">{a.name_meaning}</p>
       </div>
-      <ol class="rows ch-list">
-        {a.chapters.map((ch, i) => <li><span class="code">A — {String(i + 1).padStart(2, '0')}</span><span class="brush">{ch}</span></li>)}
-      </ol>
+      <div>
+        <p>{a.description}</p>
+        <dl class="ids">
+          <div><dt>Full name</dt><dd>{a.full_name}</dd></div>
+          <div><dt>In Malay</dt><dd>{a.full_name_malay}</dd></div>
+          <div><dt>Founded</dt><dd>{a.founded}</dd></div>
+          <div><dt>Based in</dt><dd>{a.based_in}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <!-- the gasing scene (scene-gasing.ts): thrown in on its string, spins, the facts fly out of it, then it tips -->
+  <div class="spin" data-spin>
+    <svg class="string" aria-hidden="true" focusable="false"><path data-string fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
+    <ul class="facts facts-l">{left.map(f => <li class="fact" data-fact><span class="hand v">{f.value}</span> {f.label}</li>)}</ul>
+    <div class="slot" data-gasing aria-hidden="true"><div class="g2d" set:html={gasing2d} /></div>
+    <ul class="facts facts-r">{right.map(f => <li class="fact" data-fact><span class="hand v">{f.value}</span> {f.label}</li>)}</ul>
+    <div class="chapters" data-chapters>
+      <h3>Our {a.chapters.length} chapters</h3>
+      <ul>{a.chapters.map(ch => <li>{ch}</li>)}</ul>
     </div>
   </div>
 </section>
 
+<script>
+  // the scene (and three.js) loads when About is about a screen away; reduced motion keeps the still drawing
+  const el = document.querySelector<HTMLElement>('[data-spin]')!;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      // no WebGL: the still drawing and the facts simply stay as they are
+      import('../scripts/scene-gasing').then(m => m.initGasing(el)).catch(() => {});
+    }, { rootMargin: '100% 0px' });
+    near.observe(el);
+  }
+</script>
+
 <style>
-  .ids { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin: 0 0 clamp(3rem, 8vw, 7rem); }
-  .ids div { border-top: 1px solid var(--rule); padding-top: .6rem; }
-  .ids dd { margin: .3rem 0 0; font-size: var(--step-0); }
-  .statement { max-width: none; font: 300 var(--step-3) / 1.08 var(--serif); letter-spacing: -.02em; text-align: justify; hyphens: none; margin-bottom: clamp(3rem, 8vw, 7rem); }
-  .desc { display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; margin-bottom: clamp(3rem, 8vw, 6rem); }
-  .desc .lede { max-width: 48ch; }
-  .facts { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--rule); margin-bottom: clamp(4rem, 9vw, 8rem); }
-  .facts li { display: grid; gap: .4rem; padding: 1.2rem 1rem 0 0; border-right: 1px solid var(--rule); }
-  .facts li:last-child { border-right: 0; }
-  .facts li + li { padding-left: 1rem; }
-  .v { font-size: var(--step-4); line-height: .9; font-variant-numeric: tabular-nums; }
-  .chapters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: start; }
-  .ch-side { position: sticky; top: 6rem; display: grid; gap: 1rem; }
-  .ch-title { font-size: var(--step-3); }
-  .ch-side :global(.prop) { width: min(100%, 19rem); justify-self: start; }
-  .ch-list li { grid-template-columns: 5.5rem 1fr; align-items: baseline; transition: padding var(--t-2) var(--ease); }
-  .ch-list li:hover { padding-left: .8rem; }
-  .ch-list .brush { font-size: var(--step-2); line-height: 1.05; }
-  @media (max-width: 860px) {
-    .ids { grid-template-columns: 1fr 1fr; }
-    .statement { text-align: left; }
-    .desc { grid-template-columns: 1fr; }
-    .facts { grid-template-columns: 1fr 1fr; }
-    .facts li { border-right: 0; border-bottom: 1px solid var(--rule); padding: 1rem 0; }
-    .facts li + li { padding-left: 0; }
-    .chapters { grid-template-columns: 1fr; }
-    .ch-side { position: static; }
+  .about-top { padding-bottom: clamp(2rem, 5vw, 4rem); }
+  h2 { margin-bottom: clamp(2rem, 5vw, 4rem); max-width: 12ch; }
+  .about-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(2rem, 6vw, 6rem); }
+  .meaning { margin-top: 1.5rem; }
+  .ids { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.5rem; margin-top: 2rem; }
+  .ids div { display: contents; }
+  .ids dt { font: var(--t-1) / 1.3 var(--hand); }
+
+  .spin {
+    position: relative; min-height: calc(100svh - var(--bar));
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: 1fr auto;
+    align-items: center; gap: 1rem clamp(1rem, 3vw, 3rem);
+    padding: 1rem var(--gutter) 2rem; overflow: hidden;
+  }
+  .string { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .facts { display: grid; gap: clamp(1.5rem, 5vh, 3rem); }
+  .facts-l { justify-items: end; text-align: right; }
+  .fact { max-width: 14rem; line-height: 1.3; }
+  .v { display: block; font-size: var(--h-3); line-height: .9; }
+  .slot { position: relative; width: 100%; max-width: 30rem; aspect-ratio: 1; justify-self: center; }
+  .g2d :global(svg) { width: 100%; height: 100%; }
+  .chapters { grid-column: 1 / -1; text-align: center; }
+  .chapters h3 { margin-bottom: .6rem; }
+  .chapters ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 2rem; font: var(--t-1) / 1.3 var(--hand); }
+
+  @media (max-width: 760px) {
+    .about-cols { grid-template-columns: 1fr; }
+    .spin { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto; align-content: center; }
+    .facts { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 1rem; justify-items: start; text-align: left; }
+    .facts-l .fact:last-child { grid-column: 1 / -1; }
+    .facts-l { grid-row: 1; }
+    .slot { grid-column: 1 / -1; grid-row: 2; max-width: min(70vw, 30svh); }
+    .v { font-size: var(--h-2); }
+    .chapters ul { gap: .1rem 1.2rem; }
   }
 </style>

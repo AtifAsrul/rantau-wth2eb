@@ -1,115 +1,52 @@
 ---
 import c from '../../content.json';
+import { doodles } from '../art/ink';
 const v = c.vision_mission;
-const tilt = ['-3deg', '2deg', '-1.5deg', '3.2deg'];
-const tone = ['tone-paper', 'tone-ink', 'tone-kraft', 'tone-paper'];
 ---
-<section class="section tone-cream" id="vision" aria-labelledby="vision-title" tabindex="-1">
+<section class="section paper-2" id="vision" aria-labelledby="vision-title" tabindex="-1">
   <div class="wrap">
-    <div class="s-head label"><span>(03)</span><span>Where we're going</span><span>Vision &amp; Mission</span></div>
-    <h2 id="vision-title" class="s-title" data-reveal>Vision &amp; <span class="it">Mission</span></h2>
+    <h2 id="vision-title" class="sr-only">Vision and mission</h2>
+    <h3 class="tag">Our vision</h3>
+    <p class="vision hand">{v.vision}</p>
+    <h3 class="tag">Our mission</h3>
+    <p class="lede mission">{v.mission}</p>
 
-    <div class="vm">
-      <div class="vm-v">
-        <h3 class="label">(Vision)</h3>
-        <p class="vision" data-scrub>{v.vision}</p>
-      </div>
-      <div class="vm-m">
-        <h3 class="label">(Mission)</h3>
-        <p class="mission lede">{v.mission}</p>
-      </div>
-    </div>
-
-    <ul class="stickers">
-      {v.commitments.map((m, i) => (
-        <li class={`sticker ${tone[i]}`} style={`--tilt:${tilt[i]}`}>
-          <span class="brush n">{String(i + 1).padStart(2, '0')}</span>
+    <ul class="commit">
+      {v.commitments.map(m => (
+        <li>
+          <div class="doodle" set:html={doodles[m.title]} />
           <h3>{m.title}</h3>
           <p>{m.body}</p>
         </li>
       ))}
     </ul>
 
-    <div class="values">
-      <div class="values-head"><h3 class="brush">Our values</h3><p class="spaced" aria-hidden="true">muhibbah · gotong-royong · hormat</p></div>
-      <ul class="value-list">
-        {v.values.map(val => (
-          <li class="value">
-            <canvas class="batik" data-batik={val.name} aria-hidden="true"></canvas>
-            <p class="brush value-name">{val.name}</p>
-            <p class="value-meaning">{val.meaning}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-
-    <div class="batik-own tone-ink" data-batik-own>
-      <div class="own-copy">
-        <span class="label">(Make one) — batik maker</span>
-        <label class="brush own-q" for="hometown">Grow your own batik: where's home?</label>
-        <input id="hometown" type="text" maxlength="32" autocomplete="off" spellcheck="false" placeholder="e.g. Kuala Terengganu" />
-        <button class="pill" type="button" data-batik-save>Save my batik (PNG) <span class="arw">↓</span></button>
-        <p class="label muted">Drawn on your screen only. Nothing you type is saved or sent.</p>
-      </div>
-      <canvas class="batik" data-batik-input aria-hidden="true"></canvas>
-    </div>
+    <h3 class="values-title">What we hold to</h3>
+    <ul class="values">
+      {v.values.map(val => (
+        <li><p class="hand name">{val.name}</p><p>{val.meaning}</p></li>
+      ))}
+    </ul>
   </div>
 </section>
-<script>
-  // The batik engine loads when Vision & Mission is about a screen away.
-  const section = document.getElementById('vision')!;
-  const near = new IntersectionObserver(async ([e]) => {
-    if (!e.isIntersecting) return;
-    near.disconnect();
-    const { createBatik } = await import('../batik/render');
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    section.querySelectorAll<HTMLCanvasElement>('[data-batik]').forEach((cv, i) => createBatik(cv, { seed: i + 1, text: cv.dataset.batik, reduce }));
-    const mine = createBatik(section.querySelector<HTMLCanvasElement>('[data-batik-input]')!, { seed: 42, reduce });
-    const input = section.querySelector<HTMLInputElement>('#hometown')!;
-    input.addEventListener('input', () => mine.setText(input.value));
-    section.querySelector('[data-batik-save]')!.addEventListener('click', async () => {
-      const blob = await mine.exportPNG();
-      if (!blob) return;
-      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'my-rantau-batik.png' });
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    });
-  }, { rootMargin: '100% 0px' });
-  near.observe(section);
-</script>
 <style>
-  .vm { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; margin-bottom: clamp(4rem, 10vw, 9rem); }
-  .vm h3 { margin-bottom: 1rem; font-family: var(--mono); }
-  .vision { max-width: none; font: 300 italic var(--step-3) / 1.04 var(--serif); letter-spacing: -.02em; }
-  .mission { max-width: 32ch; }
-
-  /* Extrafazant's tilted sticker cards */
-  .stickers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 2rem); margin-bottom: clamp(4rem, 10vw, 9rem); }
-  .sticker { display: grid; align-content: start; gap: .6rem; padding: 1.4rem 1.3rem 1.6rem; border: 2px solid var(--ink); border-radius: 14px; box-shadow: 6px 7px 0 var(--ink); rotate: var(--tilt); transition: rotate var(--t-2) var(--ease), translate var(--t-2) var(--ease); }
-  .sticker:hover { rotate: 0deg; translate: 0 -6px; }
-  .sticker .n { font-size: var(--step-4); line-height: .8; }
-  .sticker h3 { font-size: var(--step-2); }
-
-  .values-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; border-top: 1px solid var(--rule); padding-top: .8rem; margin-bottom: 1.5rem; }
-  .values-head h3 { font-size: var(--step-3); }
-  .value-list { display: grid; gap: clamp(1rem, 2.5vw, 2rem); grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .batik { display: block; width: 100%; height: auto; aspect-ratio: 600 / 420; background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; }
-  .value-name { font-size: var(--step-3); margin-top: .8rem; line-height: 1; }
-  .value-meaning { margin-top: .3rem; }
-
-  /* Readymag-style tile: the batik maker */
-  .batik-own { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; margin-top: clamp(4rem, 10vw, 8rem); padding: clamp(1.2rem, 4vw, 3rem); border-radius: 24px; }
-  .own-copy { display: grid; gap: 1rem; justify-items: start; }
-  .own-q { font-size: var(--step-3); line-height: .95; }
-  .batik-own input { width: 100%; font: var(--step-2) var(--brush); padding: .4rem 0; color: var(--paper); background: transparent; border: 0; border-bottom: 2px solid var(--paper); border-radius: 0; }
-  .batik-own input::placeholder { color: color-mix(in oklab, var(--paper) 55%, transparent); }
-  .batik-own input:focus-visible { outline: none; border-bottom-style: dashed; }
-  .batik-own .batik { aspect-ratio: 900 / 520; border-color: var(--paper); }
+  .tag { margin-bottom: .6rem; }
+  .vision { max-width: 22ch; font-size: var(--h-3); line-height: .95; margin-bottom: clamp(3rem, 7vw, 5rem); }
+  .mission { max-width: 40ch; margin-bottom: clamp(5rem, 12vw, 9rem); }
+  .commit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem clamp(1.5rem, 3vw, 3rem); margin-bottom: clamp(5rem, 12vw, 9rem); }
+  .commit li { display: grid; gap: .5rem; align-content: start; }
+  .doodle { width: 5.5rem; }
+  .doodle :global(svg) { width: 100%; height: auto; }
+  .commit li:nth-child(even) { margin-top: 2.5rem; }
+  .values-title { margin-bottom: 1.5rem; }
+  .values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
+  .name { font-size: var(--h-2); line-height: 1; margin-bottom: .3rem; }
   @media (max-width: 900px) {
-    .vm { grid-template-columns: 1fr; }
-    .stickers { grid-template-columns: 1fr 1fr; }
-    .value-list { grid-template-columns: 1fr; }
-    .batik-own { grid-template-columns: 1fr; }
+    .commit { grid-template-columns: 1fr 1fr; }
+    .values { grid-template-columns: 1fr; }
   }
-  @media (max-width: 520px) { .stickers { grid-template-columns: 1fr; } .values-head .spaced { display: none; } }
+  @media (max-width: 480px) {
+    .commit { grid-template-columns: 1fr; }
+    .commit li:nth-child(even) { margin-top: 0; }
+  }
 </style>

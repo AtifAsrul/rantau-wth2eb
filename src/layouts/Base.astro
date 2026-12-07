@@ -1,16 +1,11 @@
 ---
 import '@fontsource-variable/newsreader/wght.css';
-import '@fontsource-variable/newsreader/wght-italic.css';
-import '@fontsource/ibm-plex-mono/latin-400.css';
-import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/nanum-pen-script/latin-400.css';
+import pen from '@fontsource/nanum-pen-script/files/nanum-pen-script-latin-400-normal.woff2?url';
 import '../styles/global.css';
 
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
-// Caveat Brush is self-hosted from public/fonts (subset of the fontsource latin file) so it can be preloaded.
-const brushFace = "@font-face{font-family:'Caveat Brush';src:url(/fonts/caveat-brush.woff2) format('woff2');font-weight:400;font-display:swap}";
-// Intro plays once per tab session, never under reduced motion, never without JS.
-const introGate = "try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('rantau-intro'))document.documentElement.classList.add('intro-on')}catch(e){}";
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -25,16 +20,19 @@ const introGate = "try{if(!matchMedia('(prefers-reduced-motion: reduce)').matche
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <link rel="preload" href="/fonts/caveat-brush.woff2" as="font" type="font/woff2" crossorigin />
-    <style is:inline set:html={brushFace} />
-    <script is:inline set:html={introGate} />
+    <link rel="preload" href={pen} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <!-- the shared pen wobble: a still one for every drawing, a 3-frame boil (8 fps) while on screen -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter>
+      <filter id="boil"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"><animate attributeName="seed" values="3;7;11" dur=".375s" calcMode="discrete" repeatCount="indefinite" /></feTurbulence><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter>
+    </svg>
     <slot />
     <style>
-      .skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; padding: .5rem 1rem; background: var(--ink); color: var(--paper); font: 500 var(--step--1) var(--mono); }
-      .skip:focus { top: 3rem; }
+      .skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; padding: .4rem 1rem; background: var(--ink); color: var(--paper); font: var(--h-1) var(--hand); }
+      .skip:focus { top: 1rem; }
     </style>
   </body>
 </html>

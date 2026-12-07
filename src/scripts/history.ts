@@ -1,5 +1,5 @@
-// History: a sticky year that counts between milestones as you scroll, a
-// scribbled line that draws down, and titles that rise in.
+// History: a sticky hand-written year that counts between milestones as you scroll, a scribbled line that
+// draws down, and each milestone's drawing rising in.
 import { syncGsap, reduceMotion } from './scroll';
 
 export function initHistory() {
@@ -8,9 +8,7 @@ export function initHistory() {
   const items = [...root.querySelectorAll<HTMLElement>('.milestone')];
   const years = items.map(li => +li.dataset.year!);
   const digits = [...root.querySelectorAll<HTMLElement>('[data-year] .digit > span')];
-  const era = root.querySelector<HTMLElement>('[data-era]')!;
   const line = root.querySelector<SVGPathElement>('[data-line]')!;
-  const section = root.closest<HTMLElement>('.history')!;
   document.documentElement.classList.add('js-history');
 
   let shown = String(years[0]);
@@ -28,8 +26,6 @@ export function initHistory() {
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     e.target.classList.add('is-in');
-    era.textContent = (e.target as HTMLElement).dataset.era!;
-    section.dataset.tone = (e.target as HTMLElement).dataset.tone!;
     if (reduceMotion()) write(+(e.target as HTMLElement).dataset.year!);
   }), { rootMargin: '-45% 0px -45% 0px' });
   items.forEach(li => io.observe(li));

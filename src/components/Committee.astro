@@ -1,57 +1,49 @@
 ---
-import Prop from './Prop.astro';
 import c from '../../content.json';
+import { face, svg, type Face } from '../art/faces';
 const m = c.committee;
-const initials = (n: string) => n.split(' ').map(w => w[0]).slice(0, 2).join('');
+// our own cartoon cast, one face per member, in content order
+const cast: Face[] = [
+  { hair: 'side', tache: true, tie: true, age: 'mid' },
+  { hair: 'bob', age: 'mid' },
+  { hair: 'long', earrings: true },
+  { hair: 'crop', beard: true },
+  { hair: 'tudung' },
+  { hair: 'spiky', glasses: true },
+  { hair: 'wavy', tache: true },
+  { hair: 'long', glasses: true },
+];
 ---
-<section class="section tone-paper" id="committee" aria-labelledby="committee-title" tabindex="-1">
+<section class="section paper-2" id="committee" aria-labelledby="committee-title" tabindex="-1">
   <div class="wrap">
-    <div class="s-head label"><span>(04)</span><span>The people</span><span>Committee</span></div>
-    <h2 id="committee-title" class="s-title" data-reveal>Committee <span class="it term">{m.term}</span></h2>
-    <div class="c-intro">
-      <p class="lede">{m.intro}</p>
-      <Prop name="kompang" label="Hit the kompang, meet the next one" />
-    </div>
-    <ol class="members rows">
+    <h2 id="committee-title">The committee, {m.term}</h2>
+    <p class="lede intro">{m.intro}</p>
+    <ul class="people">
       {m.members.map((p, i) => (
-        <li class="member">
-          <span class="code">C — {String(i + 1).padStart(2, '0')}</span>
-          <div class="who">
-            <span class="avatar brush" aria-hidden="true">{initials(p.name)}</span>
-            <h3>{p.name}</h3>
-          </div>
-          <div class="meta">
-            <p class="label role">{p.role}</p>
-            <p class="label where"><span>{p.hometown}</span> → <span>{p.uk_base}</span></p>
-          </div>
-          <div class="words">
-            <p class="bio">{p.bio}</p>
-            <blockquote class="quote it">“{p.quote}”</blockquote>
-          </div>
+        <li class="person">
+          <blockquote class="balloon hand"><p>{p.quote}</p></blockquote>
+          <div class="face" set:html={svg(face(cast[i]))} />
+          <h3>{p.name}</h3>
+          <p class="role">{p.role}</p>
+          <p class="where">{p.hometown} → {p.uk_base}</p>
+          <p class="bio">{p.bio}</p>
         </li>
       ))}
-    </ol>
+    </ul>
   </div>
 </section>
 <style>
-  .term { font-size: .5em; vertical-align: .6em; margin-left: .2em; }
-  .c-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: 2rem; align-items: center; margin-bottom: clamp(2rem, 5vw, 4rem); }
-  .members > li { grid-template-columns: 5.5rem minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, 1.4fr); align-items: start; padding-block: 1.6rem; transition: background-color var(--t-2), padding var(--t-2) var(--ease); }
-  .members > li:hover, .member.is-lit { background: color-mix(in oklab, var(--ink) 6%, transparent); padding-inline: .8rem; }
-  .member.is-lit h3 { text-decoration: underline 2px; text-underline-offset: .15em; }
-  .who { display: flex; align-items: center; gap: .9rem; }
-  .avatar { flex: none; width: 3.2rem; aspect-ratio: 1; display: grid; place-items: center; font-size: 1.4rem; color: var(--paper); background: var(--ink); border-radius: 50% 46% 52% 44%; transition: rotate var(--t-2) var(--ease); }
-  .member:hover .avatar { rotate: -12deg; }
-  .member h3 { font-size: var(--step-2); line-height: .95; }
-  .meta { display: grid; gap: .35rem; }
-  .role { font-weight: 500; }
-  .where { opacity: .7; }
-  .words { display: grid; gap: .6rem; }
-  .bio { font-size: var(--step--1); }
-  .quote { margin: 0; font-size: var(--step-1); line-height: 1.2; }
-  @media (max-width: 900px) {
-    .c-intro { grid-template-columns: 1fr; }
-    .c-intro :global(.prop) { width: min(100%, 14rem); }
-    .members > li { grid-template-columns: 1fr; }
-  }
+  h2 { max-width: 14ch; }
+  .intro { margin: 1.5rem 0 clamp(3rem, 7vw, 5rem); }
+  .people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 3vw, 3rem); align-items: start; }
+  .person { display: grid; gap: .3rem; }
+  .face { width: 8.5rem; transition: transform var(--fast) var(--ease); }
+  .person:hover .face { transform: rotate(-6deg) translateY(-4px); }
+  .face :global(svg) { width: 100%; height: auto; }
+  h3 { margin-top: .6rem; }
+  .role { font: 1.45rem / 1.1 var(--hand); }
+  .where { font-size: .95rem; }
+  .bio { margin-top: .4rem; font-size: .98rem; }
+  @media (max-width: 1000px) { .people { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .people { grid-template-columns: 1fr; } }
 </style>

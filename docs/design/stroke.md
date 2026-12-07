@@ -1,6 +1,6 @@
 # Pen stroke: Rantau Hand
 
-All art and the batik use the same pen as the type.
+All art uses the same pen as the type.
 
 | | value |
 |---|---|

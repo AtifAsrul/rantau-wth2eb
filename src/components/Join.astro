@@ -1,57 +1,71 @@
 ---
-import Prop from './Prop.astro';
 import c from '../../content.json';
+import { tehJug, tehGlass } from '../art/ink';
 const o = c.optional_extras;
-const tones = ['tone-ink', 'tone-kraft', 'tone-cream', 'tone-paper'];
+// the teh is pulled as you read down: get-involved items and the two testimonials take turns along the pour
+const items = [
+  { kind: 'join', ...o.get_involved[0], cta: c.about.hero_cta_secondary.label },
+  { kind: 'say', ...o.testimonials[0] },
+  { kind: 'join', ...o.get_involved[1], cta: 'Tell me more' },
+  { kind: 'join', ...o.get_involved[2], cta: 'Tell me more' },
+  { kind: 'say', ...o.testimonials[1] },
+  { kind: 'join', ...o.get_involved[3], cta: 'Tell me more' },
+] as const;
 ---
-<section class="section tone-paper" id="join" aria-labelledby="join-title" tabindex="-1">
+<section class="section" id="join" aria-labelledby="join-title" tabindex="-1">
   <div class="wrap">
-    <div class="s-head label"><span>(06)</span><span>Get involved</span><span>Join</span></div>
-    <h2 id="join-title" class="s-title" data-reveal>Come in, <span class="it">duduk dulu</span></h2>
-    <ul class="testimonials">
-      {o.testimonials.map(t => (
-        <li>
-          <blockquote class="it">“{t.quote}”</blockquote>
-          <p class="label"><strong>{t.name}</strong> · {t.context}</p>
-        </li>
-      ))}
-    </ul>
-    <h3 class="sr-only">Get involved</h3>
-    <ul class="bento">
-      {o.get_involved.map((g, i) => (
-        <li class={`tile ${tones[i]} t${i}`}>
-          <span class="code">J — {String(i + 1).padStart(2, '0')}</span>
-          <h4 class="brush">{g.title}</h4>
-          <p>{g.body}</p>
-          <button class={i === 0 ? 'pill' : 'pill pill--ghost'} type="button" data-dialog="dlg-join" data-pick={g.title}>{i === 0 ? c.about.hero_cta_secondary.label : 'Tell me more'} <span class="arw">→</span></button>
-        </li>
-      ))}
-      <li class="tile tone-kraft teh"><Prop name="teh-tarik" label="Pull the teh tarik" /></li>
-    </ul>
+    <h2 id="join-title">Come in, duduk dulu</h2>
+    <div class="teh-grid" data-teh>
+      <ul class="pours">
+        {items.map(it => it.kind === 'join' ? (
+          <li class="pour">
+            <h3>{it.title}</h3>
+            <p>{it.body}</p>
+            <button class={it.cta === 'Tell me more' ? 'scribble' : 'blob'} type="button" data-dialog="dlg-join" data-pick={it.title}>{it.cta}</button>
+          </li>
+        ) : (
+          <li class="pour say">
+            <blockquote class="balloon"><p>{it.quote}</p></blockquote>
+            <p class="who"><span class="hand">{it.name}</span>, {it.context}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="teh-art" aria-hidden="true">
+        <svg class="ink" viewBox="0 0 280 440" focusable="false">
+          <path data-stream fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M150 120Q72 120 72 352" />
+          <g data-jug transform="translate(150 120) rotate(-35)" set:html={tehJug} />
+          <g set:html={tehGlass} />
+        </svg>
+      </div>
+    </div>
   </div>
 </section>
-<style>
-  .testimonials { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); margin-bottom: clamp(4rem, 9vw, 7rem); }
-  .testimonials li { display: grid; gap: 1rem; align-content: start; border-top: 1px solid var(--rule); padding-top: 1rem; }
-  .testimonials li:nth-child(2) { margin-top: clamp(0rem, 8vw, 7rem); }
-  .testimonials blockquote { margin: 0; font-size: var(--step-2); line-height: 1.15; }
-  .bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(.75rem, 1.6vw, 1.2rem); }
-  .tile { display: grid; align-content: start; justify-items: start; gap: .8rem; padding: clamp(1.2rem, 3vw, 2rem); border-radius: 22px; border: 1.5px solid var(--ink); min-height: 15rem; }
-  .tile h4 { font-size: var(--step-3); font-weight: 400; line-height: .95; }
-  .tile .pill { margin-top: auto; }
-  .t0 { grid-column: span 4; }
-  .t1 { grid-column: span 2; }
-  .t2 { grid-column: span 2; }
-  .t3 { grid-column: span 2; }
-  .teh { grid-column: span 2; justify-items: stretch; align-content: center; }
-  .teh :global(.prop) { width: min(100%, 16rem); justify-self: center; }
-  .t0 h4 { font-size: var(--step-4); }
-  @media (max-width: 900px) {
-    .testimonials { grid-template-columns: 1fr; }
-    .testimonials li:nth-child(2) { margin-top: 0; }
-    .bento { grid-template-columns: 1fr 1fr; }
-    .t0 { grid-column: span 2; }
-    .t1, .t2, .t3, .teh { grid-column: span 1; }
+<script>
+  const root = document.querySelector<HTMLElement>('[data-teh]')!;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      import('../scripts/scene-teh').then(m => m.initTeh(root));
+    }, { rootMargin: '100% 0px' });
+    near.observe(root);
   }
-  @media (max-width: 560px) { .bento { grid-template-columns: 1fr; } .t0, .t1, .t2, .t3, .teh { grid-column: auto; } }
+</script>
+<style>
+  h2 { margin-bottom: clamp(3rem, 7vw, 5rem); }
+  .teh-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); }
+  .pours { display: grid; gap: clamp(4rem, 12vh, 8rem); padding-bottom: 10vh; }
+  .pour { display: grid; justify-items: start; gap: .6rem; max-width: 30rem; }
+  .pour:nth-child(even) { margin-left: clamp(0rem, 8vw, 8rem); }
+  .pour h3 { font-size: var(--h-2); }
+  .say .balloon { font: 1.25rem / 1.4 var(--text); padding: 1em 1.3em; border-radius: 48% 52% 46% 54% / 40% 44% 56% 60%; }
+  .who .hand { font-size: 1.5rem; }
+  .teh-art { position: relative; }
+  .teh-art svg { position: sticky; top: calc(var(--bar) + 4vh); width: 100%; max-width: 20rem; height: auto; max-height: 82svh; }
+  :global(.js-teh) .pour { transition: transform .7s var(--ease), opacity .7s var(--ease); }
+  :global(.js-teh) .pour:not(.in) { opacity: 0; transform: translateX(40px) rotate(2deg); }
+  @media (max-width: 760px) {
+    .teh-grid { grid-template-columns: minmax(0, 1fr) 5.5rem; gap: 1rem; }
+    .pour:nth-child(even) { margin-left: 0; }
+  }
 </style>

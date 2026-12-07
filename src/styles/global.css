@@ -1,97 +1,79 @@
 @import './tokens.css';
-:root { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .11 0 0 0 0 .07 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar) + 1rem); }
 html.lenis, html.lenis body { height: auto; }
 body {
   margin: 0;
   color: var(--ink);
-  background: var(--grain), var(--paper);
-  font-family: var(--serif);
-  font-size: var(--step-0);
-  line-height: 1.55;
+  background: var(--paper);
+  font: 400 var(--t-0) / 1.6 var(--text);
   font-optical-sizing: auto;
-  text-rendering: optimizeLegibility;
   overflow-x: clip;
 }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; }
-:focus-visible { outline: 2px dashed currentColor; outline-offset: 4px; }
+:focus-visible { outline: 2px dashed currentColor; outline-offset: 5px; }
 ::selection { background: var(--ink); color: var(--paper); }
-h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3, h4, p, dl, dd, figure { margin: 0; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
-p { max-width: 62ch; }
+p { max-width: 60ch; }
+button { font: inherit; color: inherit; }
 
-/* voices */
-.brush, h1, h2 { font-family: var(--brush); font-weight: 400; line-height: .9; letter-spacing: -.01em; }
-h3 { font-family: var(--brush); font-weight: 400; font-size: var(--step-2); line-height: 1; }
-.it { font-family: var(--serif); font-style: italic; font-weight: 300; letter-spacing: -.02em; }
-.label { font: 400 var(--step--2) / 1.35 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.spaced { font: 400 var(--step--1) / 1 var(--mono); letter-spacing: .6em; text-transform: uppercase; }
-.lede { font-size: var(--step-1); line-height: 1.4; }
-.muted { opacity: .72; }
+/* the hand: headings, years, prices, drawn labels */
+h1, h2, h3, .hand { font-family: var(--hand); font-weight: 400; line-height: .95; }
+h2 { font-size: var(--h-3); }
+h3 { font-size: var(--h-1); }
+.lede { font-size: var(--t-1); line-height: 1.45; }
+.small { font-size: .9rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* layout */
 .wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
 .section { padding-block: var(--section); position: relative; }
-.tone-paper { background: var(--grain), var(--paper); color: var(--ink); }
-.tone-cream { background: var(--grain), var(--paper-2); color: var(--ink); }
-.tone-kraft { background: var(--grain), var(--paper-3); color: var(--ink); }
-.tone-ink { background: var(--grain), var(--ink); color: var(--paper); }
+.paper-2 { background: var(--paper-2); }
 
-/* section head: a hairline and a row of mono columns (Signal-A), then a giant brush title */
-.s-head { display: grid; grid-template-columns: 6rem 1fr auto; gap: 1rem; padding-top: .6rem; border-top: 1px solid var(--rule); margin-bottom: clamp(1.5rem, 4vw, 3.5rem); }
-.s-title { font-size: var(--step-5); line-height: .82; margin-bottom: clamp(1.5rem, 4vw, 3rem); }
+/* drawings: a static wobble always, the 3-frame boil while on screen (src/scripts/boil.ts) */
+.ink { filter: url(#wobble); }
+.ink.boil { filter: url(#boil); }
 
-/* hairline table rows with index codes */
-.rows > li { display: grid; gap: .4rem 1.5rem; padding-block: 1rem; border-top: 1px solid var(--rule); }
-.rows > li:last-child { border-bottom: 1px solid var(--rule); }
-.code { font: 400 var(--step--2) / 1.35 var(--mono); letter-spacing: .06em; }
-
-/* pill buttons; ghost variant has the hand-drawn underline (Extrafazant) */
-.pill {
-  display: inline-flex; align-items: center; gap: .6em;
-  padding: .85em 1.4em .8em; border-radius: 999px;
-  font: 500 var(--step--1) / 1 var(--mono); letter-spacing: .04em; text-transform: uppercase;
-  color: var(--paper); background: var(--ink); border: 1.5px solid var(--ink);
+/* buttons: a filled ink blob (primary) or a word with a scribbled underline (secondary) */
+.blob {
+  display: inline-flex; align-items: center; gap: .5em;
+  padding: .55em 1.1em .5em;
+  font: 400 var(--h-1) / 1 var(--hand);
+  color: var(--paper); background: var(--ink);
+  border: 0; border-radius: 1.4em .6em 1.2em .5em / .7em 1.3em .6em 1.1em;
   text-decoration: none; cursor: pointer;
-  transition: transform var(--t-2) var(--ease), background var(--t-1), color var(--t-1);
+  transition: transform var(--fast) var(--ease);
 }
-.pill:hover { transform: translateY(-2px) rotate(-1.2deg); }
-.pill:active { transform: translateY(1px); }
-.pill--ghost { background: transparent; color: currentColor; border-color: currentColor; }
-.tone-ink .pill { color: var(--ink); background: var(--paper); border-color: var(--paper); }
-.tone-ink .pill--ghost { color: var(--paper); background: transparent; }
-.pill .arw { font-family: var(--serif); font-size: 1.3em; line-height: 0; }
-
-.scribble { position: relative; text-decoration: none; display: inline-block; }
+.blob:hover { transform: rotate(-2deg) scale(1.03); }
+.blob:active { transform: scale(.97); }
+.scribble {
+  position: relative; display: inline-block;
+  font: 400 var(--h-1) / 1 var(--hand);
+  text-decoration: none; cursor: pointer; background: none; border: 0; padding: .2em 0;
+}
 .scribble::after {
-  content: ''; position: absolute; left: -4%; right: -4%; bottom: -.35em; height: .5em;
+  content: ''; position: absolute; left: -3%; right: -3%; bottom: -.12em; height: .32em;
   background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M3 13 C40 5 90 4 140 8 S185 12 197 6 M20 16 C70 11 120 12 170 14' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  clip-path: inset(0 100% 0 0); transition: clip-path var(--t-3) var(--ease);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M3 12C40 5 90 4 140 8s45 4 57-2M18 16c50-5 100-4 150-2' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  transition: clip-path var(--slow) var(--ease);
 }
-.scribble:hover::after, .scribble:focus-visible::after, .scribble.is-on::after { clip-path: inset(0 0 0 0); }
+.scribble:hover::after { clip-path: inset(0 0 0 60%); }
 
-/* marquee band (Kiss); decorative copies are aria-hidden */
-.marquee { overflow: hidden; white-space: nowrap; border-block: 1px solid var(--rule); padding-block: .5rem; }
-.marquee__track { display: inline-flex; gap: 2.5rem; padding-right: 2.5rem; animation: marquee var(--dur, 40s) linear infinite; }
-.marquee__track > span { display: inline-flex; align-items: center; gap: 2.5rem; font-family: var(--brush); font-size: var(--step-3); line-height: 1.1; }
-.marquee__track > span::after { content: '✦'; font-size: .45em; }
-@keyframes marquee { to { transform: translateX(-50%); } }
+/* a hand-drawn circle round a word: <span class="ringed">word<svg class="ring">…</svg></span> */
+.ringed { position: relative; white-space: nowrap; }
+.ring { position: absolute; inset: -18% -12%; width: 124%; height: 136%; overflow: visible; pointer-events: none; }
+.ring path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 
-/* torn-paper edge into a panel (DY) */
-.torn-top, .torn-bottom { position: relative; }
-.torn-top::before, .torn-bottom::after {
-  content: ''; position: absolute; left: 0; right: 0; height: 28px; background: inherit; pointer-events: none;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 28' preserveAspectRatio='none'%3E%3Cpath d='M0 28V14l18-6 14 9 22-11 16 7 25-9 12 10 30-8 18 9 20-12 24 10 16-5 28 8 14-10 26 7 20-9 18 11 30-8 12 6 26-10 22 9 16-6 28 9 20-8 24 10 14-7 26 6 V28z'/%3E%3C/svg%3E") 0 0 / 600px 100% repeat-x;
+/* spoken quotes are comic speech balloons pointing down at the speaker: the one bordered shape on the page */
+.balloon {
+  position: relative; justify-self: start; margin: 0 0 1.4rem; padding: 1em 1.5em .9em;
+  font-size: 1.55rem; line-height: 1.05;
+  background: var(--paper); border: 2.5px solid var(--ink); border-radius: 46% 54% 50% 50% / 58% 48% 52% 42%;
 }
-.torn-top::before { top: -27px; }
-.torn-bottom::after { bottom: -27px; transform: scaleY(-1); }
+.balloon::after { content: ''; position: absolute; left: 28%; bottom: -21px; width: 26px; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 24'%3E%3Cpath d='M1 0C6 8 6 15 3 23 11 17 17 9 25 0' fill='%23f2e9d9' stroke='%232a1c12' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-  .marquee__track { animation: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

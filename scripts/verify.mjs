@@ -1,4 +1,4 @@
-// Screenshots at 390/768/1440 (+ reduced motion), horizontal-overflow check and axe-core.
+// Screenshots at 390/768/1440 (+ reduced motion), horizontal-overflow check and axe-core, plus the open menu.
 // Usage: node scripts/verify.mjs [url]   (needs `npm run preview` running)
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -17,7 +17,6 @@ const browser = await pw.chromium.launch();
 let failed = false;
 for (const [w, h, reduce] of [[390, 844, false], [768, 1024, false], [1440, 900, false], [390, 844, true]]) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, reducedMotion: reduce ? 'reduce' : 'no-preference' });
-  await page.addInitScript(() => sessionStorage.setItem('rantau-intro', '1')); // intro is checked separately below
   const errors = [];
   page.on('console', m => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', e => errors.push(e.message));
@@ -25,7 +24,7 @@ for (const [w, h, reduce] of [[390, 844, false], [768, 1024, false], [1440, 900,
   const tag = `${w}${reduce ? '-reduced' : ''}`;
   await page.screenshot({ path: `${out}${tag}-top.png` });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  for (const id of ['history', 'vision', 'festival']) {
+  for (const id of ['about', 'history', 'vision', 'committee', 'festival', 'join']) {
     await page.evaluate(i => document.getElementById(i).scrollIntoView(), id);
     await page.waitForTimeout(900);
     await page.screenshot({ path: `${out}${tag}-${id}.png` });
@@ -43,21 +42,21 @@ for (const [w, h, reduce] of [[390, 844, false], [768, 1024, false], [1440, 900,
   if (overflow > 0 || axe.length || errors.length) failed = true;
   await page.close();
 }
-// the intro itself: axe while it plays, frames, and it must hand the page back
+// the fullscreen menu: axe while open, Esc closes it and focus goes back to the button
 {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(url);
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.click('[data-menu-open]');
   await page.waitForTimeout(900);
-  await page.screenshot({ path: `${out}intro-1.png` });
+  await page.screenshot({ path: `${out}menu.png` });
   await page.addScriptTag({ content: axeSrc });
   const axe = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations.map(v => `${v.impact} ${v.id}: ${v.nodes.length} node(s) e.g. ${v.nodes[0].target}`));
-  await page.waitForTimeout(1100); await page.screenshot({ path: `${out}intro-2.png` });
-  await page.waitForTimeout(800); await page.screenshot({ path: `${out}intro-3.png` });
-  await page.waitForFunction(() => !document.documentElement.classList.contains('intro-on'), null, { timeout: 7000 }).catch(() => errors.push('intro never finished'));
-  await page.screenshot({ path: `${out}intro-4.png` });
-  console.log(`intro: axe ${axe.length} violation(s) · errors ${errors.length}`);
+  await page.keyboard.press('Escape');
+  const back = await page.evaluate(() => document.getElementById('menu').hidden && document.activeElement?.matches('[data-menu-open]'));
+  if (!back) errors.push('Esc did not close the menu and return focus');
+  console.log(`menu: axe ${axe.length} violation(s) · errors ${errors.length}`);
   [...axe, ...errors].forEach(l => console.log('   ', l));
   if (axe.length || errors.length) failed = true;
   await page.close();

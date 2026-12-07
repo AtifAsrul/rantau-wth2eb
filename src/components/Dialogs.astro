@@ -8,14 +8,14 @@ const dialogs = [
 ---
 {dialogs.map(([id, title, note, action]) => (
   <dialog id={id} class="dlg" aria-labelledby={`${id}-t`}>
-    <form method="dialog" class="stack">
+    <form method="dialog">
       <h2 id={`${id}-t`}>{title}</h2>
-      <p class="pick label muted" data-pick-out></p>
+      <p class="pick hand" data-pick-out></p>
       <p>{note}</p>
-      <p class="done brush" role="status" hidden>Siap! Demo done. Nothing was saved.</p>
+      <p class="done hand" role="status" hidden>Siap! Demo done. Nothing was saved.</p>
       <div class="row">
-        <button class="pill" type="button" data-pretend>{action}</button>
-        <button class="pill pill--ghost" value="close">Close</button>
+        <button class="blob" type="button" data-pretend>{action}</button>
+        <button class="scribble" value="close">Close</button>
       </div>
     </form>
   </dialog>
@@ -52,10 +52,12 @@ const dialogs = [
   });
 </script>
 <style>
-  .dlg { max-width: min(32rem, 92vw); padding: clamp(1.4rem, 4vw, 2.2rem); color: var(--ink); background: var(--grain), var(--paper); border: 2px solid var(--ink); border-radius: 22px; box-shadow: 8px 9px 0 var(--ink); }
+  /* a sheet of paper dropped on a dark table */
+  .dlg { max-width: min(32rem, 92vw); padding: clamp(1.4rem, 5vw, 2.4rem); color: var(--ink); background: var(--paper); border: 0; rotate: -1deg; box-shadow: 10px 12px 0 var(--paper-2); }
   .dlg form { display: grid; gap: 1rem; }
-  .dlg::backdrop { background: color-mix(in oklab, var(--ink) 45%, transparent); }
-  .dlg h2 { font-size: var(--step-3); }
-  .row { display: flex; gap: .8rem; flex-wrap: wrap; }
-  .done { font-size: var(--step-2); }
+  .dlg::backdrop { background: var(--ink); }
+  .dlg h2 { font-size: var(--h-2); }
+  .pick { font-size: var(--h-1); }
+  .row { display: flex; gap: 1rem 2rem; align-items: center; flex-wrap: wrap; }
+  .done { font-size: var(--h-1); }
 </style>

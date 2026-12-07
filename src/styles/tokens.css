@@ -1,36 +1,27 @@
-/* 60 / 30 / 10: cream paper, darker cream, brown ink. No other hues. */
+/* One pen, two papers. See docs/design/line-bible.md */
 :root {
   --paper: #f2e9d9;
   --paper-2: #e6d7bd;
-  --paper-3: #d6c19d; /* kraft */
   --ink: #2a1c12;
-  --ink-2: #5a4432;
-  --rule: color-mix(in oklab, currentColor 30%, transparent);
 
-  /* three voices: messy brush (display), bookish serif (second voice + body), mono (UI labels) */
-  --brush: 'Caveat Brush', 'Marker Felt', 'Comic Sans MS', cursive;
-  --serif: 'Newsreader Variable', 'Newsreader', Georgia, serif;
-  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --hand: 'Nanum Pen Script', 'Comic Sans MS', cursive;
+  --text: 'Newsreader Variable', 'Newsreader', Georgia, serif;
 
-  --step--2: clamp(0.68rem, 0.66rem + 0.1vw, 0.75rem);
-  --step--1: clamp(0.88rem, 0.85rem + 0.15vw, 0.95rem);
-  --step-0: clamp(1.06rem, 1rem + 0.3vw, 1.2rem);
-  --step-1: clamp(1.3rem, 1.18rem + 0.6vw, 1.6rem);
-  --step-2: clamp(1.7rem, 1.4rem + 1.4vw, 2.6rem);
-  --step-3: clamp(2.4rem, 1.6rem + 3.6vw, 4.8rem);
-  --step-4: clamp(3.4rem, 1.8rem + 7vw, 8.5rem);
-  --step-5: clamp(4.2rem, 1.5rem + 12vw, 14rem);
+  /* the hand font is small on its body, so its steps run larger than the text steps */
+  --t-0: clamp(1.06rem, 1rem + 0.3vw, 1.2rem);
+  --t-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --h-1: clamp(1.9rem, 1.6rem + 1.2vw, 2.6rem);
+  --h-2: clamp(2.6rem, 2rem + 2.6vw, 4.2rem);
+  --h-3: clamp(3.6rem, 2.4rem + 5.4vw, 7.5rem);
+  --h-4: clamp(4.6rem, 2.4rem + 10vw, 13rem);
 
-  --space: clamp(1rem, 0.8rem + 1vw, 1.5rem);
-  --gutter: clamp(1.1rem, 3.2vw, 3rem);
-  --section: clamp(5rem, 11vw, 10rem);
-  --max: 90rem;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --section: clamp(6rem, 14vw, 12rem);
+  --max: 84rem;
+  --bar: 3.6rem;
 
-  /* one motion grammar: a single ease family, three durations */
+  /* drawn timing: quick out, slight settle */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in: cubic-bezier(0.55, 0, 0.9, 0.3);
-  --t-1: 160ms;
-  --t-2: 360ms;
-  --t-3: 800ms;
-  --stroke: 2px;
+  --fast: 180ms;
+  --slow: 520ms;
 }

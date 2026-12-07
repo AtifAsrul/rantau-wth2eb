@@ -1,48 +1,43 @@
 ---
 import c from '../../content.json';
+import { footerArt } from '../art/ink';
 const k = c.contact;
 const socials = [['Instagram', k.social.instagram], ['TikTok', k.social.tiktok], ['Facebook', k.social.facebook], ['LinkedIn', k.social.linkedin]];
 ---
-<footer class="site-footer tone-ink" aria-labelledby="contact-title">
+<footer class="site-footer paper-2" aria-labelledby="contact-title">
   <div class="wrap">
-    <div class="s-head label"><span>(07)</span><span>Contact</span><span>Footer</span></div>
-    <h2 id="contact-title" class="s-title" data-reveal>Say hello</h2>
-    <div class="cols">
-      <dl class="contact">
-        <div><dt class="label">Email</dt><dd><span class="scribble is-on">{k.email}</span></dd></div>
-        <div><dt class="label">Festival</dt><dd>{k.festival_email}</dd></div>
-        <div><dt class="label">Helpline</dt><dd>{k.helpline}</dd></div>
-        <div><dt class="label">Address</dt><dd>{k.address}</dd></div>
-      </dl>
+    <div class="foot-grid">
       <div>
-        <p class="label muted">Follow (demo handles)</p>
+        <h2 id="contact-title">Say hello</h2>
+        <dl class="contact">
+          <div><dt class="hand">Email</dt><dd>{k.email}</dd></div>
+          <div><dt class="hand">Festival</dt><dd>{k.festival_email}</dd></div>
+          <div><dt class="hand">Helpline</dt><dd>{k.helpline}</dd></div>
+          <div><dt class="hand">Address</dt><dd>{k.address}</dd></div>
+        </dl>
         <ul class="socials">
-          {socials.map(([net, handle]) => <li><a href="#" class="scribble">{net}: <span>{handle}</span><span class="sr-only"> (demo, not a real account)</span></a></li>)}
+          {socials.map(([net, handle]) => <li><a href="#">{net} {handle}<span class="sr-only"> (demo, not a real account)</span></a></li>)}
         </ul>
       </div>
+      <div class="foot-art" set:html={footerArt} />
     </div>
-  </div>
-  <div class="mega" aria-hidden="true">
-    <div class="marquee__track">{Array.from({ length: 4 }, () => [<span class="brush">rantau</span>, <span class="it">anak rantau</span>]).flat()}</div>
-  </div>
-  <div class="wrap legal-row">
-    <p class="label">{c.footer.text}</p>
-    <a class="label scribble" href="#top">Back to top ↑</a>
+    <div class="legal">
+      <p>{c.footer.text}</p>
+      <a class="hand top" href="#top">back to the top</a>
+    </div>
   </div>
 </footer>
 <style>
-  .site-footer { padding-top: var(--section); overflow: hidden; }
-  .cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 6rem); }
-  .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; margin: 0; }
-  .contact div { border-top: 1px solid var(--rule); padding-top: .6rem; }
-  .contact dd { margin: .3rem 0 0; font-size: var(--step-1); line-height: 1.3; word-break: break-word; }
-  .socials { display: grid; gap: .7rem; margin-top: .9rem; }
-  .socials a { text-decoration: none; font-size: var(--step-1); }
-  /* Signal-A's footer: a giant wordmark marquee alternating our two voices */
-  .mega { overflow: hidden; white-space: nowrap; margin-top: clamp(4rem, 9vw, 7rem); }
-  .mega .marquee__track { animation-duration: 60s; align-items: baseline; gap: 4rem; padding-right: 4rem; }
-  .mega span { font-size: clamp(5rem, 20vw, 20rem); line-height: .9; }
-  .mega .it { font-size: clamp(4rem, 15vw, 15rem); }
-  .legal-row { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 1.2rem 1.6rem; border-top: 1px solid var(--rule); }
-  @media (max-width: 760px) { .cols, .contact { grid-template-columns: 1fr; } }
+  .site-footer { padding-block: var(--section) 2rem; }
+  .foot-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; }
+  h2 { margin-bottom: 2rem; }
+  .contact { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.5rem; }
+  .contact div { display: contents; }
+  .contact dt { font-size: var(--h-1); line-height: 1.1; }
+  .contact dd { align-self: center; overflow-wrap: anywhere; }
+  .socials { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-top: 2rem; }
+  .foot-art :global(svg) { width: 100%; max-width: 26rem; height: auto; margin-left: auto; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1rem; margin-top: clamp(4rem, 9vw, 7rem); font-size: .9rem; }
+  .top { font-size: var(--h-1); }
+  @media (max-width: 760px) { .foot-grid { grid-template-columns: 1fr; } }
 </style>

@@ -1,4 +1,3 @@
-// Rantau mono palette for every prop (pass it to createStage; views.js uses one palette per canvas).
-// paper = the cream page, ink = dark brown line and shadow, accent = the darker cream a lit part fills with
-// (an accent of dark brown would turn a lit part into a solid ink blob).
-export const PALETTE = { paper: '#EFE6D6', ink: '#2B1D14', accent: '#D6C4A4' }
+// Rantau palette for the gasing (views.js uses one palette per canvas): the page paper, the ink, and the darker
+// paper a lit part fills with.
+export const PALETTE = { paper: '#f2e9d9', ink: '#2a1c12', accent: '#e6d7bd' }
