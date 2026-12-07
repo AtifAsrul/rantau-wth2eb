@@ -536,7 +536,7 @@ def write_stroke_md(ratio, xh_ratio, metrics, samples):
     md = ROOT / "docs/design/stroke.md"
     md.write_text(f"""# Pen stroke: Rantau Hand
 
-All art and the batik use the same pen as the type.
+All art uses the same pen as the type.
 
 | | value |
 |---|---|

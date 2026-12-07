@@ -1,4 +1,2 @@
-// Rantau mono palette for every prop (pass it to createStage; views.js uses one palette per canvas).
-// paper = the cream page, ink = dark brown line and shadow, accent = the darker cream a lit part fills with
-// (an accent of dark brown would turn a lit part into a solid ink blob).
-export const PALETTE = { paper: '#EFE6D6', ink: '#2B1D14', accent: '#D6C4A4' }
+// Rantau palette (ink on paper): the page paper, the ink, and the accent red a picked part lights in.
+export const PALETTE = { paper: '#ECEAE4', ink: '#1E1A17', accent: '#B4182D' }

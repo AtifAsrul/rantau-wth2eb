@@ -1,83 +1,126 @@
 ---
-import Prop from './Prop.astro';
+// Festival Rantau: the title behind a red scribble curtain, a departure board (KUL to LDN, the one boxed object on
+// the page), the facts as one written ticket-stub line, the description setting in ink, last year's numbers rolling
+// up, and a drawing of the (fictional) field with its five zones.
+import Postmark from './Postmark.astro';
+import Doodle from './Doodle.astro';
+import { hand } from '../utils/hand';
+import './lib/split-flap-board/flap.css';
+import { existsSync } from 'node:fs';
 import c from '../../content.json';
 const f = c.flagship_event;
-const [tCta, vCta, sCta] = f.ctas;
+
+// the board: three lines of flaps; the same facts are in the stub line below as text
+const board = ['KUL  >  LDN', 'SAT 12 - SUN 13 JUN', '11:00 - 21:00', 'RIVERSIDE FIELDS'];
+// a phone gets the same board in shorter lines, so its tiles stay big enough to read
+const boardNarrow = ['KUL  >  LDN', 'SAT 12 JUN', 'SUN 13 JUN', '11:00-21:00', 'RIVERSIDE', 'FIELDS'];
+// label positions over the stand-in drawing (the venue-map still needs its own when it arrives)
+const zones = [
+  { name: 'Jalan Makan', x: 6, y: 76 },
+  { name: 'Pentas Utama', x: 60, y: 76 },
+  { name: 'Kampung Kids', x: 86, y: 44 },
+  { name: 'Rantau Talks', x: 33, y: 76 },
+  { name: 'Pasar Malam', x: 34, y: 12 },
+];
+const map = existsSync(`${process.cwd()}/public/art/venue-map.png`);
 ---
-<section class="section section--deep" id="festival" aria-labelledby="festival-title">
-  <div class="wrap stack">
-    <span class="kicker">5 · Flagship event · {f.edition}</span>
-    <h2 id="festival-title">{f.name}</h2>
-    <p class="lede hand tagline">{f.tagline}</p>
-    <dl class="facts">
-      <div><dt>When</dt><dd><time datetime={f.dates.start}>{f.dates.display}</time></dd></div>
-      <div><dt>Hours</dt><dd>{f.hours}</dd></div>
-      <div><dt>Where</dt><dd>{f.venue}</dd></div>
-      <div><dt>Time zone</dt><dd>{f.dates.timezone}</dd></div>
-    </dl>
-    <div class="intro-row">
-      <p>{f.description}</p>
-      <figure class="venue box">
-        <svg viewBox="0 0 320 170" role="img" aria-label="Illustration of the fictional Riverside Fields venue: tents by a river"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 150c50-10 100 8 150 0s100-8 150 2"/><path d="M10 162c50-8 100 6 150 0s100-6 150 0" stroke-width="1.4"/><path d="M30 120l30-36 30 36zM100 120l26-30 26 30zM168 120l34-40 34 40z" fill="var(--paper)"/><path d="M60 84v-12l10 4-10 4M126 90v-10l9 3-9 3M202 80v-14l11 4-11 4"/><path d="M30 120h206M250 124c4-30 14-40 22-40s14 18 10 40"/><path d="M266 124v-28"/></g></svg>
-        <figcaption class="muted">Riverside Fields is fictional: illustration, not a map.</figcaption>
-      </figure>
-    </div>
-    <h3>Last year</h3>
-    <ul class="stats">{f.last_year.map(s => <li><span class="hand v">{s.value}</span> <span>{s.label}</span></li>)}</ul>
-
-    <h3>Highlights</h3>
-    <div class="tingkat-row">
-      <Prop name="tingkat" label="Open the tiers" class="tingkat-prop" />
-      <ol class="highlights">{f.highlights.map(h => <li class="box"><h4 class="hand">{h.title}</h4><p>{h.body}</p></li>)}</ol>
-    </div>
-
-    <h3 id="programme-title">Programme</h3>
-    <div class="tabs" data-tabs>
-      <div role="tablist" aria-labelledby="programme-title">
-        {f.programme.map((d, i) => <button role="tab" id={`day-tab-${i}`} aria-controls={`day-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="hand">{d.day}</button>)}
-      </div>
-      {f.programme.map((d, i) => (
-        <div role="tabpanel" id={`day-${i}`} aria-labelledby={`day-tab-${i}`} hidden={i !== 0} tabindex="0">
-          <ol class="schedule">{d.items.map(it => <li><time class="hand">{it.time}</time><span>{it.title}</span></li>)}</ol>
-        </div>
-      ))}
-    </div>
-
-    <h3 id="tickets">Tickets</h3>
-    <ul class="tickets">
-      {f.tickets.map(t => <li class="ticket box"><span class="type">{t.type}</span><span class="hand price">{t.price}</span></li>)}
-    </ul>
-    <div class="ctas">
-      <button class="btn" type="button" data-dialog="dlg-tickets">{tCta.label}</button>
-      <button class="btn btn--ghost" type="button" id="volunteer" data-dialog="dlg-volunteer">{vCta.label}</button>
-      <button class="btn btn--ghost" type="button" id="stalls" data-dialog="dlg-stalls">{sCta.label}</button>
-    </div>
+<section class="festival section" id="festival" aria-labelledby="festival-t">
+  <div class="wrap grid fest__head">
+    <h2 id="festival-t" class="fest__t overprint" data-curtain>{f.name}</h2>
+    <p class="fest__tag" {...hand(f.tagline, { force: true, max: 1 })}>{f.tagline}</p>
+    <Postmark rim="RIVERSIDE FIELDS" mid="12·6·27" class="fest__pm" />
   </div>
+
+  <div class="wrap board sfb_host" aria-hidden="true" data-board={board.join('|')} data-board-narrow={boardNarrow.join('|')}>
+    {[board, boardNarrow].map((set, k) => (
+      <div class={k ? 'board__set board__set--narrow' : 'board__set board__set--wide'}>
+        {set.map(line => (
+          <p class="board__row">
+            {line.padEnd(Math.max(...set.map(l => l.length))).split('').map(ch => <span class="flap" data-flap={ch}><span>{ch === ' ' ? ' ' : ch}</span></span>)}
+          </p>
+        ))}
+      </div>
+    ))}
+  </div>
+
+  <div class="wrap grid fest__body">
+    <p class="stub ui-0">
+      <time datetime={f.dates.start}>{f.dates.display}</time><span aria-hidden="true"> · </span>
+      <span>{f.edition}</span><span aria-hidden="true"> · </span>
+      <span>{f.hours}</span><span aria-hidden="true"> · </span>
+      <span>{f.venue}</span><span aria-hidden="true"> · </span>
+      <span class="pencil">Times in {f.dates.timezone}</span>
+    </p>
+    <p class="fest__desc read" data-inkset>{f.description}</p>
+  </div>
+
+  <div class="wrap last">
+    <h3 class="last__t">Last year<Doodle name="keluarga" size={1.4} /></h3>
+    <ul class="last__list">
+      {f.last_year.map(s => (
+        <li class="last__i">
+          <span class="last__v" data-odometer>{s.value}</span>
+          <span class="last__l ui-0">{s.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <figure class="wrap venue">
+    <div class="venue__art">
+      {map ? (
+        <img class="ink-media" src="/art/venue-map.png" alt="" width="1600" height="900" loading="lazy" decoding="async" />
+      ) : (
+        <svg viewBox="0 0 320 170" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 150c50-10 100 8 150 0s100-8 158 2"/><path d="M10 162c50-8 100 6 150 0s100-6 150 0" stroke-width="1.6"/><path d="M30 120l30-36 30 36zM168 120l34-40 34 40z" fill="currentColor"/><path d="M100 120l26-30 26 30z"/><path d="M60 84v-12l10 4-10 4M126 90v-10l9 3-9 3M202 80v-14l11 4-11 4"/><path d="M30 120h206M250 124c4-30 14-40 22-40s14 18 10 40"/><path d="M266 124v-28"/><path d="M14 40c40 16 80 16 120 0s80-16 120 0 40 10 56 4" stroke-width="1.6"/></g>{[30, 62, 94, 126, 158, 190, 222, 254, 286].map((x, i) => <circle cx={x} cy={44 + (i % 2 ? 6 : 0)} r="3.2" fill="currentColor" />)}</svg>
+      )}
+      <ul class="venue__zones" aria-label="Zones on the field">
+        {zones.map(z => <li style={`--x:${z.x}%;--y:${z.y}%`}><span class="venue__dot" aria-hidden="true"></span>{z.name}</li>)}
+      </ul>
+    </div>
+    <figcaption class="note venue__cap">Riverside Fields is made up, so this is a drawing, not a map.</figcaption>
+  </figure>
 </section>
+
 <style>
-  .tagline { font-size: var(--step-2); }
-  .facts { margin-top: 1.5rem !important; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; margin: 0; }
-  .facts dt { font-family: var(--hand); color: var(--ink-2); }
-  .facts dd { margin: 0; font-weight: 600; }
-  .intro-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
-  .venue { margin: 0; padding: 1rem; }
-  .venue figcaption { font-size: var(--step--1); margin-top: .4rem; }
-  h3 { padding-top: 2rem; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; }
-  .stats .v { display: block; font-size: var(--step-3); }
-  .tingkat-row { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); gap: 2rem; align-items: start; }
-  .tingkat-row :global(.tingkat-prop) { position: sticky; top: 7rem; }
-  .highlights { display: grid; gap: 1rem; }
-  .highlights li { padding: 1rem 1.2rem; }
-  .highlights h4 { margin: 0 0 .3rem; font-size: var(--step-1); }
-  [role='tablist'] { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
-  [role='tab'] { font-size: var(--step-1); padding: .35rem 1rem; color: var(--ink); background: none; border: var(--stroke) solid var(--ink); border-radius: 999px 30px 999px 40px; cursor: pointer; }
-  [role='tab'][aria-selected='true'] { background: var(--ink); color: var(--paper); }
-  .schedule li { display: grid; grid-template-columns: 5rem 1fr; gap: 1rem; padding: .7rem 0; border-bottom: 1px dashed var(--rule); }
-  .schedule time { font-size: var(--step-1); }
-  .tickets { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
-  .ticket { padding: 1rem 1.2rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-style: dashed; }
-  .price { font-size: var(--step-2); }
-  .ctas { display: flex; flex-wrap: wrap; gap: 1rem; padding-top: 1.5rem; }
-  @media (max-width: 760px) { .intro-row, .tingkat-row { grid-template-columns: 1fr; } .tingkat-row :global(.tingkat-prop) { position: static; max-width: 15rem; } }
+  .fest__head { position: relative; row-gap: var(--s-3); margin-bottom: var(--s-6); }
+  .fest__t { grid-column: 1 / -1; font-size: var(--t-5); line-height: .82; max-width: 8em; }
+  .fest__tag { grid-column: 5 / -1; font-size: var(--t-2); line-height: 1.05; max-width: 16em; }
+  .fest__head :global(.fest__pm) { position: absolute; right: 4%; top: 0; }
+
+  /* the departure board: ink flaps, paper letters. The page's only boxed object, on purpose (slop-check exception). */
+  .board { display: grid; gap: .3rem; justify-content: start; margin-bottom: var(--s-6); font: 500 clamp(1rem, .6rem + 1.6vw, 2rem) / 1 var(--sans); font-variant-numeric: tabular-nums; }
+  .board__row { display: flex; gap: .14em; }
+  .flap { position: relative; display: grid; place-items: center; width: 1.08em; height: 1.5em; color: var(--paper); background: var(--ink); border-radius: .12em; overflow: clip; }
+  .flap::after { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--pencil); }
+
+  .fest__body { row-gap: var(--s-4); margin-bottom: var(--s-7); }
+  .stub { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 .2em; }
+  .fest__desc { grid-column: 3 / -1; }
+
+  .last { margin-bottom: var(--s-7); }
+  .last__t { font-size: var(--t-2); line-height: 1; margin-bottom: var(--s-4); }
+  .last__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); }
+  .last__i { display: grid; gap: var(--s-1); }
+  .last__v { font-size: var(--t-4); line-height: .85; font-variant-numeric: tabular-nums lining-nums; }
+
+  .venue { display: grid; gap: var(--s-2); justify-items: center; }
+  .venue__art { position: relative; width: min(100%, 52rem); color: var(--ink); }
+  .venue__art svg, .venue__art img { display: block; width: 100%; height: auto; }
+  .venue__zones li { position: absolute; left: var(--x); top: var(--y); display: flex; align-items: center; gap: .35rem; padding: .1rem .3rem; font: 450 var(--t-s) / 1.2 var(--sans); white-space: nowrap; background: var(--paper); }
+  .venue__dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--red); }
+
+  @media (max-width: 899px) {
+    .fest__tag, .fest__desc { grid-column: 1 / -1; }
+    .fest__head :global(.fest__pm) { display: none; }
+    .last__list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-5); }
+    .venue__zones { position: static; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin-top: var(--s-2); }
+    .venue__zones li { position: static; }
+  }
+  .board__set { display: grid; gap: .3rem; }
+  .board__set--narrow { display: none; }
+  @media (max-width: 479px) {
+    .board { font-size: min(1.4rem, 6vw); }
+    .board__set--wide { display: none; }
+    .board__set--narrow { display: grid; }
+  }
 </style>

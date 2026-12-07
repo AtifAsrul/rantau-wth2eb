@@ -1,0 +1,55 @@
+{
+  "_about": "The looping ink characters (the 'doodles'). make.mjs reads this file: style + subject -> a Nano Banana 2 still; motion + action -> a Seedance 2.5 loop that starts and ends on that still. Our own cast: no real person, no copied character, nothing traced from any published cartoon.",
+  "style": "An original hand-drawn Malaysian kampung cartoon character, drawn the way 1970s-80s Malaysian newspaper cartoonists drew everyday people: a loose, confident brush-pen ink line that swells thick and thin, solid black masses for hair, a big round nose, small dot eyes, a wide easy grin, a big head on a small wiry body, bony elbows and knees, flapping clothes, a little fast hatching. Warm, funny and kind, never mocking. Pure black ink on pure white paper: no colour, no grey wash, no gradients, no paper texture, no shadow except one short scribbled ink line under the feet. Full body, centred, side or three-quarter view, small enough to leave wide white space on every side. No text, no lettering, no logo, no frame, no border, no background scenery.",
+  "motion": "Static locked-off camera: no zoom, no pan, no camera shake. The drawing comes alive as traditional hand-drawn 2D animation, drawn on twos like a 1980s TV cartoon, with a slight line boil so it feels inked by hand. The character stays in the same spot (any walking is a walk cycle in place) and the background stays pure white the whole time. Black ink only, the same line weight throughout, no new objects, no colour, no text, no shading. It ends on exactly the starting pose so the clip loops seamlessly.",
+  "cast": [
+    {
+      "name": "pelajar",
+      "where": "About, inline after 'students,'",
+      "subject": "A skinny Malaysian university student in a puffy winter jacket two sizes too big, a backpack, and a beanie, walking while dragging a big wheeled suitcase that bumps behind him.",
+      "action": "He walks in place in a cheerful bouncy walk cycle, the suitcase wheels turning and the suitcase bumping, his jacket puffing with each step, one full stride cycle that repeats."
+    },
+    {
+      "name": "keluarga",
+      "where": "About, inline after 'families,'",
+      "subject": "A Malaysian mother in a loose baju kurung and a cardigan, walking and holding the hands of two small children, a little boy and a little girl, both in woolly hats, the boy carrying a toy kite.",
+      "action": "The three walk in place together: the mother's steady stride, the children's quick little hopping steps, the boy's kite bobbing on its string, one stride cycle that repeats."
+    },
+    {
+      "name": "kerja",
+      "where": "About, inline after 'professionals'",
+      "subject": "A young Malaysian professional in a shirt, tie and long coat, rushing with a briefcase in one hand and a takeaway coffee cup in the other, glasses sliding down his big nose.",
+      "action": "He hurries in place in a fast scurrying walk cycle, the briefcase swinging, the tie flapping over his shoulder, the coffee cup held level, one stride cycle that repeats."
+    },
+    {
+      "name": "gasing",
+      "where": "About, after the heading 'What is Rantau UK'",
+      "subject": "A barefoot kampung boy in a singlet and shorts, crouched mid-throw, a wooden spinning top (gasing) leaving his hand on its string, tongue out in concentration.",
+      "action": "He winds back, whips his arm forward and the top spins on the ground in front of him, wobbling, while he pumps his fist; then he winds back again into the starting crouch, one throw that repeats."
+    },
+    {
+      "name": "kompang",
+      "where": "Festival, beside the edition line",
+      "subject": "A cheerful Malaysian man in a baju Melayu and songkok holding up a kompang (a round hand drum) in one hand, mid-beat, eyes closed in rhythm.",
+      "action": "He beats the kompang in a steady rhythm, the drum skin and his hand bouncing, his head nodding and one foot tapping, a two-beat cycle that repeats."
+    },
+    {
+      "name": "satay",
+      "where": "Festival, beside the heading 'Programme'",
+      "subject": "A satay seller in a white vest and a towel over his shoulder, crouched at a long charcoal grill with a row of satay sticks, fanning the coals with a woven fan, curls of smoke rising.",
+      "action": "He fans the grill back and forth, the smoke curling up and drifting in loops, the satay sticks sizzling with tiny ink sparks, one fan cycle that repeats."
+    },
+    {
+      "name": "tehtarik",
+      "where": "Join, after the heading 'Come in, duduk dulu'",
+      "subject": "A mamak tea man in a white singlet and a checked sarong, pulling teh tarik: one mug held high above his head and one low, a long stream of tea arcing between them.",
+      "action": "He pulls the tea: the high mug rises higher, the stream stretches long, then he brings the mugs back together and pours again, the stream never breaking, one pull cycle that repeats."
+    },
+    {
+      "name": "hujan",
+      "where": "Footer, after the heading 'Say hello'",
+      "subject": "A new arrival from Malaysia in a thin jacket in British rain, holding an umbrella that is blowing inside out, a wheeled suitcase beside him, shivering but laughing.",
+      "action": "The wind flips the umbrella inside out and back again while slanted ink rain falls steadily and he shivers and laughs, one gust cycle that repeats."
+    }
+  ]
+}

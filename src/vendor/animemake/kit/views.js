@@ -48,7 +48,6 @@ export function createStage({ reduce = false, zIndex = 4, palette } = {}) {
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false)
     canvas.style.height = H + 'px' // the visible viewport, not 100vh (phones' toolbars)
     shared.uRes.value = [W * dpr, H * dpr]
-    shared.uPitch.value = (small() ? 4 : 5) * dpr
     shared.uWidth.value = (small() ? 1.6 : 2.2) * dpr
     wake()
   }

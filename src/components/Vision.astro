@@ -1,79 +1,79 @@
 ---
+// Vision & mission: the vision is the one giant claim on the page, outlined in pencil until the scroll inks it in.
+// The mission sets in ink, the four commitments sit in a row with their drawn icons, and the three values are Malay
+// words (italic, as the content's own language rule asks) each underlined by a short length of the tali.
+import Underline from './Underline.astro';
+import Ring from './Ring.astro';
+import { hand } from '../utils/hand';
+import { doodles } from '../art/ink';
 import c from '../../content.json';
 const v = c.vision_mission;
 ---
-<section class="section section--deep" id="vision" aria-labelledby="vision-title">
-  <div class="wrap stack">
-    <span class="kicker">3 · Where we're going</span>
-    <h2 id="vision-title" class="sr-only">Vision &amp; Mission</h2>
-    <div class="vm">
-      <div><h3>Vision</h3><p class="statement">{v.vision}</p></div>
-      <div><h3>Mission</h3><p class="statement">{v.mission}</p></div>
+<section class="vision section" id="vision" aria-labelledby="vision-t">
+  <div class="wrap grid vis">
+    <h2 id="vision-t" class="vis__claim" data-inkset="outline">{v.vision}</h2>
+
+    <div class="vis__mission" id="mission">
+      <h3 class="vis__label">Our <span class="ringed">mission<Ring variant={2} /></span></h3>
+      <p class="read" data-inkset>{v.mission}</p>
     </div>
-    <ul class="commitments">
-      {v.commitments.map((m, i) => <li><span class="hand n">{String(i + 1).padStart(2, '0')}</span><h3>{m.title}</h3><p>{m.body}</p></li>)}
-    </ul>
-    <div class="values">
-      <h3>Our values</h3>
-      <ul class="value-list">
-        {v.values.map(val => (
-          <li class="value">
-            <canvas class="batik" data-batik={val.name} aria-hidden="true"></canvas>
-            <p class="hand value-name">{val.name}</p>
-            <p class="value-meaning">{val.meaning}</p>
-          </li>
+
+    <ol class="commit" aria-label="What we commit to">
+      {v.commitments.map((m, i) => (
+        <li class="commit__i" style={`--i:${i}`} {...hand(m.title)}>
+          <span class="commit__art" set:html={doodles[m.title]} />
+          <h3 class="commit__t">{m.title}</h3>
+          <p>{m.body}</p>
+        </li>
+      ))}
+    </ol>
+
+    <div class="vals" id="values">
+      <h3 class="vis__label">What we hold to</h3>
+      <dl class="vals__list">
+        {v.values.map(x => (
+          <div class="val">
+            <dt class="val__w"><em class="link-ish">{x.name}<Underline /></em></dt>
+            <dd class="val__m">{x.meaning}</dd>
+          </div>
         ))}
-      </ul>
-    </div>
-    <div class="batik-own box" data-batik-own>
-      <label class="hand" for="hometown">Grow your own batik: where's home?</label>
-      <input id="hometown" type="text" maxlength="32" autocomplete="off" spellcheck="false" placeholder="e.g. Kuala Terengganu" />
-      <canvas class="batik" data-batik-input aria-hidden="true"></canvas>
-      <div class="own-row">
-        <button class="btn btn--ghost" type="button" data-batik-save>Save my batik (PNG)</button>
-        <p class="muted small">Drawn on your screen only. Nothing you type is saved or sent.</p>
-      </div>
+      </dl>
     </div>
   </div>
 </section>
-<script>
-  // The batik engine loads when Vision & Mission is about a screen away.
-  const section = document.getElementById('vision')!;
-  const near = new IntersectionObserver(async ([e]) => {
-    if (!e.isIntersecting) return;
-    near.disconnect();
-    const { createBatik } = await import('../batik/render');
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    section.querySelectorAll<HTMLCanvasElement>('[data-batik]').forEach((cv, i) => createBatik(cv, { seed: i + 1, text: cv.dataset.batik, reduce }));
-    const mine = createBatik(section.querySelector<HTMLCanvasElement>('[data-batik-input]')!, { seed: 42, reduce });
-    const input = section.querySelector<HTMLInputElement>('#hometown')!;
-    input.addEventListener('input', () => mine.setText(input.value));
-    section.querySelector('[data-batik-save]')!.addEventListener('click', async () => {
-      const blob = await mine.exportPNG();
-      if (!blob) return;
-      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'my-rantau-batik.png' });
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    });
-  }, { rootMargin: '100% 0px' });
-  near.observe(section);
-</script>
+
 <style>
-  .vm { display: grid; gap: clamp(1.5rem, 4vw, 4rem); grid-template-columns: 1fr 1fr; }
-  .vm h3 { font-size: var(--step-2); margin-bottom: .6rem; }
-  .statement { font-size: var(--step-2); line-height: 1.25; font-style: italic; max-width: 26ch; }
-  .commitments { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); padding-top: 2rem; }
-  .commitments li { border-top: var(--stroke) solid var(--ink); padding-top: 1rem; }
-  .n { font-size: 1.2rem; color: var(--ink-2); }
-  .values { padding-top: 3rem; }
-  .value-list { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin-top: 1rem; }
-  .batik { width: 100%; height: auto; aspect-ratio: 600 / 420; background: var(--paper); border: var(--stroke) solid var(--ink); border-radius: 6px; }
-  .value-name { font-size: var(--step-2); margin-top: .7rem; }
-  .batik-own { padding: clamp(1rem, 3vw, 2rem); display: grid; gap: .8rem; margin-top: 3rem; }
-  .batik-own label { font-size: var(--step-1); }
-  .batik-own input { font: var(--step-1) var(--hand); padding: .5rem .8rem; color: var(--ink); background: var(--paper); border: var(--stroke) solid var(--ink); border-radius: 10px; }
-  .batik-own .batik { aspect-ratio: 900 / 520; }
-  .small { font-size: var(--step--1); }
-  .own-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
-  @media (max-width: 760px) { .vm { grid-template-columns: 1fr; } }
+  .vis { row-gap: var(--s-7); }
+  .vis__label { font-size: var(--t-2); line-height: 1; }
+  .vision > .vis > .vis__label { grid-column: 1 / -1; margin-bottom: calc(-1 * var(--s-6)); }
+  .vis__claim { grid-column: 1 / -1; font-size: var(--t-4); line-height: .92; max-width: 14em; text-wrap: balance; }
+
+  .vis__mission { grid-column: 4 / -1; display: grid; gap: var(--s-3); }
+
+  .commit { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-5); }
+  .commit__i { display: grid; gap: var(--s-1); align-content: start; }
+  .commit__art { display: block; width: 5.5rem; color: var(--ink); margin-bottom: var(--s-1); }
+  .commit__art :global(svg) { width: 100%; height: auto; overflow: visible; }
+  .commit__t { font-size: var(--t-2); line-height: 1; }
+
+  .vals { grid-column: 1 / -1; display: grid; gap: var(--s-4); }
+  .vals__list { display: grid; gap: var(--s-5); }
+  .val { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: baseline; }
+  /* each word on one line (Gotong-royong must not break at its hyphen), stepped in by hand */
+  .val__w { grid-column: 1 / 10; font-size: min(var(--t-4), 13vw); line-height: .9; white-space: nowrap; }
+  .val:nth-child(2) .val__w { padding-left: 6vw; }
+  .val:nth-child(3) .val__w { padding-left: 12vw; }
+  .val__m { grid-column: 10 / -1; font-size: var(--t-1); max-width: 18em; }
+  .link-ish { position: relative; display: inline-block; }
+  .link-ish :global(svg) { position: absolute; left: -2%; bottom: -.12em; width: 104%; height: .22em; overflow: visible; pointer-events: none; color: var(--ink); }
+  .link-ish :global(path) { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+  @media (max-width: 899px) {
+    .vis__mission { grid-column: 1 / -1; }
+    .commit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .val__w, .val:nth-child(n) .val__w, .val__m { grid-column: 1 / -1; }
+    .val:nth-child(n) .val__w { padding-left: 0; }
+    .val__m { margin-top: var(--s-2); }
+  }
+  @media (max-width: 479px) { .commit { grid-template-columns: 1fr; } }
 </style>

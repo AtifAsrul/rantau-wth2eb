@@ -1,0 +1,31 @@
+{
+  "slug": "multi-level-drawer-menu",
+  "name": "Multi-Level Drawer Menu",
+  "category": "ui",
+  "description": "A slide-in drawer menu. Hovering a category opens a second panel next to it, and on phones it becomes a tap-through drill-down.",
+  "style": "The primary panel slides in from the side with staggered link fades. A secondary panel slides out beside it on hover. The page behind dims but stays clickable. Mobile gets a push drill-down with a back button.",
+  "hint": "Click menu",
+  "tech": [
+    "gsap"
+  ],
+  "gsapPlugins": [],
+  "deps": {
+    "gsap": "^3.13.0",
+    "@gsap/react": "^2.1.0"
+  },
+  "files": {
+    "html": "index.html",
+    "css": "style.css",
+    "js": "script.js",
+    "react": "react.jsx"
+  },
+  "module": false,
+  "credit": "Annnimate starter pack (multi-level-drawer-menu). Free to use, no attribution required.",
+  "tags": [
+    "menu",
+    "drawer",
+    "navigation",
+    "hover",
+    "mobile"
+  ]
+}

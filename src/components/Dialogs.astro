@@ -1,4 +1,6 @@
 ---
+// The four mock forms (tickets, volunteer, stalls, join) as modal dialogs: a sheet of the same paper over the page.
+// Nothing is sold, sent or stored. Also wires the programme day tabs (arrows, Home and End move between days).
 const dialogs = [
   ['dlg-tickets', 'Early-bird tickets', 'This is a demo: no ticket is sold, no payment is taken, and nothing is booked.', 'Pretend to book'],
   ['dlg-volunteer', 'Volunteer at the festival', 'This is a demo: no application is sent or stored.', 'Pretend to sign up'],
@@ -7,54 +9,70 @@ const dialogs = [
 ];
 ---
 {dialogs.map(([id, title, note, action]) => (
-  <dialog id={id} class="dlg box" aria-labelledby={`${id}-t`}>
-    <form method="dialog" class="stack">
-      <h2 id={`${id}-t`} class="hand">{title}</h2>
-      <p class="pick muted" data-pick-out></p>
-      <p>{note}</p>
-      <p class="done hand" role="status" hidden>Siap! Demo done. Nothing was saved.</p>
-      <div class="row">
+  <dialog id={id} class="dlg" aria-labelledby={`${id}-t`}>
+    <form method="dialog" class="dlg__f">
+      <h2 class="dlg__t" id={`${id}-t`}>{title}</h2>
+      <p class="dlg__pick ui-0" data-pick-out></p>
+      <p class="dlg__note">{note}</p>
+      <p class="dlg__done" role="status" hidden>Siap! Demo done. Nothing was saved.</p>
+      <div class="dlg__row">
         <button class="btn" type="button" data-pretend>{action}</button>
-        <button class="btn btn--ghost" value="close">Close</button>
+        <button class="link dlg__close" value="close">Close</button>
       </div>
     </form>
   </dialog>
 ))}
+
 <script>
   document.addEventListener('click', e => {
     const opener = (e.target as HTMLElement).closest<HTMLElement>('[data-dialog]');
     if (opener) {
       const d = document.getElementById(opener.dataset.dialog!) as HTMLDialogElement | null;
       if (!d) return;
-      d.querySelector<HTMLElement>('[data-pick-out]')!.textContent = opener.dataset.pick ?? '';
-      d.querySelector<HTMLElement>('.done')!.hidden = true;
+      e.preventDefault(); // anchors keep their real href for no-JS; with JS the dialog opens in place
+      const pick = d.querySelector<HTMLElement>('[data-pick-out]')!;
+      pick.textContent = opener.dataset.pick ? `You picked: ${opener.dataset.pick}` : '';
+      pick.hidden = !opener.dataset.pick;
+      d.querySelector<HTMLElement>('.dlg__done')!.hidden = true;
       d.showModal();
+      window.__lenis?.stop();
       return;
     }
     const pretend = (e.target as HTMLElement).closest('[data-pretend]');
-    if (pretend) (pretend.closest('dialog')!.querySelector('.done') as HTMLElement).hidden = false;
+    if (pretend) (pretend.closest('dialog')!.querySelector('.dlg__done') as HTMLElement).hidden = false;
   });
-  // Programme day tabs: arrow keys move between days.
+  document.querySelectorAll<HTMLDialogElement>('.dlg').forEach(d => {
+    d.addEventListener('close', () => window.__lenis?.start());
+    d.addEventListener('click', e => { if (e.target === d) d.close(); }); // a click on the backdrop closes it
+  });
+
+  // Programme day tabs: roving tabindex; arrows wrap, Home and End jump to the first and last day.
   document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(root => {
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
     const pick = (i: number) => tabs.forEach((t, j) => {
-      t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1;
+      t.setAttribute('aria-selected', String(i === j));
+      t.tabIndex = i === j ? 0 : -1;
       (document.getElementById(t.getAttribute('aria-controls')!) as HTMLElement).hidden = i !== j;
       if (i === j) t.focus();
     });
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => pick(i));
       t.addEventListener('keydown', e => {
-        if (e.key === 'ArrowRight') pick((i + 1) % tabs.length);
-        if (e.key === 'ArrowLeft') pick((i - 1 + tabs.length) % tabs.length);
+        const to = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        pick(to);
       });
     });
   });
 </script>
+
 <style>
-  .dlg { max-width: min(30rem, 92vw); padding: 1.6rem; color: var(--ink); background: var(--paper); }
-  .dlg::backdrop { background: color-mix(in oklab, var(--ink) 45%, transparent); }
-  .dlg h2 { font-size: var(--step-2); }
-  .row { display: flex; gap: .8rem; flex-wrap: wrap; }
-  .done { font-size: var(--step-1); }
+  .dlg { width: min(34rem, 100% - 2 * var(--gutter)); padding: clamp(1.5rem, 5vw, 2.5rem); color: var(--ink); background: var(--paper); border: 0; rotate: -.8deg; }
+  .dlg::backdrop { background: rgb(30 26 23 / .55); }
+  .dlg__f { display: grid; gap: var(--s-2); }
+  .dlg__t { font-size: var(--t-3); line-height: .95; }
+  .dlg__done { font-size: var(--t-1); color: var(--red); }
+  .dlg__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin-top: var(--s-2); }
+  .dlg__close { padding: 0; color: var(--ink); background: none; border: 0; font: 450 var(--t-0) var(--sans); cursor: pointer; }
 </style>

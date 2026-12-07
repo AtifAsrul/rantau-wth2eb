@@ -1,31 +1,41 @@
-/* 60 / 30 / 10: cream paper, darker cream, brown ink. No other hues. */
+/* Rantau UK v4: one paper, one ink, one red. Everything sits on --paper; nothing gets a box. */
 :root {
-  --paper: #f2e9d9;
-  --paper-2: #e6d7bd;
-  --paper-3: #d8c4a3;
-  --ink: #2a1c12;
-  --ink-2: #4f3a2a;
-  --rule: color-mix(in oklab, var(--ink) 55%, transparent);
+  --paper: #ECEAE4;
+  --paper-2: #E2DFD7;   /* grid lines and the shader light leak only, never a fill */
+  --ink: #1E1A17;
+  --pencil: #6B675F;    /* marginal notes and small labels: 4.67:1 on paper, so it passes as text */
+  --red: #B4182D;       /* songket red: title, primary action, the lit part, the current place */
+  --navy: #0B1033;      /* airmail stripe only */
 
-  --hand: 'Rantau Hand', 'Kalam', 'Comic Sans MS', cursive;
-  --serif: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  --serif: 'Instrument Serif', 'Times New Roman', serif;
+  --sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
 
-  --step--1: clamp(0.88rem, 0.85rem + 0.15vw, 0.95rem);
-  --step-0: clamp(1.06rem, 1rem + 0.3vw, 1.2rem);
-  --step-1: clamp(1.3rem, 1.18rem + 0.6vw, 1.6rem);
-  --step-2: clamp(1.7rem, 1.4rem + 1.4vw, 2.5rem);
-  --step-3: clamp(2.3rem, 1.7rem + 3vw, 4.2rem);
-  --step-4: clamp(3.2rem, 2rem + 6vw, 7rem);
+  /* one fluid type scale, six steps */
+  --t-s: 0.875rem;
+  --t-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --t-1: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  --t-2: clamp(1.75rem, 1.35rem + 1.7vw, 3rem);
+  --t-3: clamp(2.75rem, 1.9rem + 3.8vw, 5.75rem);
+  --t-4: clamp(4rem, 2rem + 9vw, 11rem);
+  --t-5: clamp(5rem, 17vw, 18rem);
 
-  --space: clamp(1rem, 0.8rem + 1vw, 1.5rem);
-  --gutter: clamp(1.25rem, 4vw, 4rem);
-  --section: clamp(5rem, 10vw, 9rem);
-  --max: 72rem;
+  /* 8px spacing grid */
+  --s-1: 0.5rem;
+  --s-2: 1rem;
+  --s-3: 1.5rem;
+  --s-4: 2rem;
+  --s-5: 3rem;
+  --s-6: 5rem;
+  --s-7: 8rem;
+  --section: clamp(6rem, 4rem + 9vw, 12rem);
 
-  /* one motion grammar: a single ease family, three durations */
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-1: 160ms;
-  --t-2: 320ms;
-  --t-3: 640ms;
-  --stroke: 2.2px;
+  /* the 12-column page grid; the faint lines on the paper are the same columns */
+  --gutter: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  --max: 92rem;
+  --bar: 4rem;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-line: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --fast: 180ms;
+  --slow: 520ms;
 }

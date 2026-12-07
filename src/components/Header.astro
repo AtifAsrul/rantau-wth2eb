@@ -1,80 +1,79 @@
 ---
-import { makSvg } from '../art/mak';
-const kids = [
-  ['Along', 'About', '#about'],
-  ['Angah', 'History', '#history'],
-  ['Alang', 'Vision & Mission', '#vision'],
-  ['Andak', 'Committee', '#committee'],
-  ['Uda', 'Festival Rantau', '#festival'],
-  ['Usu', 'Join us', '#join'],
+import Menu from './Menu.astro';
+import Doodle from './Doodle.astro';
+import c from '../../content.json';
+const clocks = [
+  { city: 'London', tz: 'Europe/London', at: '51.507° N' },
+  { city: 'Kuala Lumpur', tz: 'Asia/Kuala_Lumpur', at: '3.139° N' },
 ];
+const tickets = c.flagship_event.ctas[0];
 ---
-<aside class="demo-strip" aria-label="Demo notice">Demo content — fictional organisation</aside>
-<header class="site-header">
-  <a class="logo" href="#top">
-    <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v32"/><path d="M8 13c5-4 19-4 24 0-5 3-19 3-24 0z"/><path d="M11 21c3 5 15 5 18 0"/><path d="M13 30c3-3 11-3 14 0"/></g></svg>
-    <span class="hand">rantau<small>uk</small></span><span class="sr-only"> home</span>
-  </a>
-  <button class="mak-btn" type="button" data-mak-open aria-expanded="false" aria-controls="mak-menu">
-    <span class="mak-mini" set:html={makSvg} />
-    <span class="hand mak-btn-label">Menu</span>
-  </button>
-  <div class="mak-menu" id="mak-menu" hidden>
-    <p class="bubble hand" aria-hidden="true">BALIIIK!</p>
-    <nav aria-label="Sections">
-      <ul>
-        {kids.map(([kid, label, href]) => (
-          <li><a href={href}><span class="who">{kid}'s hiding in…</span><span class="hand where">{label}!</span></a></li>
-        ))}
-      </ul>
-    </nav>
-    <button class="mak-close hand" type="button" data-mak-close>Okay, Mak!</button>
+<aside class="demo ui" aria-label="Demo notice">Demo content — fictional organisation</aside>
+<header class="bar" data-bar>
+  <div class="bar__in wrap">
+    <a class="mark" href="#top" aria-label={`${c.about.name}, back to the top`} data-mark>
+      <span class="mark__word" aria-hidden="true">rantau</span>
+      <span class="mark__walker" aria-hidden="true"><Doodle name="pelajar" block /></span>
+    </a>
+    <div class="clocks ui" role="group" aria-label="Local time in London and Kuala Lumpur">
+      {clocks.map(k => (
+        <p class="clock"><span>{k.city}</span> <time data-clock={k.tz}>--:--</time> <span class="clock__at pencil">{k.at}</span></p>
+      ))}
+    </div>
+    <Menu />
   </div>
 </header>
 
+<!-- phones: two big actions, balun-style, from after the hero until the footer -->
+<nav class="dock" aria-label="Quick actions" data-dock>
+  <a class="dock__a dock__a--red" href={tickets.href}>Get tickets</a>
+  <a class="dock__a" href={c.about.hero_cta_secondary.href}>Join us</a>
+</nav>
+
 <script>
-  import { initMakMenu } from '../scripts/mak-menu';
-  initMakMenu();
+  // the two clocks: London and KL, refreshed each minute
+  const fmt = (tz: string) => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz });
+  const tick = () => document.querySelectorAll<HTMLTimeElement>('[data-clock]').forEach(t => { t.textContent = fmt(t.dataset.clock!).format(new Date()); });
+  tick();
+  setInterval(tick, 30_000);
+
+  // after the hero, the wordmark becomes the little traveller with his suitcase; the dock shows on phones
+  const bar = document.querySelector<HTMLElement>('[data-bar]')!;
+  const dock = document.querySelector<HTMLElement>('[data-dock]')!;
+  const hero = document.getElementById('top');
+  const foot = document.querySelector('.site-foot');
+  const walker = bar.querySelector<HTMLVideoElement>('.mark__walker video');
+  let past = false, atFoot = false;
+  const paint = () => {
+    bar.classList.toggle('is-past', past);
+    dock.classList.toggle('is-on', past && !atFoot);
+    if (walker) past && !matchMedia('(prefers-reduced-motion: reduce)').matches ? walker.play().catch(() => {}) : walker.pause();
+  };
+  if (hero) new IntersectionObserver(([e]) => { past = !e.isIntersecting; paint(); }, { rootMargin: '-30% 0px 0px 0px' }).observe(hero);
+  if (foot) new IntersectionObserver(([e]) => { atFoot = e.isIntersecting; paint(); }).observe(foot);
 </script>
 
 <style>
-  .demo-strip {
-    position: sticky; top: 0; z-index: 60;
-    text-align: center; padding: .35rem 1rem;
-    font: 600 var(--step--1) / 1.2 var(--serif); letter-spacing: .02em;
-    background: var(--ink); color: var(--paper);
-  }
-  .site-header {
-    position: sticky; top: 1.9rem; z-index: 50;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: .5rem var(--gutter);
-    background: color-mix(in oklab, var(--paper) 88%, transparent);
-    backdrop-filter: blur(6px);
-  }
-  .logo { display: inline-flex; align-items: center; gap: .45rem; text-decoration: none; }
-  .logo svg { width: 2.1rem; }
-  .logo .hand { font-size: 1.8rem; }
-  .logo small { font-size: .55em; margin-left: .15em; vertical-align: super; }
-  .mak-btn { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .6rem .2rem .2rem; background: none; border: 0; color: var(--ink); cursor: pointer; }
-  .mak-mini { width: 3.2rem; display: block; }
-  .mak-btn-label { font-size: 1.35rem; }
-  .mak-menu {
-    position: absolute; right: var(--gutter); top: calc(100% + .25rem);
-    width: min(23rem, calc(100vw - 2 * var(--gutter)));
-    padding: 1.6rem 1.4rem 1.2rem;
-    background: var(--paper); color: var(--ink);
-    border: var(--stroke) solid var(--ink);
-    border-radius: 18px 225px 15px 255px / 255px 15px 225px 18px;
-    box-shadow: 6px 8px 0 var(--ink);
-    transform-origin: 85% 0;
-  }
-  .mak-menu:not([hidden]) { animation: drop var(--t-2) var(--ease); }
-  @keyframes drop { from { transform: translateY(-14px) rotate(-3deg) scale(.96); opacity: 0; } }
-  .bubble { position: absolute; top: -1.3rem; right: 2.5rem; padding: .2rem .8rem; font-size: 1.6rem; background: var(--paper); border: var(--stroke) solid var(--ink); border-radius: 50% 45% 55% 40%; transform: rotate(-4deg); }
-  .mak-menu ul { display: grid; gap: .15rem; }
-  .mak-menu a { display: grid; padding: .35rem .2rem; text-decoration: none; border-bottom: 1px dashed var(--rule); }
-  .mak-menu a:hover .where, .mak-menu a:focus-visible .where { text-decoration: underline wavy 1.5px; text-underline-offset: .2em; }
-  .who { font-size: var(--step--1); color: var(--ink-2); font-style: italic; }
-  .where { font-size: var(--step-2); }
-  .mak-close { margin-top: .9rem; padding: .3rem .8rem; font-size: 1.15rem; background: none; color: var(--ink); border: var(--stroke) solid var(--ink); border-radius: 999px; cursor: pointer; }
+  .demo { position: relative; z-index: 41; padding: .45rem var(--gutter); text-align: center; max-width: none; color: var(--ink); background: var(--paper); }
+  /* solid paper, no backdrop blur: a backdrop-filter isolates the bar and the walker doodle would show its white box */
+  .bar { position: sticky; top: 0; z-index: 40; height: var(--bar); background: var(--paper); }
+  .bar__in { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  .mark { position: relative; display: block; width: 6.4rem; height: 2.6rem; text-decoration: none; overflow: hidden; }
+  .mark__word { position: absolute; inset: 0; display: flex; align-items: center; font: 400 2.1rem / 1 var(--serif); color: var(--red); transition: translate var(--slow) var(--ease); }
+  /* the slide (a transform) makes the walker its own layer, so it multiplies as a group or its white would show */
+  .mark__walker { position: absolute; left: 0; top: 0; width: 2.6rem; translate: 0 110%; transition: translate var(--slow) var(--ease); mix-blend-mode: multiply; }
+  .bar.is-past .mark__word { translate: 0 -110%; }
+  .bar.is-past .mark__walker { translate: 0 0; }
+  .clocks { display: flex; gap: var(--s-4); margin-left: auto; }
+  .clock { display: flex; gap: .45em; max-width: none; white-space: nowrap; }
+  .clock time { color: var(--ink); }
+  @media (max-width: 860px) { .clock__at { display: none; } }
+  @media (max-width: 600px) { .clocks { gap: var(--s-2); } .clock span:first-child { display: none; } }
+
+  .dock { position: fixed; left: var(--s-1); right: var(--s-1); bottom: var(--s-1); z-index: 45; display: none; gap: var(--s-1); translate: 0 140%; transition: translate var(--slow) var(--ease); }
+  .dock.is-on { translate: 0 0; }
+  :global(.menu-open) .dock { translate: 0 140%; }
+  .dock__a { flex: 1; display: grid; place-items: center; height: 3.4rem; font: 500 var(--t-0) var(--sans); text-decoration: none; color: var(--ink); background: var(--paper-2); border-radius: .9rem .5rem .8rem .45rem; }
+  .dock__a--red { color: var(--paper); background: var(--red); }
+  @media (max-width: 767px) { .dock { display: flex; } }
 </style>

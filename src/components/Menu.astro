@@ -1,0 +1,175 @@
+---
+// Our version of the motion library's Multi-Level Drawer Menu (library/ui/multi-level-drawer-menu).
+// Markup and motion are the library's; the content is the site's own, drilled down from content.json.
+import Doodle from './Doodle.astro';
+import c from '../../content.json';
+
+const slug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const groups = [
+  { id: 'about', label: 'About', doodle: 'gasing', items: [['What is Rantau UK', '#about'], ['Key facts', '#facts'], ['Our chapters', '#chapters']] },
+  { id: 'history', label: 'History', doodle: 'beca', items: c.history.milestones.map(m => [String(m.year), `#y${m.year}`]) },
+  { id: 'vision', label: 'Vision', doodle: 'burung', items: [['Vision', '#vision'], ['Mission', '#mission'], ['Values', '#values']] },
+  { id: 'committee', label: 'Committee', doodle: 'kerja', items: c.committee.members.map(m => [m.name, `#m-${slug(m.name)}`]) },
+  { id: 'festival', label: 'Festival', doodle: 'satay', items: [['Highlights', '#highlights'], ['Programme', '#programme'], ['Tickets', '#tickets'], ['Volunteer', '#volunteer'], ['Stalls', '#stalls']] },
+  { id: 'join', label: 'Join', doodle: 'tehtarik', items: c.optional_extras.get_involved.map(g => [g.title, `#j-${slug(g.title)}`]) },
+];
+---
+<div class="mldm_wrap" data-anm-multi-level-drawer-menu data-anm-duration="0.9" data-anm-ease="expo.out" data-anm-stagger="0.06" data-anm-panel-bg="#ECEAE4">
+  <button class="mldm_toggle" data-anm-mldm-toggle aria-expanded="false" aria-controls="mldm_overlay" aria-label="Open navigation menu">
+    <span class="mldm_toggle_label_wrap">
+      <span class="mldm_toggle_label_track" data-anm-mldm-label-track>
+        <span class="mldm_toggle_label mldm_toggle_label_open" data-anm-mldm-label-open>Menu</span>
+        <span class="mldm_toggle_label mldm_toggle_label_close">Close</span>
+      </span>
+    </span>
+    <span class="mldm_toggle_icon" aria-hidden="true">
+      <span class="mldm_toggle_line mldm_toggle_line_top" data-anm-mldm-icon-top></span>
+      <span class="mldm_toggle_line mldm_toggle_line_bottom" data-anm-mldm-icon-bottom></span>
+    </span>
+  </button>
+
+  <div class="mldm_overlay" id="mldm_overlay" data-anm-mldm-overlay role="dialog" aria-modal="true" aria-label="Navigation" aria-hidden="true" inert>
+    <button class="mldm_scrim" data-anm-mldm-scrim aria-label="Close menu" tabindex="-1"></button>
+
+    <aside class="mldm_panel mldm_panel_primary" aria-label="Menu" data-anm-mldm-panel data-anm-mldm-panel-level="1">
+      <div class="mldm_panel_inner">
+        <nav class="mldm_primary_nav" aria-label="Sections">
+          <ul class="mldm_list">
+            {groups.map(g => (
+              <li class="mldm_item">
+                <button class="mldm_primary" data-anm-mldm-primary data-anm-mldm-target={g.id} data-section={g.id} aria-expanded="false">
+                  <span class="mldm_primary_dot" aria-hidden="true"></span>
+                  <span class="mldm_primary_label">{g.label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <a class="mldm_explore" data-anm-mldm-secondary data-menu-link href="#top">Back to the top</a>
+        </nav>
+
+        <div class="mldm_cards">
+          <a class="mldm_card" data-anm-mldm-secondary data-menu-link href="#festival">
+            <span class="mldm_card_media"><Doodle name="satay" size={1} block /></span>
+            <span class="mldm_card_label">Festival Rantau 2027</span>
+          </a>
+          <a class="mldm_card" data-anm-mldm-secondary data-menu-link href="#join">
+            <span class="mldm_card_media"><Doodle name="tehtarik" size={1} block /></span>
+            <span class="mldm_card_label">Come in, duduk dulu</span>
+          </a>
+        </div>
+
+        <nav class="mldm_footer_nav" aria-label="Quick links">
+          <a class="mldm_footer_link" data-anm-mldm-secondary data-menu-link href="#tickets">Tickets</a>
+          <a class="mldm_footer_link" data-anm-mldm-secondary data-menu-link href="#contact">Contact</a>
+        </nav>
+      </div>
+    </aside>
+
+    <aside class="mldm_panel mldm_panel_secondary" aria-label="Section links" data-anm-mldm-panel data-anm-mldm-panel-level="2">
+      <button class="mldm_back" data-anm-mldm-back aria-label="Back to sections">
+        <span class="mldm_back_icon" aria-hidden="true"></span>
+        <span class="mldm_back_label">Back</span>
+      </button>
+      <div class="mldm_panel_inner">
+        <div class="mldm_sublist_stack" data-anm-mldm-sublist-stack>
+          {groups.map(g => (
+            <div class="mldm_sublist" data-anm-mldm-sublist data-anm-mldm-sublist-for={g.id} aria-hidden="true">
+              <a class="mldm_sublink mldm_sublink_head" data-anm-mldm-secondary-link data-menu-link href={`#${g.id}`}>
+                <span class="mldm_sublink_dot" aria-hidden="true"></span>
+                <span class="mldm_sublink_label">All of {g.label}</span>
+              </a>
+              <ul class="mldm_list">
+                {g.items.map(([label, href]) => (
+                  <li class="mldm_item">
+                    <a class="mldm_sublink" data-anm-mldm-secondary-link data-menu-link href={href}>
+                      <span class="mldm_sublink_dot" aria-hidden="true"></span>
+                      <span class="mldm_sublink_label">{label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <span class="mldm_stage" aria-hidden="true"><Doodle name={g.doodle} size={1} block /></span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  import { init } from './lib/multi-level-drawer-menu/script.js';
+  import { getLenis, scrollToTarget } from '../animations/scroll';
+
+  const root = document.querySelector<HTMLElement>('[data-anm-multi-level-drawer-menu]')!;
+  const api = init(root);
+  const overlay = root.querySelector<HTMLElement>('[data-anm-mldm-overlay]')!;
+  const toggle = root.querySelector<HTMLButtonElement>('[data-anm-mldm-toggle]')!;
+
+  // Our additions (accessibility and scrolling); the library's motion is untouched.
+  // 1. While open: Lenis stops, Tab stays inside the drawer (plus the toggle, which closes it), and the doodles play.
+  root.addEventListener('anm-mldm-open', () => {
+    getLenis()?.stop();
+    document.documentElement.classList.add('menu-open');
+    requestAnimationFrame(() => root.querySelector<HTMLElement>('.mldm_primary')?.focus());
+  });
+  root.addEventListener('anm-mldm-close', () => {
+    getLenis()?.start();
+    document.documentElement.classList.remove('menu-open');
+  });
+  root.addEventListener('keydown', e => {
+    if (e.key !== 'Tab' || overlay.hasAttribute('inert')) return;
+    const items = [toggle, ...overlay.querySelectorAll<HTMLElement>('a[href], button:not([tabindex="-1"])')]
+      .filter(el => el.offsetParent !== null && !el.closest('[aria-hidden="true"]'));
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  // 2. Every link closes the drawer, then scrolls to its place (through Lenis), and committee names open their page.
+  root.querySelectorAll<HTMLAnchorElement>('[data-menu-link]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const href = a.getAttribute('href')!;
+    api?.close();
+    setTimeout(() => {
+      scrollToTarget(href);
+      document.querySelector<HTMLElement>(href)?.dispatchEvent(new CustomEvent('menu:arrive', { bubbles: true }));
+    }, 260);
+  }));
+
+  // 3. aria-current on the section you're reading
+  const marks = new Map([...root.querySelectorAll<HTMLElement>('[data-section]')].map(b => [b.dataset.section!, b]));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    marks.forEach(b => b.removeAttribute('aria-current'));
+    marks.get((e.target as HTMLElement).id)?.setAttribute('aria-current', 'true');
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  marks.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+</script>
+
+<style is:global>
+  @import './lib/multi-level-drawer-menu/style.css';
+
+  /* Restyle only: paper, ink, red, Instrument. Sizes and motion come from the library file above. */
+  .mldm_wrap { position: static; width: auto; height: auto; background: none; overflow: visible; font-family: var(--sans); color: var(--ink); }
+  .mldm_toggle { position: relative; inset: auto; z-index: 60; color: var(--ink); font: 500 var(--t-s) var(--sans); }
+  .mldm_overlay { z-index: 50; }
+  .mldm_scrim { background-color: rgb(236 234 228 / .72); }
+  .mldm_panel { background-color: var(--paper); box-shadow: 0 0 0 1px var(--paper-2); }
+  .mldm_primary { color: var(--pencil); }
+  .mldm_primary_label { font: 400 clamp(2.4rem, 1.8rem + 2vw, 3.4rem) / 1 var(--serif); }
+  .mldm_primary:hover, .mldm_primary[aria-expanded="true"], .mldm_primary[aria-current] { color: var(--ink); }
+  .mldm_primary[aria-current] .mldm_primary_label { color: var(--red); }
+  .mldm_primary_dot, .mldm_sublink_dot { background-color: var(--red); }
+  .mldm_sublink { display: inline-flex; align-items: center; text-decoration: none; }
+  .mldm_sublink_label { font: 400 var(--t-1) / 1.15 var(--serif); }
+  .mldm_sublink_head .mldm_sublink_label { font: 500 var(--t-s) var(--sans); color: var(--pencil); }
+  .mldm_explore, .mldm_footer_link { font: 500 var(--t-s) var(--sans); color: var(--ink); }
+  .mldm_card { text-decoration: none; }
+  .mldm_card_media { background: none; display: grid; place-items: center; aspect-ratio: 1; }
+  .mldm_card_media .doodle { width: 82%; height: auto; }
+  .mldm_card_label { font: 400 var(--t-0) var(--serif); }
+  .mldm_back { font-family: var(--sans); color: var(--ink); }
+  .mldm_stage { display: block; width: min(9rem, 60%); margin-top: var(--s-4); }
+  .mldm_stage .doodle { width: 100%; height: auto; }
+</style>

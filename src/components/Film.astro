@@ -1,0 +1,41 @@
+---
+// A film "door" between chapters: an ink clip the scroll plays frame by frame (all-intra, so any frame is one seek
+// away). The camera dives into a shape and comes out in the next chapter, like the reel this site borrows from.
+// The clip is decoration (aria-hidden); the sentence it shows is in `say`, as text. Until the clip exists
+// (scripts/doodles/door.py writes public/films/<name>.mp4) the fallback slot plays the same beat in SVG.
+import { existsSync } from 'node:fs';
+interface Props { name: string; say: string; id?: string }
+const { name, say, id } = Astro.props;
+const has = existsSync(`${process.cwd()}/public/films/${name}.mp4`);
+const phone = existsSync(`${process.cwd()}/public/films/${name}-p.mp4`);
+---
+<div class="film" id={id} data-film={name}>
+  <div class="film__stage">
+    {has ? (
+      <video class="film__v ink-media" muted playsinline preload="none" poster={`/films/${name}.jpg`} aria-hidden="true" tabindex="-1" width="854" height="480" data-film-video>
+        {phone && <source src={`/films/${name}-p.mp4`} type="video/mp4" media="(max-width: 767px)" />}
+        <source src={`/films/${name}.mp4`} type="video/mp4" />
+      </video>
+    ) : (
+      <div class="film__fallback" aria-hidden="true" data-film-fallback><slot /></div>
+    )}
+    <p class="film__say note">{say}</p>
+  </div>
+</div>
+
+<style>
+  .film { position: relative; }
+  .film__stage { position: relative; display: grid; place-items: center; padding-block: var(--s-6); }
+  .film__v, .film__fallback { grid-area: 1 / 1; width: min(72vw, 64rem); aspect-ratio: 16 / 9; height: auto; }
+  .film__fallback :global(svg) { width: 100%; height: 100%; overflow: visible; }
+  .film__say { grid-area: 1 / 1; align-self: end; justify-self: start; margin: 0 0 var(--s-5) var(--gutter); max-width: 18em; }
+
+  /* motion: a screen-high stage holds while the clip scrubs across about two screens of scroll */
+  :global(.has-motion) .film { height: 260svh; }
+  :global(.has-motion) .film__stage { position: sticky; top: 0; height: 100svh; padding-block: 0; overflow: clip; }
+
+  @media (max-width: 767px) {
+    .film__v, .film__fallback { width: calc(100vw - 2 * var(--gutter)); aspect-ratio: 4 / 5; }
+    :global(.has-motion) .film { height: 200svh; }
+  }
+</style>

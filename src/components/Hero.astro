@@ -1,38 +1,66 @@
 ---
-import { makSvg } from '../art/mak';
+// The hero: "Rantau UK" in huge red type with the gasing spinning inside it, where moneyincheck keeps its knight.
+// The title is painted from the first frame (it is the LCP element); the preloader only lives in the gasing's slot.
+import Underline from './Underline.astro';
+import Ring from './Ring.astro';
+import { gasing2d } from '../art/ink';
+import { hand } from '../utils/hand';
+import './lib/split-flap-board/flap.css';
 import c from '../../content.json';
 const a = c.about;
 ---
-<section class="hero" id="top" aria-labelledby="hero-title">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <span class="kicker">{a.name} · {a.full_name}</span>
-      <h1 id="hero-title">{a.tagline}</h1>
-      <p class="lede">{a.summary}</p>
-      <div class="ctas">
-        <a class="btn" href={a.hero_cta_primary.href}>{a.hero_cta_primary.label}</a>
-        <a class="btn btn--ghost" href={a.hero_cta_secondary.href}>{a.hero_cta_secondary.label}</a>
+<section class="hero" id="top" aria-labelledby="hero-t">
+  <div class="wrap hero__in">
+    <p class="hero__tag" {...hand(a.tagline, { force: true, max: 1.2 })}>{a.tagline}</p>
+
+    <h1 id="hero-t" class="hero__title overprint" data-proximity>
+      <span class="hero__word" data-prox-word>Rantau</span>
+      <span class="hero__slot" data-gasing-home data-cursor="Spin" aria-hidden="true">
+        <span class="hero__g2d" set:html={gasing2d} />
+        <svg class="hero__tali" viewBox="0 0 200 200" data-tali-wind aria-hidden="true">
+          <path pathLength="1" d="M100 100m-62 0a62 62 0 1 0 124 0a62 62 0 1 0-124 0M100 100m-50 4a50 46 0 1 1 100 0a50 46 0 1 1-100 0M100 100m-38 6a38 36 0 1 0 76 0a38 36 0 1 0-76 0" />
+        </svg>
+        <span class="hero__count sfb_host" data-count aria-hidden="true" hidden></span>
+      </span>
+      <span class="hero__word" data-prox-word>UK</span>
+    </h1>
+
+    <div class="hero__foot">
+      <p class="hero__full ui">{a.full_name}<span class="pencil"> · since {a.founded}</span></p>
+      <div class="hero__ctas">
+        <a class="btn" href={a.hero_cta_primary.href} data-magnetic>{a.hero_cta_primary.label}</a>
+        <a class="link" href={a.hero_cta_secondary.href} data-magnetic>{a.hero_cta_secondary.label}<Underline /></a>
       </div>
     </div>
-    <button class="hero-mak" type="button" data-mak-open aria-expanded="false" aria-controls="mak-menu">
-      <span class="sr-only">Open the menu: Mak is calling everyone home</span>
-      <span class="hero-mak-art" set:html={makSvg} />
-      <span class="hero-mak-hint hand" aria-hidden="true">tap Mak ↑</span>
-    </button>
+    <p class="note hero__note" aria-hidden="true">give it a <span class="ringed">spin<Ring variant={1} /></span> ↓</p>
   </div>
 </section>
+
 <style>
-  .hero { padding-block: clamp(3rem, 8vw, 7rem) var(--section); }
-  .hero-grid { display: grid; gap: 2rem; align-items: end; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); }
-  h1 { font-size: var(--step-4); max-width: 11ch; margin-bottom: 1.4rem; }
-  .lede { margin-bottom: 2rem; }
-  .ctas { display: flex; flex-wrap: wrap; gap: 1rem; }
-  .hero-mak { position: relative; background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; justify-self: center; width: min(100%, 22rem); }
-  .hero-mak-art { display: block; transition: transform var(--t-2) var(--ease); }
-  .hero-mak:hover .hero-mak-art { transform: rotate(-1.5deg) translateY(-3px); }
-  .hero-mak-hint { display: block; text-align: center; font-size: 1.2rem; color: var(--ink-2); margin-top: .3rem; }
-  @media (max-width: 760px) {
-    .hero-grid { grid-template-columns: 1fr; }
-    .hero-mak { width: min(55%, 12rem); }
+  .hero { position: relative; min-height: calc(100svh - var(--bar) - 2rem); display: grid; padding-block: var(--s-5) var(--s-6); }
+  .hero__in { display: grid; align-content: center; justify-items: center; gap: var(--s-4); text-align: center; }
+  .hero__tag { font-size: var(--t-2); line-height: 1; }
+  .hero__title {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: .04em;
+    font-size: var(--t-5); line-height: .8; white-space: nowrap;
+  }
+  .hero__word { display: inline-block; }
+  /* the gasing's slot: an inline gap in the title, sized in em so it scales with the type */
+  .hero__slot { position: relative; display: inline-grid; place-items: center; width: .82em; height: .82em; margin-inline: -.03em; }
+  .hero__g2d { width: 100%; color: var(--ink); text-shadow: none; }
+  .hero__g2d :global(svg) { width: 100%; height: auto; }
+  :global(.world-on) .hero__g2d { visibility: hidden; }
+  .hero__tali { position: absolute; inset: -6%; width: 112%; height: 112%; max-width: none; pointer-events: none; overflow: visible; }
+  .hero__tali path { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; vector-effect: non-scaling-stroke; }
+  /* the preloader's year, on split-flap tiles (lib/split-flap-board) under the gasing */
+  .hero__count { position: absolute; bottom: -.16em; font-size: max(.075em, .85rem); line-height: 1; text-shadow: none; }
+  .hero__foot { display: grid; justify-items: center; gap: var(--s-3); }
+  .hero__ctas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-2) var(--s-5); }
+  .hero__note { position: absolute; right: clamp(1rem, 8vw, 9rem); bottom: var(--s-5); rotate: -4deg; }
+  .hero__note :global(.ring) { color: var(--pencil); }
+  @media (max-width: 767px) {
+    .hero__title { font-size: clamp(4.5rem, 27vw, 9rem); }
+    .hero__slot { order: 3; width: 1.1em; height: 1.1em; margin-top: .04em; }
+    .hero__note { position: static; }
   }
 </style>
