@@ -2,7 +2,6 @@
 // Committee: an index of eight big rows (name, role, hometown → UK base). Pointing at a row floats that person's
 // portrait beside the cursor; opening it grows the row into a full-screen takeover (a real modal dialog, GSAP Flip
 // from the motion layer) with the bio and their quote in a speech balloon. Esc or Close puts it back.
-import Ring from './Ring.astro';
 import { face, svg, type Face } from '../art/faces';
 import c from '../../content.json';
 const m = c.committee;
@@ -23,15 +22,14 @@ const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(
 ---
 <section class="committee section" id="committee" aria-labelledby="committee-t">
   <div class="wrap grid com__head">
-    <h2 id="committee-t" class="com__t" data-rise>The <span class="ringed">committee<Ring variant={1} /></span></h2>
-    <p class="com__term ui-0">Term {m.term}</p>
-    <p class="com__intro read" data-inkset>{m.intro}</p>
+    <h2 id="committee-t" class="sec__t com__t" data-chars>Committee</h2>
+    <p class="sec__lead com__intro"><span class="label">{m.term}</span> {m.intro}</p>
   </div>
 
   <ol class="wrap rows" data-committee>
     {people.map((p, i) => (
       <li class="row" id={`m-${p.id}`} style={`--i:${i}`}>
-        <button class="row__btn" type="button" aria-haspopup="dialog" aria-controls={`dlg-m-${p.id}`} data-member={p.id} data-cursor="Open">
+        <button class="row__btn" data-wash type="button" aria-haspopup="dialog" aria-controls={`dlg-m-${p.id}`} data-member={p.id}>
           <span class="row__name">{p.name}</span>
           <span class="row__role ui-0">{p.role}</span>
           <span class="row__from ui-0"><span>{p.hometown}</span> <span aria-hidden="true">→</span><span class="sr-only">, now in</span> <span>{p.uk_base}</span></span>
@@ -96,22 +94,23 @@ const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(
 
 <style>
   .com__head { row-gap: var(--s-5); margin-bottom: var(--s-6); align-items: end; }
-  .com__t { grid-column: 1 / 9; font-size: var(--t-4); line-height: .86; }
   .com__t :global(.ring) { inset: -10% -.2em -12%; height: 122%; }
-  .com__term { grid-column: 10 / -1; justify-self: end; }
-  .com__intro { grid-column: 3 / 11; }
 
   .rows { display: grid; }
   .row + .row { margin-top: -1px; }
   .row__btn {
     position: relative; width: 100%; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter);
     align-items: baseline; padding: var(--s-2) 0; text-align: left; color: var(--ink); background: none; border: 0; cursor: pointer;
-    box-shadow: inset 0 -1px 0 var(--pencil);
+    box-shadow: inset 0 -1px 0 var(--rule);
   }
-  .row__name { grid-column: 1 / 7; font: 400 var(--t-3) / 1 var(--serif); transition: color var(--fast), translate var(--slow) var(--ease); }
-  .row__role { grid-column: 7 / 10; }
+  .row__name { grid-column: 3 / 8; font: 400 var(--t-3) / 1 var(--serif); transition: color var(--fast), translate var(--slow) var(--ease); }
+  .row__role { grid-column: 8 / 10; }
   .row__from { grid-column: 10 / -1; color: var(--pencil); }
   .row__face { display: none; }
+  /* the wash comes in from the edge the pointer crossed (v5.ts sets --from to -1 for the top, 1 for the bottom) */
+  .row__btn { isolation: isolate; overflow: hidden; }
+  .row__btn::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--gutter)); z-index: -1; background: var(--paper-2); translate: 0 calc(var(--from, 1) * 101%); transition: translate .55s var(--ease); }
+  .row__btn.is-wash::before { translate: 0 0; }
   .row__btn:hover .row__name, .row__btn:focus-visible .row__name { color: var(--red); translate: .25em 0; }
   .row__btn:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
 
@@ -130,7 +129,6 @@ const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(
   .take__close { margin-left: auto; }
 
   @media (max-width: 899px) {
-    .com__t, .com__term, .com__intro { grid-column: 1 / -1; justify-self: start; }
     .com__t :global(.ring) { inset-inline: -.06em; width: calc(100% + .12em); } /* the word nearly fills a phone: keep the ring inside the edge */
     .row__btn { grid-template-columns: 4.5rem minmax(0, 1fr); row-gap: .2rem; }
     .row__face { display: block; grid-column: 1; grid-row: 1 / 4; width: 4rem; align-self: center; color: var(--ink); }

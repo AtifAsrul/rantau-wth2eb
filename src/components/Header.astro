@@ -1,25 +1,16 @@
 ---
 import Menu from './Menu.astro';
-import Doodle from './Doodle.astro';
+import Logo from './Logo.astro';
 import c from '../../content.json';
-const clocks = [
-  { city: 'London', tz: 'Europe/London', at: '51.507° N' },
-  { city: 'Kuala Lumpur', tz: 'Asia/Kuala_Lumpur', at: '3.139° N' },
-];
 const tickets = c.flagship_event.ctas[0];
 ---
 <aside class="demo ui" aria-label="Demo notice">Demo content — fictional organisation</aside>
 <header class="bar" data-bar>
   <div class="bar__in wrap">
     <a class="mark" href="#top" aria-label={`${c.about.name}, back to the top`} data-mark>
-      <span class="mark__word" aria-hidden="true">rantau</span>
-      <span class="mark__walker" aria-hidden="true"><Doodle name="pelajar" block /></span>
+      <Logo class="mark__logo" />
+      <span class="mark__word" aria-hidden="true">{c.about.name}</span>
     </a>
-    <div class="clocks ui" role="group" aria-label="Local time in London and Kuala Lumpur">
-      {clocks.map(k => (
-        <p class="clock"><span>{k.city}</span> <time data-clock={k.tz}>--:--</time> <span class="clock__at pencil">{k.at}</span></p>
-      ))}
-    </div>
     <Menu />
   </div>
 </header>
@@ -31,49 +22,29 @@ const tickets = c.flagship_event.ctas[0];
 </nav>
 
 <script>
-  // the two clocks: London and KL, refreshed each minute
-  const fmt = (tz: string) => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz });
-  const tick = () => document.querySelectorAll<HTMLTimeElement>('[data-clock]').forEach(t => { t.textContent = fmt(t.dataset.clock!).format(new Date()); });
-  tick();
-  setInterval(tick, 30_000);
-
-  // after the hero, the wordmark becomes the little traveller with his suitcase; the dock shows on phones
+  // past the hero the bar takes a hairline and the phone dock comes up; the dock hides again over the footer
   const bar = document.querySelector<HTMLElement>('[data-bar]')!;
   const dock = document.querySelector<HTMLElement>('[data-dock]')!;
   const hero = document.getElementById('top');
   const foot = document.querySelector('.site-foot');
-  const walker = bar.querySelector<HTMLVideoElement>('.mark__walker video');
   let past = false, atFoot = false;
-  const paint = () => {
-    bar.classList.toggle('is-past', past);
-    dock.classList.toggle('is-on', past && !atFoot);
-    if (walker) past && !matchMedia('(prefers-reduced-motion: reduce)').matches ? walker.play().catch(() => {}) : walker.pause();
-  };
+  const paint = () => { bar.classList.toggle('is-past', past); dock.classList.toggle('is-on', past && !atFoot); };
   if (hero) new IntersectionObserver(([e]) => { past = !e.isIntersecting; paint(); }, { rootMargin: '-30% 0px 0px 0px' }).observe(hero);
   if (foot) new IntersectionObserver(([e]) => { atFoot = e.isIntersecting; paint(); }).observe(foot);
 </script>
 
 <style>
-  .demo { position: relative; z-index: 41; padding: .45rem var(--gutter); text-align: center; max-width: none; color: var(--ink); background: var(--paper); }
-  /* solid paper, no backdrop blur: a backdrop-filter isolates the bar and the walker doodle would show its white box */
-  .bar { position: sticky; top: 0; z-index: 40; height: var(--bar); background: var(--paper); }
+  .demo { position: relative; z-index: 41; padding: .5rem var(--gutter); text-align: center; max-width: none; color: var(--paper); background: var(--ink); }
+  .bar { position: sticky; top: 0; z-index: 40; height: var(--bar); background: var(--paper); box-shadow: 0 1px 0 transparent; transition: box-shadow var(--slow) var(--ease); }
+  .bar.is-past { box-shadow: 0 1px 0 var(--rule); }
   .bar__in { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
-  .mark { position: relative; display: block; width: 6.4rem; height: 2.6rem; text-decoration: none; overflow: hidden; }
-  .mark__word { position: absolute; inset: 0; display: flex; align-items: center; font: 400 2.1rem / 1 var(--serif); color: var(--red); transition: translate var(--slow) var(--ease); }
-  /* the slide (a transform) makes the walker its own layer, so it multiplies as a group or its white would show */
-  .mark__walker { position: absolute; left: 0; top: 0; width: 2.6rem; translate: 0 110%; transition: translate var(--slow) var(--ease); mix-blend-mode: multiply; }
-  .bar.is-past .mark__word { translate: 0 -110%; }
-  .bar.is-past .mark__walker { translate: 0 0; }
-  .clocks { display: flex; gap: var(--s-4); margin-left: auto; }
-  .clock { display: flex; gap: .45em; max-width: none; white-space: nowrap; }
-  .clock time { color: var(--ink); }
-  @media (max-width: 860px) { .clock__at { display: none; } }
-  @media (max-width: 600px) { .clocks { gap: var(--s-2); } .clock span:first-child { display: none; } }
-
+  .mark { display: inline-flex; align-items: center; gap: .6rem; color: var(--ink); text-decoration: none; }
+  .mark :global(.mark__logo) { width: 2.4rem; height: 2.4rem; }
+  .mark__word { font: 400 1.75rem / 1 var(--serif); letter-spacing: -.02em; }
   .dock { position: fixed; left: var(--s-1); right: var(--s-1); bottom: var(--s-1); z-index: 45; display: none; gap: var(--s-1); translate: 0 140%; transition: translate var(--slow) var(--ease); }
   .dock.is-on { translate: 0 0; }
   :global(.menu-open) .dock { translate: 0 140%; }
-  .dock__a { flex: 1; display: grid; place-items: center; height: 3.4rem; font: 500 var(--t-0) var(--sans); text-decoration: none; color: var(--ink); background: var(--paper-2); border-radius: .9rem .5rem .8rem .45rem; }
+  .dock__a { flex: 1; display: grid; place-items: center; height: 3.4rem; font: 500 var(--t-0) var(--sans); text-decoration: none; color: var(--ink); background: var(--paper-2); border-radius: 999px; }
   .dock__a--red { color: var(--paper); background: var(--red); }
   @media (max-width: 767px) { .dock { display: flex; } }
 </style>

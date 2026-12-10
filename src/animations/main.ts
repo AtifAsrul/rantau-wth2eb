@@ -10,12 +10,11 @@ import { initDoodles } from './doodles';
 import { initProximity } from './proximity';
 import { initBoard, initOdometers } from './numbers';
 import { initHistory } from './history';
-import { initFilms } from './films';
 import { initTali } from './tali';
 import { initPointer } from './pointer';
-import { initVelocity } from './velocity';
 import { initCommittee } from './committee';
 import { initCrowd } from './crowd';
+import { initV5, heroIn } from './v5';
 
 const html = document.documentElement;
 
@@ -38,13 +37,13 @@ if (reduceMotion()) {
   initInkset();
   initDoodles();
   initProximity();
+  heroIn(); // after proximity has split the name into letters
+  initV5();
   initBoard();
   initOdometers();
   initHistory();
-  initFilms();
   initTali();
   initPointer();
-  initVelocity();
   initCommittee();
   initCrowd();
   document.fonts?.ready.then(() => ScrollTrigger.refresh());

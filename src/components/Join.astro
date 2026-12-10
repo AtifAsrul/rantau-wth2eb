@@ -19,8 +19,7 @@ const items = [
 ---
 <section class="join section" id="join" aria-labelledby="join-t">
   <div class="wrap grid join__head">
-    <h2 id="join-t" class="join__t" data-rise>Come in, <em>duduk dulu</em></h2>
-    <p class="note join__note" aria-hidden="true">(sit down first, the teh is coming)</p>
+    <h2 id="join-t" class="sec__t join__t" data-chars>Get involved</h2>
   </div>
 
   <div class="wrap pour" data-pour>
@@ -51,8 +50,7 @@ const items = [
 
 <style>
   .join__head { row-gap: var(--s-2); margin-bottom: var(--s-6); }
-  .join__t { grid-column: 1 / -1; font-size: var(--t-4); line-height: .88; }
-  .join__note { grid-column: 6 / -1; }
+  .join__t { grid-column: 1 / -1; font-size: var(--t-title); line-height: .88; letter-spacing: -.035em; }
 
   .pour { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
   .pour__art { grid-column: 1 / 4; grid-row: 1; position: sticky; top: calc(var(--bar) + 4vh); width: 100%; max-width: 16rem; height: auto; max-height: 82svh; color: var(--ink); overflow: visible; }
@@ -68,7 +66,6 @@ const items = [
   .pour :global(.pour__doodle) { position: absolute; right: 0; bottom: 0; margin: 0; }
 
   @media (max-width: 767px) {
-    .join__note { grid-column: 1 / -1; }
     .pour { grid-template-columns: minmax(0, 1fr) 4.5rem; }
     .pour__art { grid-column: 2; }
     .ways { grid-column: 1; gap: var(--s-6); }

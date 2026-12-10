@@ -14,7 +14,7 @@ const groups = [
   { id: 'join', label: 'Join', doodle: 'tehtarik', items: c.optional_extras.get_involved.map(g => [g.title, `#j-${slug(g.title)}`]) },
 ];
 ---
-<div class="mldm_wrap" data-anm-multi-level-drawer-menu data-anm-duration="0.9" data-anm-ease="expo.out" data-anm-stagger="0.06" data-anm-panel-bg="#ECEAE4">
+<div class="mldm_wrap" data-anm-multi-level-drawer-menu data-anm-duration="0.9" data-anm-ease="expo.out" data-anm-stagger="0.06" data-anm-panel-bg="#F5F6FA">
   <button class="mldm_toggle" data-anm-mldm-toggle aria-expanded="false" aria-controls="mldm_overlay" aria-label="Open navigation menu">
     <span class="mldm_toggle_label_wrap">
       <span class="mldm_toggle_label_track" data-anm-mldm-label-track>
@@ -47,16 +47,11 @@ const groups = [
           <a class="mldm_explore" data-anm-mldm-secondary data-menu-link href="#top">Back to the top</a>
         </nav>
 
-        <div class="mldm_cards">
-          <a class="mldm_card" data-anm-mldm-secondary data-menu-link href="#festival">
-            <span class="mldm_card_media"><Doodle name="satay" size={1} block /></span>
-            <span class="mldm_card_label">Festival Rantau 2027</span>
-          </a>
-          <a class="mldm_card" data-anm-mldm-secondary data-menu-link href="#join">
-            <span class="mldm_card_media"><Doodle name="tehtarik" size={1} block /></span>
-            <span class="mldm_card_label">Come in, duduk dulu</span>
-          </a>
-        </div>
+        <ul class="mldm_reach" data-anm-mldm-secondary aria-label="Contact (demo details)">
+          <li><a class="mldm_reach_a" data-menu-link href={`mailto:${c.contact.email}`}>{c.contact.email}</a></li>
+          <li><span class="mldm_reach_a">{c.contact.helpline}</span></li>
+          <li class="mldm_reach_soc">{Object.entries(c.contact.social).filter(([k]) => !k.startsWith('_')).map(([k, v]) => <a class="mldm_reach_a" href="#"><span class="mldm_reach_net">{k[0].toUpperCase() + k.slice(1)}</span> {v}<span class="sr-only"> (demo handle)</span></a>)}</li>
+        </ul>
 
         <nav class="mldm_footer_nav" aria-label="Quick links">
           <a class="mldm_footer_link" data-anm-mldm-secondary data-menu-link href="#tickets">Tickets</a>
@@ -165,10 +160,6 @@ const groups = [
   .mldm_sublink_label { font: 400 var(--t-1) / 1.15 var(--serif); }
   .mldm_sublink_head .mldm_sublink_label { font: 500 var(--t-s) var(--sans); color: var(--pencil); }
   .mldm_explore, .mldm_footer_link { font: 500 var(--t-s) var(--sans); color: var(--ink); }
-  .mldm_card { text-decoration: none; }
-  .mldm_card_media { background: none; display: grid; place-items: center; aspect-ratio: 1; }
-  .mldm_card_media .doodle { width: 82%; height: auto; }
-  .mldm_card_label { font: 400 var(--t-0) var(--serif); }
   .mldm_back { font-family: var(--sans); color: var(--ink); }
   .mldm_stage { display: block; width: min(9rem, 60%); margin-top: var(--s-4); }
   .mldm_stage .doodle { width: 100%; height: auto; }

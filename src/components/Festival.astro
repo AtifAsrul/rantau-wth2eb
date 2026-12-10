@@ -2,7 +2,6 @@
 // Festival Rantau: the title behind a red scribble curtain, a departure board (KUL to LDN, the one boxed object on
 // the page), the facts as one written ticket-stub line, the description setting in ink, last year's numbers rolling
 // up, and a drawing of the (fictional) field with its five zones.
-import Postmark from './Postmark.astro';
 import Doodle from './Doodle.astro';
 import { hand } from '../utils/hand';
 import './lib/split-flap-board/flap.css';
@@ -26,9 +25,9 @@ const map = existsSync(`${process.cwd()}/public/art/venue-map.png`);
 ---
 <section class="festival section" id="festival" aria-labelledby="festival-t">
   <div class="wrap grid fest__head">
-    <h2 id="festival-t" class="fest__t overprint" data-curtain>{f.name}</h2>
+    <h2 id="festival-t" class="sec__t fest__t" data-chars>{f.name}</h2>
+    <p class="label fest__ed">{f.edition}</p>
     <p class="fest__tag" {...hand(f.tagline, { force: true, max: 1 })}>{f.tagline}</p>
-    <Postmark rim="RIVERSIDE FIELDS" mid="12·6·27" class="fest__pm" />
   </div>
 
   <div class="wrap board sfb_host" aria-hidden="true" data-board={board.join('|')} data-board-narrow={boardNarrow.join('|')}>
@@ -83,9 +82,7 @@ const map = existsSync(`${process.cwd()}/public/art/venue-map.png`);
 
 <style>
   .fest__head { position: relative; row-gap: var(--s-3); margin-bottom: var(--s-6); }
-  .fest__t { grid-column: 1 / -1; font-size: var(--t-5); line-height: .82; max-width: 8em; }
   .fest__tag { grid-column: 5 / -1; font-size: var(--t-2); line-height: 1.05; max-width: 16em; }
-  .fest__head :global(.fest__pm) { position: absolute; right: 4%; top: 0; }
 
   /* the departure board: ink flaps, paper letters. The page's only boxed object, on purpose (slop-check exception). */
   .board { display: grid; gap: .3rem; justify-content: start; margin-bottom: var(--s-6); font: 500 clamp(1rem, .6rem + 1.6vw, 2rem) / 1 var(--sans); font-variant-numeric: tabular-nums; }
@@ -111,7 +108,6 @@ const map = existsSync(`${process.cwd()}/public/art/venue-map.png`);
 
   @media (max-width: 899px) {
     .fest__tag, .fest__desc { grid-column: 1 / -1; }
-    .fest__head :global(.fest__pm) { display: none; }
     .last__list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-5); }
     .venue__zones { position: static; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin-top: var(--s-2); }
     .venue__zones li { position: static; }

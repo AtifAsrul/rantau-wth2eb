@@ -2,9 +2,6 @@
 // About: the intro (summary with the cast walking through it), "rantau" as a dictionary entry, the description,
 // then the gasing mechanic: the top comes apart and each part lands beside one key fact.
 import Doodle from './Doodle.astro';
-import Ring from './Ring.astro';
-import Postmark from './Postmark.astro';
-import { hand } from '../utils/hand';
 import { gasing2d } from '../art/ink';
 import c from '../../content.json';
 const a = c.about;
@@ -23,50 +20,42 @@ pieces.push(rest);
 
 // the gasing's parts, in the order they leave, each carrying one fact
 const parts = ['paku', 'gelang', 'kepala', 'badan', 'tali'];
-const partNames: Record<string, string> = { paku: 'the spike', gelang: 'the iron band', kepala: 'the crown', badan: 'the body', tali: 'the string' };
-const why: Record<string, string> = {
-  paku: 'where it all spins from',
-  gelang: 'what holds it together',
-  kepala: 'seven ways to reach the top',
-  badan: 'the weight that keeps it going',
-  tali: 'the pull that sets it spinning',
+const partLine: Record<string, string> = {
+  paku: 'Paku — the spike, where it starts',
+  gelang: 'Gelang — the iron band that holds it together',
+  kepala: 'Kepala — the crown',
+  badan: 'Badan — the body',
+  tali: 'Tali — the string that spins it',
 };
 ---
 <section class="about section" id="about" aria-labelledby="about-t">
   <div class="wrap grid about__intro">
-    <h2 id="about-t" class="about__t" data-rise>What is <span class="ringed">{a.name}<Ring /></span>?</h2>
-    <p class="about__sum read" data-inkset>
+    <h2 id="about-t" class="sec__t">What is {a.name}</h2>
+    <p class="about__sum" data-inkset>
       {pieces.map(p => typeof p === 'string' ? p : <Doodle name={p.doodle} size={1.5} />)}
     </p>
 
-    <dl class="dict" {...hand('ran·tau', { force: true, max: .8 })}>
-      <dt class="dict__word"><span class="dict__hw">ran·tau</span> <em class="pencil">(n.)</em></dt>
-      <dd class="dict__def">{a.name_meaning}</dd>
-      <dd class="dict__more ui">
-        <span><span class="pencil">In Malay</span> {a.full_name_malay}</span>
-        <span><span class="pencil">Founded</span> {a.founded}</span>
-        <span><span class="pencil">Based in</span> {a.based_in}</span>
-      </dd>
-    </dl>
+    <p class="about__desc ui-0" data-reveal>{a.description}</p>
 
-    <p class="about__desc" data-inkset>{a.description}</p>
-    <p class="note about__note" aria-hidden="true">← that's us, 1998</p>
+    <dl class="dict" data-reveal>
+      <dt class="dict__word"><span class="dict__hw">rantau</span> <span class="pencil">(n.)</span></dt>
+      <dd class="dict__malay"><em>{a.full_name_malay}</em></dd>
+      <dd class="dict__more ui-0 pencil">{a.full_name}. Founded {a.founded} · based in {a.based_in}.</dd>
+    </dl>
   </div>
 
   <!-- the gasing mechanic: a sticky stage in a tall track (the page moves 1:1 with your scroll, nothing is pinned) -->
   <div class="spin" id="facts" data-spin aria-labelledby="facts-t">
     <div class="spin__stage" data-spin-stage>
       <div class="wrap spin__in">
-        <h3 id="facts-t" class="spin__t">Five things that keep it spinning</h3>
+        <h3 id="facts-t" class="spin__t" data-chars>Key facts</h3>
         <span class="spin__land" data-spin-land aria-hidden="true"></span>
         <div class="spin__slot" data-gasing-facts aria-hidden="true"><span class="spin__2d" set:html={gasing2d} /></div>
         <ol class="facts">
           {a.key_facts.map((f, i) => (
             <li class="fact" data-fact={parts[i]} style={`--i:${i}`}>
-              <p class="fact__v">{f.value}</p>
-              <p class="fact__l">{f.label}</p>
-              <p class="fact__why ui pencil">{partNames[parts[i]]}: {why[parts[i]]}</p>
-              {i === 0 && <Postmark rim="LONDON" mid="1998" class="fact__pm" />}
+              <p class="fact__why label">{partLine[parts[i]]}</p>
+              <p class="fact__line"><span class="fact__v" data-count-to={f.value}>{f.value}</span> <span class="fact__l ui-0">{f.label}</span></p>
             </li>
           ))}
         </ol>
@@ -78,32 +67,26 @@ const why: Record<string, string> = {
 <style>
   .about { padding-bottom: 0; }
   .about__intro { row-gap: var(--s-6); align-items: start; }
-  .about__t { grid-column: 1 / -1; font-size: var(--t-4); line-height: .86; }
-  .about__t :global(.ring) { inset: -12% -.2em -8%; }
-  .about__sum { grid-column: 1 / 10; }
-  .dict { grid-column: 9 / -1; grid-row: 3; display: grid; gap: var(--s-2); max-width: 30rem; }
-  .dict__word { font-size: var(--t-3); line-height: 1; }
-  .dict__hw { color: var(--red); }
-  .dict__word em { font-size: var(--t-1); }
-  .dict__def { font-size: var(--t-1); }
-  .dict__more { display: grid; gap: .3rem; }
-  .about__desc { grid-column: 2 / 8; grid-row: 3; font-size: var(--t-1); max-width: 30em; }
-  .about__note { grid-column: 4 / 8; grid-row: 4; justify-self: end; margin-top: calc(-1 * var(--s-4)); rotate: -3deg; }
+  .about__sum { grid-column: 1 / -1; font-size: clamp(2rem, 1.2rem + 2.6vw, 3.75rem); line-height: 1.08; letter-spacing: -.02em; max-width: 22em; }
+  .about__desc { grid-column: 3 / 8; max-width: 32em; }
+  .dict { grid-column: 9 / -1; display: grid; gap: var(--s-1); }
+  .dict__word { font-size: var(--t-2); line-height: 1; }
+  .dict__malay { font-size: var(--t-1); }
 
   .spin { position: relative; margin-top: var(--s-7); }
   .spin__stage { position: relative; }
   .spin__in { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-5); padding-block: var(--s-6); }
-  .spin__t { grid-column: 1 / 7; font-size: var(--t-3); }
+  .spin__t { grid-column: 1 / -1; font-size: clamp(3rem, 1.5rem + 5vw, 7.5rem); line-height: .9; letter-spacing: -.03em; }
   .spin__slot { grid-column: 7 / -1; grid-row: 1 / 3; align-self: center; width: 100%; max-width: 30rem; justify-self: end; color: var(--ink); }
   .spin__2d :global(svg) { display: block; width: 100%; height: auto; overflow: visible; }
   .spin__land { display: none; }
   :global(.world-on) .spin__2d { visibility: hidden; }
   .facts { grid-column: 1 / 7; display: grid; gap: var(--s-5); }
   .fact { position: relative; display: grid; gap: .15rem; }
-  .fact__v { font-size: var(--t-4); line-height: .85; color: var(--ink); }
-  .fact__l { font-size: var(--t-2); line-height: 1; }
-  .fact__why { margin-top: var(--s-1); }
-  .fact :global(.fact__pm) { position: absolute; left: min(20rem, 60%); top: -1rem; }
+  .fact__line { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2em .6em; max-width: none; }
+  .fact__v { font: 400 clamp(4rem, 2rem + 6vw, 8rem) / .85 var(--serif); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .fact__why { margin-bottom: var(--s-1); }
+  .fact[data-fact="gelang"] .fact__why { color: var(--red); }
 
   /* with the 3D world running, the stage holds still for a screen per fact and the facts take turns beside the top */
   :global(.has-world) .spin { height: calc(100svh * 6.2); }
@@ -118,7 +101,7 @@ const why: Record<string, string> = {
   :global(.has-world) .spin__slot { grid-column: 8 / -1; aspect-ratio: 1; }
 
   @media (max-width: 767px) {
-    .about__sum, .dict, .about__desc, .about__note { grid-column: 1 / -1; grid-row: auto; }
+    .about__sum, .dict, .about__desc { grid-column: 1 / -1; grid-row: auto; }
     .spin__t, .facts { grid-column: 1 / -1; }
     .spin__slot { grid-column: 1 / -1; grid-row: auto; max-width: 22rem; justify-self: center; }
     :global(.has-world) .spin__t { grid-column: 1 / -1; }
@@ -128,7 +111,6 @@ const why: Record<string, string> = {
     :global(.has-world) .facts { grid-column: 1 / -1; grid-row: 3; min-height: 13rem; padding-right: 8.5rem; }
     :global(.has-world) .fact { inset: 0 8.5rem auto 0; translate: none; }
     :global(.has-world) .spin__land { grid-column: 1 / -1; grid-row: 3; justify-self: end; align-self: start; width: 8rem; }
-    .fact :global(.fact__pm) { display: none; }
     /* the tight phone measure has no room for 1.5em figures between lines */
     .about__sum :global(.doodle) { height: 1.15em; margin-block: -.2em; }
   }

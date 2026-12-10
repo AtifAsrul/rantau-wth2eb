@@ -15,8 +15,8 @@ const art: Record<number, string> = { 1998: 'tehtarik', 2001: 'kuali', 2006: 'tu
 ---
 <section class="history section" id="history" aria-labelledby="history-t">
   <div class="wrap grid hist__head">
-    <h2 id="history-t" class="hist__t" data-rise>How we got here</h2>
-    <p class="hist__intro read" data-inkset>{h.intro}</p>
+    <h2 id="history-t" class="sec__t hist__t" data-chars>History</h2>
+    <p class="sec__lead hist__intro">{h.intro}</p>
   </div>
 
   <div class="hist" data-track>
@@ -59,8 +59,6 @@ const art: Record<number, string> = { 1998: 'tehtarik', 2001: 'kuali', 2006: 'tu
 <style>
   .history { padding-bottom: var(--s-6); }
   .hist__head { row-gap: var(--s-3); margin-bottom: var(--s-6); }
-  .hist__t { grid-column: 1 / -1; font-size: var(--t-4); line-height: .86; }
-  .hist__intro { grid-column: 5 / -1; }
 
   .hist { position: relative; }
   .hist__stage { position: relative; }
@@ -107,7 +105,7 @@ const art: Record<number, string> = { 1998: 'tehtarik', 2001: 'kuali', 2006: 'tu
   }
 
   @media (max-width: 899px) {
-    .hist__intro { grid-column: 1 / -1; }
+
     .miles { gap: var(--s-6); }
     .mile__year { grid-column: 1 / -1; grid-row: auto; font-size: var(--t-3); }
     .mile__art { grid-column: 7 / -1; grid-row: 1; max-width: 9rem; }

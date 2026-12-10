@@ -11,7 +11,7 @@ import { onScreen, finePointer } from '../utils/motion';
 import { rgb, mix } from '../utils/math';
 
 const RADIUS = 260, SMOOTHING = 9, IDLE_MS = 1800, GHOST_PASS = 11.4; // one full sweep of sin(.55t)
-const RED = rgb('#B4182D'), INK = rgb('#1E1A17');
+const RED = rgb('#B4182D'), INK = rgb('#0B1033');
 
 interface Letter { el: HTMLElement; cx: number; cy: number; p: number }
 

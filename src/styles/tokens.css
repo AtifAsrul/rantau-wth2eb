@@ -1,11 +1,13 @@
-/* Rantau UK v4: one paper, one ink, one red. Everything sits on --paper; nothing gets a box. */
+/* Rantau UK v5 (Figma variables): cool paper, navy ink, songket red; yellow only for the live festival zone. */
 :root {
-  --paper: #ECEAE4;
-  --paper-2: #E2DFD7;   /* grid lines and the shader light leak only, never a fill */
-  --ink: #1E1A17;
-  --pencil: #6B675F;    /* marginal notes and small labels: 4.67:1 on paper, so it passes as text */
+  --paper: #F5F6FA;
+  --paper-2: #E9EBF2;   /* a tint for wells, never a card */
+  --rule: #D9DBE6;
+  --ink: #0B1033;
+  --pencil: #5A5F7A;    /* 6.1:1 on paper */
   --red: #B4182D;       /* songket red: title, primary action, the lit part, the current place */
-  --navy: #0B1033;      /* airmail stripe only */
+  --navy: #0B1033;
+  --yellow: #F5C400;
 
   --serif: 'Instrument Serif', 'Times New Roman', serif;
   --sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
@@ -18,6 +20,7 @@
   --t-3: clamp(2.75rem, 1.9rem + 3.8vw, 5.75rem);
   --t-4: clamp(4rem, 2rem + 9vw, 11rem);
   --t-5: clamp(5rem, 17vw, 18rem);
+  --t-title: clamp(3.5rem, 1.5rem + 7vw, 10rem); /* every section name, one size */
 
   /* 8px spacing grid */
   --s-1: 0.5rem;

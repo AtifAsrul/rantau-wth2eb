@@ -2,14 +2,13 @@
 // Programme, tickets and the three festival actions. Two days as tabs (the written day is the tab, the open one is
 // circled), the tickets as a plain price list, and the actions on their own hrefs, each opening its mock dialog.
 import Ring from './Ring.astro';
-import Doodle from './Doodle.astro';
 import c from '../../content.json';
 const f = c.flagship_event;
 const [tCta, vCta, sCta] = f.ctas;
 ---
 <section class="programme section" id="programme" aria-labelledby="programme-t">
   <div class="wrap grid prog">
-    <h3 id="programme-t" class="prog__t" data-rise>Programme<Doodle name="satay" size={1.3} /></h3>
+    <h3 id="programme-t" class="prog__t" data-chars>Programme</h3>
 
     <div class="tabs" data-tabs>
       <div class="tabs__list" role="tablist" aria-labelledby="programme-t">
@@ -46,7 +45,7 @@ const [tCta, vCta, sCta] = f.ctas;
 <style>
   .prog { row-gap: var(--s-6); }
   .prog__t { font-size: var(--t-3); line-height: 1; }
-  .prog > .prog__t { grid-column: 1 / -1; margin-bottom: calc(-1 * var(--s-4)); }
+  .prog > .prog__t { grid-column: 1 / -1; font-size: var(--t-title); line-height: .88; letter-spacing: -.035em; margin-bottom: var(--s-2); }
 
   .tabs { grid-column: 1 / 8; display: grid; gap: var(--s-4); align-content: start; }
   .tabs__list { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); }

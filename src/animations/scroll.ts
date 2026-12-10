@@ -1,5 +1,5 @@
 // One clock for the whole page: Lenis is driven from GSAP's ticker, and ScrollTrigger updates from Lenis once.
-// Every scroll-tied animation, the WebGL world and the films read from this same tick, so nothing drifts.
+// Every scroll-tied animation, and the WebGL world read from this same tick, so nothing drifts.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
