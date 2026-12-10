@@ -3,9 +3,7 @@
 import { createStage } from '../src/vendor/animemake/kit/views.js'
 import spec, { kitePose } from '../src/vendor/animemake/specs/kite.anime.js'
 
-// v5 palette (palette.js on the v5 branch); passed here so the preview matches whichever palette.js this branch has
-const palette = { paper: '#F5F6FA', ink: '#0B1033', accent: '#B4182D' }
-const stage = createStage({ palette, zIndex: 2 })
+const stage = createStage({ palette: spec.palette, zIndex: 2 })
 const v = stage.add(document.querySelector('[data-kite]'), spec)
 v.light('bunga', true)
 
