@@ -15,6 +15,8 @@ const bez = (p: V[], t: number): V => {
 };
 
 let pass = 0; // 0..1 while a seam flies the kite across, else 0
+/** Where the kite is this frame, for the 3D kite (webgl/kite.ts) to draw itself in the same place. */
+export const kiteState = { x: 0, y: 0, size: 0, rot: 0, bank: 0, landed: 0 };
 let passDir = 1;
 
 /** A seam asks the kite to sweep across the screen and come back to its dock (used by animations/seams.ts). */
@@ -82,6 +84,7 @@ export function initKite() {
     const rot = (clamp(dx * 0.6, -18, 18) + sway * 12 + Math.sin(time * 2.3) * 3) * air;
     const bank = 1 - Math.min(0.32, Math.abs(sway) * 0.3 + Math.abs(dx) * 0.004) * air;
     gsap.set(body, { x: pos[0] - size / 2, y: pos[1] - size * 0.3, rotate: rot, scaleX: bank });
+    Object.assign(kiteState, { x: pos[0], y: pos[1], size, rot, bank: sway * 28 + clamp(dx * 0.8, -20, 20) * air, landed });
 
     // the string: from the kite's tail to whoever holds it; it hangs off the bottom once the hero has gone
     const a = rot * Math.PI / 180, tail: V = [pos[0] - Math.sin(a) * size * 0.4, pos[1] + Math.cos(a) * size * 0.4];

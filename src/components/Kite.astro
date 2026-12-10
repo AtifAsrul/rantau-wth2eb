@@ -35,4 +35,6 @@
   :global(.has-motion) .kite__line { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .kite__line path { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-linecap: round; }
   :global(.menu-open) .kite { visibility: hidden; }
+  /* the 3D kite (webgl/kite.ts) has taken over the drawing; the body stays as the measured box */
+  :global(.world-on.kite-3d) .kite__body svg { visibility: hidden; }
 </style>
