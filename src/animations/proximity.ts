@@ -36,7 +36,7 @@ function letters(root: HTMLElement): HTMLElement[] {
 export function initProximity() {
   document.querySelectorAll<HTMLElement>('[data-proximity]').forEach(root => {
     // the name comes from the words alone: the preloader's flap counter sits in the same heading while it runs
-    if (root.tagName === 'H1') root.setAttribute('aria-label', [...root.querySelectorAll('[data-prox-word]')].map(w => w.textContent!.trim()).join(' '));
+    if (root.tagName === 'H1' && !root.hasAttribute('aria-label')) root.setAttribute('aria-label', [...root.querySelectorAll('[data-prox-word]')].map(w => w.textContent!.trim()).join(' '));
     root.querySelectorAll('[data-prox-word]').forEach(w => w.setAttribute('aria-hidden', 'true'));
     const ls: Letter[] = letters(root).map(el => ({ el, cx: 0, cy: 0, p: 0 }));
 
