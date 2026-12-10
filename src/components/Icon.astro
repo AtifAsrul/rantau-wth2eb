@@ -1,0 +1,16 @@
+---
+// One icon from src/icons: Streamline Freehand (free set, CC BY 4.0, credited in the footer) plus three drawn in the
+// same hand (arrow-right, close). Inlined so it takes currentColor; decorative unless given a label.
+const files = import.meta.glob<string>('../icons/*.svg', { query: '?raw', import: 'default', eager: true });
+interface Props { name: string; label?: string; class?: string }
+const { name, label, class: cls = '' } = Astro.props;
+const raw = files[`../icons/${name}.svg`];
+if (!raw) throw new Error(`Icon "${name}" is not in src/icons`);
+const svg = raw
+  .replace(/\s(width|height)="[^"]*"/g, '')
+  .replace('<svg', `<svg class="icon ${cls}" focusable="false" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}`);
+---
+<Fragment set:html={svg} />
+<style is:global>
+  .icon { display: inline-block; width: 1.25em; height: 1.25em; flex: none; vertical-align: -.25em; overflow: visible; }
+</style>

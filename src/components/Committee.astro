@@ -3,6 +3,7 @@
 // portrait beside the cursor; opening it grows the row into a full-screen takeover (a real modal dialog, GSAP Flip
 // from the motion layer) with the bio and their quote in a speech balloon. Esc or Close puts it back.
 import { face, svg, type Face } from '../art/faces';
+import Icon from './Icon.astro';
 import c from '../../content.json';
 const m = c.committee;
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -32,7 +33,7 @@ const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(
         <button class="row__btn" data-wash type="button" aria-haspopup="dialog" aria-controls={`dlg-m-${p.id}`} data-member={p.id}>
           <span class="row__name">{p.name}</span>
           <span class="row__role ui-0">{p.role}</span>
-          <span class="row__from ui-0"><span>{p.hometown}</span> <span aria-hidden="true">→</span><span class="sr-only">, now in</span> <span>{p.uk_base}</span></span>
+          <span class="row__from ui-0"><span>{p.hometown}</span> <Icon name="arrow-right" /><span class="sr-only">, now in</span> <span>{p.uk_base}</span></span>
           <span class="row__face" aria-hidden="true" set:html={p.art} data-portrait />
         </button>
       </li>
@@ -52,7 +53,7 @@ const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(
         </div>
         <nav class="take__nav ui-0" aria-label="Committee">
           <button type="button" class="link" data-step="-1">← {people[(i + people.length - 1) % people.length].name}</button>
-          <button type="button" class="link" data-step="1">{people[(i + 1) % people.length].name} →</button>
+          <button type="button" class="link" data-step="1">{people[(i + 1) % people.length].name} <Icon name="arrow-right" /></button>
           <button type="button" class="btn take__close" data-close>Close</button>
         </nav>
       </div>

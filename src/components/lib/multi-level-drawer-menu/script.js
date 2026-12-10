@@ -316,8 +316,10 @@ import { gsap } from 'gsap';
       openTl.set(toggle,           { color: TOGGLE_DARK });
       if (logoEl) openTl.set(logoEl, { color: TOGGLE_DARK });
       openTl.set(labelTrack,       { y: 0 });
-      openTl.set(iconTop,          { y: -ICON_BURGER_OFFSET, rotation: 0 });
-      openTl.set(iconBottom,       { y:  ICON_BURGER_OFFSET, rotation: 0 });
+      if (iconTop && iconBottom) { // site: the hand-drawn icons crossfade in CSS instead of these two lines
+        openTl.set(iconTop,          { y: -ICON_BURGER_OFFSET, rotation: 0 });
+        openTl.set(iconBottom,       { y:  ICON_BURGER_OFFSET, rotation: 0 });
+      }
       primaryItems.forEach(function (btn) {
         let dot = btn.querySelector('.mldm_primary_dot');
         if (dot) openTl.set(dot, { scale: 0 });

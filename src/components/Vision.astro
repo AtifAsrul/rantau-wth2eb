@@ -4,9 +4,11 @@
 // words (italic, as the content's own language rule asks) each underlined by a short length of the tali.
 import Underline from './Underline.astro';
 import { hand } from '../utils/hand';
-import { doodles } from '../art/ink';
+import Icon from './Icon.astro';
 import c from '../../content.json';
 const v = c.vision_mission;
+// one Streamline Freehand icon per commitment
+const commitIcon: Record<string, string> = { Connect: 'business-deal-handshake', Support: 'help-headphones-customer-support', Celebrate: 'party-decoration-banner-1', 'Give back': 'donation-charity-donate-heart-flower' };
 ---
 <section class="vision section" id="vision" aria-labelledby="vision-t">
   <div class="wrap grid vis">
@@ -21,7 +23,7 @@ const v = c.vision_mission;
     <ol class="commit" aria-label="What we commit to">
       {v.commitments.map((m, i) => (
         <li class="commit__i" style={`--i:${i}`} {...hand(m.title)}>
-          <span class="commit__art" set:html={doodles[m.title]} />
+          <span class="commit__art"><Icon name={commitIcon[m.title] ?? 'party-decoration-banner-1'} /></span>
           <h3 class="commit__t">{m.title}</h3>
           <p>{m.body}</p>
         </li>
@@ -52,8 +54,8 @@ const v = c.vision_mission;
 
   .commit { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-5); }
   .commit__i { display: grid; gap: var(--s-1); align-content: start; }
-  .commit__art { display: block; width: 5.5rem; color: var(--ink); margin-bottom: var(--s-1); }
-  .commit__art :global(svg) { width: 100%; height: auto; overflow: visible; }
+  .commit__art { display: block; width: 3.5rem; color: var(--ink); margin-bottom: var(--s-1); }
+  .commit__art :global(.icon) { width: 3.5rem; height: 3.5rem; }
   .commit__t { font-size: var(--t-2); line-height: 1; }
 
   .vals { grid-column: 1 / -1; display: grid; gap: var(--s-4); }

@@ -4,6 +4,7 @@
 // The tali underlines it, and the gasing that spun in the hero comes to rest in the bowl of the first "a".
 // Crowd walk adapted from Skiper UI (skiper39), ported to vanilla TS in animations/crowd.ts.
 import { existsSync } from 'node:fs';
+import Icon from './Icon.astro';
 import c from '../../content.json';
 const k = c.contact;
 const socials: [string, string][] = [['Instagram', k.social.instagram], ['TikTok', k.social.tiktok], ['Facebook', k.social.facebook], ['LinkedIn', k.social.linkedin]];
@@ -20,7 +21,7 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
     <label class="news__l" for="news-email">Get festival news</label>
     <div class="news__row">
       <input class="news__in" id="news-email" name="email" type="email" autocomplete="off" placeholder="your@email" aria-describedby="news-note" />
-      <button class="news__go" type="submit">Send <span aria-hidden="true">→</span></button>
+      <button class="news__go" type="submit">Send <Icon name="send-email-fly" /></button>
       <svg class="news__stripe" viewBox="0 0 400 6" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <defs><pattern id="airmail" width="24" height="6" patternUnits="userSpaceOnUse" patternTransform="skewX(-40)"><rect width="8" height="6" fill="var(--red)" /><rect x="12" width="8" height="6" fill="var(--navy)" /></pattern></defs>
         <rect width="400" height="6" fill="url(#airmail)" />
@@ -39,10 +40,10 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
     <div class="small ui-0">
       <p class="small__place">London, United Kingdom</p>
       <dl class="small__dl">
-        <div><dt class="pencil">Email</dt><dd><a href={`mailto:${k.email}`}>{k.email}</a></dd></div>
-        <div><dt class="pencil">Festival</dt><dd><a href={`mailto:${k.festival_email}`}>{k.festival_email}</a></dd></div>
-        <div><dt class="pencil">Helpline</dt><dd>{k.helpline}</dd></div>
-        <div><dt class="pencil">Post</dt><dd>{k.address}</dd></div>
+        <div><dt class="pencil"><Icon name="send-email-fly" /> Email</dt><dd><a href={`mailto:${k.email}`}>{k.email}</a></dd></div>
+        <div><dt class="pencil"><Icon name="circus-tent" /> Festival</dt><dd><a href={`mailto:${k.festival_email}`}>{k.festival_email}</a></dd></div>
+        <div><dt class="pencil"><Icon name="phone-ring" /> Helpline</dt><dd>{k.helpline}</dd></div>
+        <div><dt class="pencil"><Icon name="worldwide-web-location-pin" /> Post</dt><dd>{k.address}</dd></div>
       </dl>
       <p><a class="link" href="#top">Back to the top</a></p>
     </div>
@@ -61,7 +62,7 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
 
   <div class="wrap colo ui">
     <p>{c.footer.text}</p>
-    <p class="pencil">Crowd walk adapted from Skiper UI (skiper39). Set in Instrument Serif and Instrument Sans.</p>
+    <p class="pencil">Crowd walk adapted from Skiper UI (skiper39). <a href="https://streamlinehq.com" rel="noopener">Free icons from Streamline</a> (Freehand, CC BY 4.0). Set in Instrument Serif and Instrument Sans.</p>
   </div>
 </footer>
 
@@ -101,7 +102,7 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
   .small { grid-column: 9 / -1; display: grid; gap: var(--s-3); align-content: start; }
   .small a:not(.link) { color: inherit; text-underline-offset: .2em; }
   .small__dl { display: grid; gap: var(--s-1); }
-  .small__dl div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); }
+  .small__dl div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); }
   .small__dl dd { overflow-wrap: anywhere; }
 
   /* a container, so the wordmark can be sized to its width: "rantau" in Instrument Serif is 2.28em wide */

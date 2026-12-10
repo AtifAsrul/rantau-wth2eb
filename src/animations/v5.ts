@@ -41,6 +41,12 @@ export function initV5() {
       onEnter: () => gsap.to(o, { v: n, duration: 1.6, ease: 'expo.out', onUpdate: () => { el.textContent = fmt(o.v); } }) });
   });
 
+  // hand-drawn icons wipe in once, left to right, as if inked (they are filled outlines, so a clip, not a stroke draw)
+  document.querySelectorAll<SVGElement>('main .icon, footer .icon').forEach(el => {
+    gsap.fromTo(el, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.9, ease: 'power2.inOut', clearProps: 'clipPath',
+      scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
+  });
+
   initKite();
   if (finePointer()) initDirectional();
 }

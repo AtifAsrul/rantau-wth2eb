@@ -4,6 +4,7 @@
 // in the gasing's slot, counting 1998 → 2026 on split-flap tiles while the tali winds on.
 import { gasing2d } from '../art/ink';
 import './lib/split-flap-board/flap.css';
+import Icon from './Icon.astro';
 import c from '../../content.json';
 const a = c.about;
 ---
@@ -22,7 +23,7 @@ const a = c.about;
       </div>
       <div class="hero__ctas" data-hero-in>
         <a class="btn" href={a.hero_cta_primary.href} data-magnetic>{a.hero_cta_primary.label}</a>
-        <a class="arrow" href={a.hero_cta_secondary.href} data-magnetic>{a.hero_cta_secondary.label} <span class="arrow__i" aria-hidden="true">→</span></a>
+        <a class="arrow" href={a.hero_cta_secondary.href} data-magnetic>{a.hero_cta_secondary.label} <Icon name="arrow-right" class="arrow__i" /></a>
       </div>
     </div>
 
