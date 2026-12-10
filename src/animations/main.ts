@@ -16,6 +16,7 @@ import { initCommittee } from './committee';
 import { initCrowd } from './crowd';
 import { initV5, heroIn } from './v5';
 import { initKite } from './kite';
+import { initSeams } from './seams';
 
 const html = document.documentElement;
 
@@ -41,6 +42,7 @@ if (reduceMotion()) {
   initProximity();
   initV5();
   initKite();
+  initSeams();
   initBoard();
   initOdometers();
   initHistory();

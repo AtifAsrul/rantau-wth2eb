@@ -21,7 +21,7 @@ const looks: Face[] = [
 ];
 const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(looks[i]), 'ink face', '0 0 120 120') }));
 ---
-<section class="committee section" id="committee" aria-labelledby="committee-t">
+<section class="committee section" id="committee" data-seam="slide" aria-labelledby="committee-t">
   <div class="wrap grid com__head">
     <h2 id="committee-t" class="sec__t com__t" data-chars>Committee</h2>
     <p class="sec__lead com__intro"><span class="label">{m.term}</span> {m.intro}</p>

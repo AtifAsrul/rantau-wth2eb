@@ -2,11 +2,13 @@
 // Programme, tickets and the three festival actions. Two days as tabs (the written day is the tab, the open one is
 // circled), the tickets as a plain price list, and the actions on their own hrefs, each opening its mock dialog.
 import Ring from './Ring.astro';
+import Songket from './Songket.astro';
 import c from '../../content.json';
 const f = c.flagship_event;
 const [tCta, vCta, sCta] = f.ctas;
 ---
-<section class="programme section" id="programme" aria-labelledby="programme-t">
+<section class="programme section" id="programme" data-seam="songket" aria-labelledby="programme-t">
+  <Songket class="seam-band" />
   <div class="wrap grid prog">
     <h3 id="programme-t" class="prog__t" data-chars>Programme</h3>
 

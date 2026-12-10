@@ -6,6 +6,7 @@ import Doodle from './Doodle.astro';
 import { hand } from '../utils/hand';
 import './lib/split-flap-board/flap.css';
 import { existsSync } from 'node:fs';
+import Songket from './Songket.astro';
 import c from '../../content.json';
 const f = c.flagship_event;
 
@@ -23,7 +24,8 @@ const zones = [
 ];
 const map = existsSync(`${process.cwd()}/public/art/venue-map.png`);
 ---
-<section class="festival section" id="festival" aria-labelledby="festival-t">
+<section class="festival section" id="festival" data-seam="songket" aria-labelledby="festival-t">
+  <Songket class="seam-band" />
   <div class="wrap grid fest__head">
     <h2 id="festival-t" class="sec__t fest__t" data-chars>{f.name}</h2>
     <p class="label fest__ed">{f.edition}</p>

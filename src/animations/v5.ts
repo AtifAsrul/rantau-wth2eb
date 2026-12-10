@@ -47,6 +47,23 @@ export function initV5() {
       scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
   });
 
+  // Vision: each phrase drifts into its own cell as it crosses the screen (scrubbed, so it settles with your scroll)
+  document.querySelectorAll<HTMLElement>('[data-scatter-w]').forEach((w, i) => {
+    gsap.fromTo(w, { x: (i % 2 ? 1 : -1) * (60 + (i * 37) % 90), y: 70, autoAlpha: 0 }, {
+      x: 0, y: 0, autoAlpha: 1, ease: 'none',
+      scrollTrigger: { trigger: w, start: 'top 98%', end: 'top 62%', scrub: 0.6 },
+    });
+  });
+  // the value cards come in as one pile and fan out to overlap
+  const vals = document.querySelector<HTMLElement>('[data-vals]');
+  if (vals) {
+    const cards = [...vals.querySelectorAll<HTMLElement>('[data-val]')];
+    gsap.from(cards, {
+      x: i => (1 - i) * (cards[0]?.offsetWidth ?? 300) * 0.62, y: -20, rotate: 0, ease: 'none',
+      scrollTrigger: { trigger: vals, start: 'top 90%', end: 'top 45%', scrub: 0.6 },
+    });
+  }
+
   initLogoKite();
   if (finePointer()) initDirectional();
 }

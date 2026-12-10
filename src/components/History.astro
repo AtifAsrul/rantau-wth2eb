@@ -13,7 +13,7 @@ const [vbW, vbH] = ukBox.split(' ').slice(2).map(Number);
 // one loop per milestone until the history sheet arrives (scripts/doodles/grid.py swaps these for its 8 tiles)
 const art: Record<number, string> = { 1998: 'tehtarik', 2001: 'kuali', 2006: 'tube', 2012: 'tablet', 2017: 'pelajar', 2020: 'kafe', 2023: 'satay', 2026: 'keluarga' };
 ---
-<section class="history section" id="history" aria-labelledby="history-t">
+<section class="history section" id="history" data-seam="kite" aria-labelledby="history-t">
   <div class="wrap grid hist__head">
     <h2 id="history-t" class="sec__t hist__t" data-chars>History</h2>
     <p class="sec__lead hist__intro">{h.intro}</p>
