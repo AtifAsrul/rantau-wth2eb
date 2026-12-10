@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Typing garden demo</title>
+  <!-- Dev-only demo for src/animations/garden.ts. Run: npx vite --host 127.0.0.1 --port 4390, open /scratch/garden-demo.html -->
+  <style>
+    :root { --paper: #F5F6FA; --navy: #0B1033; --red: #B4182D; --pencil: #5C6070; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--paper); color: var(--navy);
+      font-family: 'Instrument Sans Variable', system-ui, sans-serif; }
+    main { width: min(760px, 100% - 32px); padding: 48px 0; }
+    .kicker { font-size: .875rem; letter-spacing: .02em; color: var(--pencil); margin: 0 0 8px; }
+    h1 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 24px; }
+    .stage { height: clamp(180px, 34vw, 280px); cursor: text; }
+    label { display: block; font-size: .875rem; color: var(--pencil); margin-top: 8px; }
+    .row { display: flex; gap: 12px; align-items: end; border-bottom: 1px solid var(--navy); padding-bottom: 6px; }
+    /* the real control: quiet, but visible and focusable so typos stay checkable */
+    input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 1rem; color: var(--navy); padding: 6px 0; outline: none; }
+    .row:focus-within { box-shadow: 0 2px 0 var(--red); }
+    button { font: inherit; font-weight: 600; background: var(--red); color: var(--paper); border: 0; border-radius: 999px; padding: 10px 20px; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    button:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
+    #thanks { min-height: 1.5em; font-family: 'Instrument Serif', serif; font-size: 1.5rem; color: var(--red); }
+    .note { font-size: .8125rem; color: var(--pencil); }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="kicker">Letters from the field</p>
+    <h1>A note home, once a month.</h1>
+    <form id="form" novalidate>
+      <div class="stage" id="stage"></div>
+      <label for="email">Your email</label>
+      <div class="row">
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.co.uk" />
+        <button id="send">Send</button>
+      </div>
+      <p id="thanks" role="status" aria-live="polite"></p>
+      <p class="note">Demo only: nothing is sent or stored.</p>
+    </form>
+  </main>
+  <script type="module" src="./garden-demo.ts"></script>
+</body>
+</html>

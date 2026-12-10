@@ -14,6 +14,9 @@ const dialogs = [
       <h2 class="dlg__t" id={`${id}-t`}>{title}</h2>
       <p class="dlg__pick ui-0" data-pick-out></p>
       <p class="dlg__note">{note}</p>
+      <div class="dlg__stage" aria-hidden="true" data-garden-stage></div>
+      <label class="dlg__l ui-0" for={`${id}-name`}>Your first name <span class="pencil">(not saved)</span></label>
+      <input class="dlg__in" id={`${id}-name`} type="text" autocomplete="off" data-garden-in />
       <p class="dlg__done" role="status" hidden>Siap! Demo done. Nothing was saved.</p>
       <div class="dlg__row">
         <button class="btn" type="button" data-pretend>{action}</button>
@@ -24,6 +27,12 @@ const dialogs = [
 ))}
 
 <script>
+  import { initGarden, sendAway } from '../animations/garden';
+  // each mock form's name field grows in the garden line; Pretend sends it off in the airmail envelope
+  document.querySelectorAll<HTMLDialogElement>('.dlg').forEach(d => {
+    const input = d.querySelector<HTMLInputElement>('[data-garden-in]'), stage = d.querySelector<HTMLElement>('[data-garden-stage]');
+    if (input && stage) initGarden(input, stage);
+  });
   document.addEventListener('click', e => {
     const opener = (e.target as HTMLElement).closest<HTMLElement>('[data-dialog]');
     if (opener) {
@@ -38,8 +47,13 @@ const dialogs = [
       window.__lenis?.stop();
       return;
     }
-    const pretend = (e.target as HTMLElement).closest('[data-pretend]');
-    if (pretend) (pretend.closest('dialog')!.querySelector('.dlg__done') as HTMLElement).hidden = false;
+    const pretend = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-pretend]');
+    if (pretend) {
+      const d = pretend.closest('dialog')!, stage = d.querySelector<HTMLElement>('[data-garden-stage]'), input = d.querySelector<HTMLInputElement>('[data-garden-in]');
+      const show = () => { (d.querySelector('.dlg__done') as HTMLElement).hidden = false; if (input) input.value = ''; pretend.disabled = false; };
+      pretend.disabled = true;
+      if (stage && input?.value.trim()) sendAway(stage).then(show); else show();
+    }
   });
   document.querySelectorAll<HTMLDialogElement>('.dlg').forEach(d => {
     d.addEventListener('close', () => window.__lenis?.start());
@@ -69,10 +83,15 @@ const dialogs = [
 
 <style>
   .dlg { width: min(34rem, 100% - 2 * var(--gutter)); padding: clamp(1.5rem, 5vw, 2.5rem); color: var(--ink); background: var(--paper); border: 0; rotate: -.8deg; }
-  .dlg::backdrop { background: rgb(30 26 23 / .55); }
+  .dlg::backdrop { background: rgb(11 16 51 / .55); }
   .dlg__f { display: grid; gap: var(--s-2); }
   .dlg__t { font-size: var(--t-3); line-height: .95; }
   .dlg__done { font-size: var(--t-1); color: var(--red); }
+  .dlg__stage { position: relative; height: 7rem; }
+  :global(.has-motion) .dlg__in { color: transparent; caret-color: transparent; }
+  .dlg__l { margin-top: var(--s-1); }
+  .dlg__in { padding: .4em 0; font: 400 var(--t-1) / 1.2 var(--serif); color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--ink); }
+  .dlg__in:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
   .dlg__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin-top: var(--s-2); }
   .dlg__close { padding: 0; color: var(--ink); background: none; border: 0; font: 450 var(--t-0) var(--sans); cursor: pointer; }
 </style>

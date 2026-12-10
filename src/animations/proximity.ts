@@ -11,7 +11,7 @@ import { onScreen, finePointer } from '../utils/motion';
 import { rgb, mix } from '../utils/math';
 
 const RADIUS = 260, SMOOTHING = 9, IDLE_MS = 1800, GHOST_PASS = 11.4; // one full sweep of sin(.55t)
-const RED = rgb('#B4182D'), INK = rgb('#1E1A17');
+const RED = rgb('#B4182D'), INK = rgb('#0B1033');
 
 interface Letter { el: HTMLElement; cx: number; cy: number; p: number }
 
@@ -36,7 +36,7 @@ function letters(root: HTMLElement): HTMLElement[] {
 export function initProximity() {
   document.querySelectorAll<HTMLElement>('[data-proximity]').forEach(root => {
     // the name comes from the words alone: the preloader's flap counter sits in the same heading while it runs
-    if (root.tagName === 'H1') root.setAttribute('aria-label', [...root.querySelectorAll('[data-prox-word]')].map(w => w.textContent!.trim()).join(' '));
+    if (root.tagName === 'H1' && !root.hasAttribute('aria-label')) root.setAttribute('aria-label', [...root.querySelectorAll('[data-prox-word]')].map(w => w.textContent!.trim()).join(' '));
     root.querySelectorAll('[data-prox-word]').forEach(w => w.setAttribute('aria-hidden', 'true'));
     const ls: Letter[] = letters(root).map(el => ({ el, cx: 0, cy: 0, p: 0 }));
 

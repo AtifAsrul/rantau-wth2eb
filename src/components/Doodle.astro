@@ -1,20 +1,24 @@
 ---
 // A looping ink drawing (scripts/doodles: Higgsfield still -> Seedance loop -> ffmpeg re-ink). Inline it sits in a
-// line of text like a word; `block` makes it fill its box. Multiply lays its white paper straight onto ours. Until its
-// files exist in public/doodles it renders nothing, so the page never shows a broken player.
+// line of text like a word; `block` makes it fill its box. The files carry real transparency (HEVC-with-alpha .mov
+// for Safari, VP9-alpha .webm for the rest, an alpha .webp poster), so no white box shows on any paper and nothing
+// relies on mix-blend-mode any more. Until its files exist in public/doodles it renders nothing.
 import { existsSync } from 'node:fs';
 interface Props { name: string; size?: number; block?: boolean; class?: string; label?: string }
 const { name, size = 1.6, block = false, class: cls = '', label } = Astro.props;
-const has = existsSync(`${process.cwd()}/public/doodles/${name}.mp4`);
+const dir = `${process.cwd()}/public/doodles/${name}`;
+const has = existsSync(`${dir}.webm`);
+const mov = existsSync(`${dir}.mov`);
 ---
 {has && (
   <video
-    class:list={['doodle', 'ink-media', { 'doodle--block': block }, cls]}
+    class:list={['doodle', { 'doodle--block': block }, cls]}
     style={block ? undefined : `--s:${size}em`}
     data-doodle muted loop playsinline preload="none"
-    poster={`/doodles/${name}.jpg`} width="360" height="360"
+    poster={`/doodles/${name}.webp`} width="360" height="360"
     aria-hidden={label ? undefined : 'true'} aria-label={label} role={label ? 'img' : undefined} tabindex="-1">
-    <source src={`/doodles/${name}.mp4`} type="video/mp4" />
+    {mov && <source src={`/doodles/${name}.mov`} type='video/mp4; codecs="hvc1"' />}
+    <source src={`/doodles/${name}.webm`} type="video/webm" />
   </video>
 )}
 <style is:global>

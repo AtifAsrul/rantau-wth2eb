@@ -29,7 +29,7 @@ export async function initCrowd() {
       const c = Number(cols), r = Number(rows), sw = img.naturalWidth / c, sh = img.naturalHeight / r;
       for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) cast.push({ img, sx: i * sw, sy: j * sh, sw, sh });
     } else {
-      const imgs = await Promise.all(people.split(',').filter(Boolean).map(n => load(`/doodles/${n}.jpg`).catch(() => null)));
+      const imgs = await Promise.all(people.split(',').filter(Boolean).map(n => load(`/doodles/${n}.webp`).catch(() => null)));
       cast = imgs.filter((i): i is HTMLImageElement => !!i).map(img => ({ img, sx: 0, sy: 0, sw: img.naturalWidth, sh: img.naturalHeight }));
     }
   } catch { return; }

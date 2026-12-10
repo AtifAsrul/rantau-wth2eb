@@ -8,7 +8,7 @@ import { gsap } from './scroll';
 import { clamp, rgb, mix } from '../utils/math';
 
 // the unset ink starts lighter than the --pencil token: a passing state on the way to full ink, never a resting one
-const PENCIL = rgb('#9A958C'), INK = rgb('#1E1A17'), PAPER = rgb('#ECEAE4');
+const PENCIL = rgb('#9A9EB5'), INK = rgb('#0B1033'), PAPER = rgb('#F5F6FA');
 const WINDOW = 6; // letters a single ramp overlaps
 const STROKE = 0.008; // em, the faux weight at full ink
 

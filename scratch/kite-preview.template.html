@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kite preview: Rantau UK</title>
+<style>
+  :root { --paper: #F5F6FA; --ink: #0B1033; --red: #B4182D; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.4 ui-sans-serif, system-ui, sans-serif; }
+  .hero { position: relative; height: 100vh; display: grid; place-items: center; overflow: hidden; }
+  .word { font: 700 clamp(96px, 22vw, 340px)/0.8 ui-serif, Georgia, serif; letter-spacing: -0.02em; margin: 0; }
+  [data-kite] { position: absolute; left: 50%; top: 46%; width: min(44vw, 440px); aspect-ratio: 200 / 236; transform: translate(-50%, -50%); }
+  .ctl { position: fixed; left: 16px; bottom: 16px; z-index: 5; display: grid; gap: 6px; padding: 12px 14px; background: var(--paper); border: 1.5px solid var(--ink); }
+  .ctl label { display: grid; grid-template-columns: 64px 160px; align-items: center; gap: 8px; }
+  #readout { font: 12px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<section class="hero">
+  <h1 class="word">RANTAU</h1>
+  <div data-kite aria-hidden="true"></div>
+</section>
+<form class="ctl" onsubmit="return false">
+  <label>bank <input id="bank" type="range" min="-45" max="45" value="0"></label>
+  <label>pitch <input id="pitch" type="range" min="-30" max="30" value="0"></label>
+  <label>flutter <input id="flutter" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+  <label>turn <input id="turn" type="checkbox" checked></label>
+  <output id="readout"></output>
+</form>
+<script type="module">/*BUNDLE*/</script>
+</body>
+</html>

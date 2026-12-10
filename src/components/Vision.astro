@@ -1,27 +1,41 @@
 ---
-// Vision & mission: the vision is the one giant claim on the page, outlined in pencil until the scroll inks it in.
-// The mission sets in ink, the four commitments sit in a row with their drawn icons, and the three values are Malay
-// words (italic, as the content's own language rule asks) each underlined by a short length of the tali.
-import Underline from './Underline.astro';
-import Ring from './Ring.astro';
-import { hand } from '../utils/hand';
-import { doodles } from '../art/ink';
+// Vision & Mission. The vision sentence is broken into phrases set loose across the grid with room around each
+// (Shane: "random space, grid-like, as in drub.in"); they drift into their cells as you scroll. The mission is one
+// sentence; the four commitments are icon cells; the three values are cards that overlap, with the dotted songket
+// shadow from the Figma file, and fan out as they come in.
+import Icon from './Icon.astro';
+import Songket from './Songket.astro';
 import c from '../../content.json';
 const v = c.vision_mission;
+// one Streamline Freehand icon per commitment
+const commitIcon: Record<string, string> = { Connect: 'business-deal-handshake', Support: 'help-headphones-customer-support', Celebrate: 'party-decoration-banner-1', 'Give back': 'donation-charity-donate-heart-flower' };
+// the vision, cut where a reader would breathe; each phrase gets its own place on the 12 columns (col, span)
+const cuts = ['A Britain', 'where every Malaysian', 'feels at home,', 'and every home', 'has a little', 'Malaysia', 'in it.'];
+const place: [number, number][] = [[1, 4], [6, 7], [2, 6], [8, 5], [1, 4], [5, 6], [10, 3]];
+const joined = cuts.join(' ');
+if (joined !== v.vision) throw new Error(`Vision cuts drifted from content.json: "${joined}"`);
 ---
-<section class="vision section" id="vision" aria-labelledby="vision-t">
+<section class="vision section" id="vision" aria-labelledby="vision-t" data-seam="songket">
+  <Songket class="vis__band" />
   <div class="wrap grid vis">
-    <h2 id="vision-t" class="vis__claim" data-inkset="outline">{v.vision}</h2>
+    <h2 id="vision-t" class="sec__t vis__t" data-chars>Vision &amp; Mission</h2>
 
-    <div class="vis__mission" id="mission">
-      <h3 class="vis__label">Our <span class="ringed">mission<Ring variant={2} /></span></h3>
-      <p class="read" data-inkset>{v.mission}</p>
+    <p class="sr-only">{v.vision}</p>
+    <div class="scatter" aria-hidden="true" data-scatter>
+      {cuts.map((w, i) => (
+        <span class:list={['scatter__w', { 'scatter__w--red': w === 'Malaysia' }]} style={`--c:${place[i][0]};--s:${place[i][1]};--r:${i + 1}`} data-scatter-w>{w}</span>
+      ))}
+    </div>
+
+    <div class="vis__mission" id="mission" data-reveal>
+      <h3 class="label">Our mission</h3>
+      <p class="sec__lead">{v.mission}</p>
     </div>
 
     <ol class="commit" aria-label="What we commit to">
-      {v.commitments.map((m, i) => (
-        <li class="commit__i" style={`--i:${i}`} {...hand(m.title)}>
-          <span class="commit__art" set:html={doodles[m.title]} />
+      {v.commitments.map(m => (
+        <li class="commit__i" data-reveal>
+          <span class="commit__art"><Icon name={commitIcon[m.title] ?? 'party-decoration-banner-1'} /></span>
           <h3 class="commit__t">{m.title}</h3>
           <p>{m.body}</p>
         </li>
@@ -29,51 +43,56 @@ const v = c.vision_mission;
     </ol>
 
     <div class="vals" id="values">
-      <h3 class="vis__label">What we hold to</h3>
-      <dl class="vals__list">
-        {v.values.map(x => (
-          <div class="val">
-            <dt class="val__w"><em class="link-ish">{x.name}<Underline /></em></dt>
-            <dd class="val__m">{x.meaning}</dd>
-          </div>
+      <h3 class="label">What we hold to</h3>
+      <ul class="vals__deck" data-vals>
+        {v.values.map((x, i) => (
+          <li class="val-card" style={`--i:${i}`} data-val>
+            <p class="val-card__w"><em>{x.name}</em></p>
+            <p class="val-card__m">{x.meaning}</p>
+          </li>
         ))}
-      </dl>
+      </ul>
     </div>
   </div>
 </section>
 
 <style>
-  .vis { row-gap: var(--s-7); }
-  .vis__label { font-size: var(--t-2); line-height: 1; }
-  .vision > .vis > .vis__label { grid-column: 1 / -1; margin-bottom: calc(-1 * var(--s-6)); }
-  .vis__claim { grid-column: 1 / -1; font-size: var(--t-4); line-height: .92; max-width: 14em; text-wrap: balance; }
+  .vis__band { margin-bottom: var(--s-6); }
+  .vis { row-gap: var(--s-6); }
 
-  .vis__mission { grid-column: 4 / -1; display: grid; gap: var(--s-3); }
+  /* the scattered vision: phrases on their own rows and columns, lots of air */
+  .scatter { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: clamp(1rem, 3vw, 3rem); padding-block: var(--s-4); }
+  .scatter__w { grid-column: var(--c) / span var(--s); grid-row: var(--r); font: 400 clamp(2.2rem, 1rem + 4.2vw, 5.5rem) / 1 var(--serif); letter-spacing: -.025em; white-space: nowrap; }
+  .scatter__w--red { color: var(--red); }
+
+  .vis__mission { grid-column: 4 / -1; display: grid; gap: var(--s-2); }
 
   .commit { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-5); }
   .commit__i { display: grid; gap: var(--s-1); align-content: start; }
-  .commit__art { display: block; width: 5.5rem; color: var(--ink); margin-bottom: var(--s-1); }
-  .commit__art :global(svg) { width: 100%; height: auto; overflow: visible; }
+  .commit__art { display: block; color: var(--ink); margin-bottom: var(--s-1); }
+  .commit__art :global(.icon) { width: 3.5rem; height: 3.5rem; }
   .commit__t { font-size: var(--t-2); line-height: 1; }
 
+  /* the values: three cards that overlap, each with the dotted songket shadow */
   .vals { grid-column: 1 / -1; display: grid; gap: var(--s-4); }
-  .vals__list { display: grid; gap: var(--s-5); }
-  .val { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: baseline; }
-  /* each word on one line (Gotong-royong must not break at its hyphen), stepped in by hand */
-  .val__w { grid-column: 1 / 10; font-size: min(var(--t-4), 13vw); line-height: .9; white-space: nowrap; }
-  .val:nth-child(2) .val__w { padding-left: 6vw; }
-  .val:nth-child(3) .val__w { padding-left: 12vw; }
-  .val__m { grid-column: 10 / -1; font-size: var(--t-1); max-width: 18em; }
-  .link-ish { position: relative; display: inline-block; }
-  .link-ish :global(svg) { position: absolute; left: -2%; bottom: -.12em; width: 104%; height: .22em; overflow: visible; pointer-events: none; color: var(--ink); }
-  .link-ish :global(path) { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .vals__deck { display: flex; justify-content: center; padding: var(--s-3) var(--s-4) var(--s-5); }
+  .val-card { position: relative; flex: 0 1 24rem; min-height: 15rem; margin-left: -3.5rem; padding: var(--s-4) var(--s-3); display: grid; align-content: space-between; gap: var(--s-3); rotate: calc((var(--i) - 1) * 3deg); translate: 0 calc(var(--i) * 1.2rem); }
+  .val-card:first-child { margin-left: 0; }
+  /* rotate makes each card its own layer, so the face and the shadow are pseudo-layers inside it */
+  .val-card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--paper); border: 1px solid var(--ink); }
+  .val-card::after { content: ''; position: absolute; inset: 10px -10px -10px 10px; z-index: -2; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='3' cy='3' r='1.1' fill='%230B1033'/%3E%3C/svg%3E"); }
+  .val-card__w { font: 400 clamp(2rem, 1.2rem + 1.9vw, 3.3rem) / .95 var(--serif); white-space: nowrap; letter-spacing: -.02em; }
+  .val-card__m { font: 450 var(--t-0) / 1.45 var(--sans); }
+  .val-card:hover { z-index: 2; }
 
   @media (max-width: 899px) {
+    .scatter { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .scatter__w { grid-column: min(var(--c), 3) / span min(var(--s), 6); white-space: normal; }
     .vis__mission { grid-column: 1 / -1; }
     .commit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .val__w, .val:nth-child(n) .val__w, .val__m { grid-column: 1 / -1; }
-    .val:nth-child(n) .val__w { padding-left: 0; }
-    .val__m { margin-top: var(--s-2); }
+    .vals__deck { flex-direction: column; align-items: center; padding-inline: 0; }
+    .val-card { flex: none; width: min(100%, 22rem); margin: -2rem 0 0; translate: calc((var(--i) - 1) * 1rem) 0; }
+    .val-card:first-child { margin-top: 0; }
   }
   @media (max-width: 479px) { .commit { grid-template-columns: 1fr; } }
 </style>

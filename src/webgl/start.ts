@@ -5,13 +5,17 @@ import { tingkat } from './tingkat';
 import { ScrollTrigger } from '../animations/scroll';
 import gasingSpec from '../vendor/animemake/specs/gasing.anime.js';
 import tingkatSpec from '../vendor/animemake/specs/tingkat.anime.js';
+import kiteSpec from '../vendor/animemake/specs/kite.anime.js';
+import { kite3d } from './kite';
 
 /** Throws when WebGL is unavailable; the caller then drops `has-world` and the page keeps its drawn fallbacks. */
 export function startWorld() {
   const world = createWorld();
   try {
-    if (document.querySelector('[data-gasing-home]') && document.getElementById('facts')) world.add(gasingSpec, gasing);
+    if (document.getElementById('facts')) world.add(gasingSpec, gasing);
     if (document.getElementById('highlights')) world.add(tingkatSpec, tingkat);
+    // the 3D kite on wide screens; phones keep the drawn one (lighter, and it reads better small)
+    if (document.querySelector('[data-kite]') && matchMedia('(min-width: 900px)').matches) { world.add(kiteSpec, kite3d); document.documentElement.classList.add('kite-3d'); }
   } catch (e) {
     world.destroy(); // no orphan canvas or ticker behind the fallback
     throw e;

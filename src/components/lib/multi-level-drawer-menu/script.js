@@ -76,8 +76,8 @@ import { gsap } from 'gsap';
     let CLIP_HIDDEN  = 'inset(0% 100% 0% 0% round ' + PANEL_RADIUS + 'px)';
     let CLIP_VISIBLE = 'inset(0% 0% 0% 0% round '   + PANEL_RADIUS + 'px)';
 
-    let TOGGLE_DARK  = '#1E1A17';
-    let TOGGLE_LIGHT = '#1E1A17'; // site: the toggle stays ink over our paper panel
+    let TOGGLE_DARK  = '#0B1033';
+    let TOGGLE_LIGHT = '#0B1033'; // site: the toggle stays ink over our paper panel
 
     // --- State ----------------------------------------------------------------
     let isOpen          = false;
@@ -285,7 +285,7 @@ import { gsap } from 'gsap';
       let primaryItems  = container.querySelectorAll('[data-anm-mldm-primary]');
       let primaryLabels = container.querySelectorAll('.mldm_primary_label');
       let explore       = container.querySelector('.mldm_explore');
-      let cards         = container.querySelectorAll('.mldm_card');
+      let cards         = container.querySelectorAll('.mldm_card, .mldm_reach'); // site: the contact list takes the cards' place in the stagger
       let footerLinks   = container.querySelectorAll('.mldm_footer_link');
 
       let labelHeight = labelOpen ? labelOpen.offsetHeight : 16;
@@ -316,8 +316,10 @@ import { gsap } from 'gsap';
       openTl.set(toggle,           { color: TOGGLE_DARK });
       if (logoEl) openTl.set(logoEl, { color: TOGGLE_DARK });
       openTl.set(labelTrack,       { y: 0 });
-      openTl.set(iconTop,          { y: -ICON_BURGER_OFFSET, rotation: 0 });
-      openTl.set(iconBottom,       { y:  ICON_BURGER_OFFSET, rotation: 0 });
+      if (iconTop && iconBottom) { // site: the hand-drawn icons crossfade in CSS instead of these two lines
+        openTl.set(iconTop,          { y: -ICON_BURGER_OFFSET, rotation: 0 });
+        openTl.set(iconBottom,       { y:  ICON_BURGER_OFFSET, rotation: 0 });
+      }
       primaryItems.forEach(function (btn) {
         let dot = btn.querySelector('.mldm_primary_dot');
         if (dot) openTl.set(dot, { scale: 0 });

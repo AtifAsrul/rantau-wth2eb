@@ -1,0 +1,87 @@
+---
+// The first-visit intro, after dmat.yt's "Rose Petal" edit breakdown: the subject comes back in a new medium every beat
+// (cut-out on guides → title → macro push-in → pixel dissolve into a songket star → crops in a row joined by a curved
+// path → letters popping → navy to paper → the definition, with the kite boxed in as a letter that opens into the
+// hero). Played by animations/preloader.ts in ~5 s; skippable; only when html.has-preload (set inline in Base.astro).
+import c from '../../content.json';
+const crops: [string, string][] = [['kelapa', 'Kampung'], ['pelajar', 'Berangkat'], ['tube', 'London 1998'], ['satay', 'Festival'], ['keluarga', 'Home']];
+const kite = `<path d="M120 12L204 70L120 168L36 70Z" fill="var(--ink)"/><path d="M120 12V168M36 70C78 58 162 58 204 70" fill="none" stroke="var(--paper)" stroke-width="4"/><path d="M111.0 59.5A9 9 0 1 0 129.0 59.5A9 9 0 1 0 111.0 59.5ZM121.0 66.8A9 9 0 1 0 139.0 66.8A9 9 0 1 0 121.0 66.8ZM117.2 78.5A9 9 0 1 0 135.2 78.5A9 9 0 1 0 117.2 78.5ZM104.8 78.5A9 9 0 1 0 122.8 78.5A9 9 0 1 0 104.8 78.5ZM101.0 66.8A9 9 0 1 0 119.0 66.8A9 9 0 1 0 101.0 66.8Z" fill="var(--red)"/><circle cx="120" cy="70" r="3.8" fill="var(--paper)"/>`;
+---
+<div class="pre" aria-hidden="true" data-pre>
+  <!-- 1. guides: thirds, crosshair dots, diagonals to the centre -->
+  <svg class="pre__guides" viewBox="0 0 100 100" preserveAspectRatio="none" data-pre-guides>
+    <path d="M33.3 0V100M66.6 0V100M0 33.3H100M0 66.6H100" />
+    <path class="pre__diag" d="M0 0L50 50M100 0L50 50M0 100L50 50M100 100L50 50" />
+  </svg>
+  <div class="pre__dots" data-pre-dots><span style="left:33.3%;top:33.3%"></span><span style="left:66.6%;top:33.3%"></span><span style="left:33.3%;top:66.6%"></span><span style="left:66.6%;top:66.6%"></span></div>
+  <svg class="pre__kite" viewBox="0 0 240 240" data-pre-kite set:html={kite} />
+  <span class="pre__tag" data-pre-tag>WAU_01 · 51.5° N</span>
+
+  <!-- 2. title + micro column -->
+  <p class="pre__word" data-pre-word>RANTAU</p>
+  <p class="pre__meta" data-pre-meta>rantau (n.)<br />1998<br />London<br />Europe/London</p>
+
+  <!-- 3–4. the push-in lands on navy; the bunga raya dissolves into blocks that re-form as a songket star -->
+  <canvas class="pre__px" data-pre-px></canvas>
+
+  <!-- 5. five crops in a row on red, joined by the kite string -->
+  <div class="pre__crops" data-pre-crops>
+    {crops.map(([n, label]) => (
+      <figure class="pre__crop" data-pre-crop>
+        <img src={`/doodles/${n}.webp`} alt="" width="360" height="360" decoding="async" />
+        <figcaption>{label}</figcaption>
+      </figure>
+    ))}
+    <svg class="pre__path" viewBox="0 0 1000 200" preserveAspectRatio="none" data-pre-path><path pathLength="1" d="M40 150C180 20 240 180 380 90S620 10 700 120 900 40 980 70" /></svg>
+  </div>
+
+  <!-- 6. letters pop -->
+  <p class="pre__pop" data-pre-pop>{'MERANTAU'.split('').map(ch => <span>{ch}</span>)}</p>
+
+  <!-- 7. the definition, and RANTAU with the kite boxed in for the second A -->
+  <div class="pre__def" data-pre-def>
+    <p class="pre__hw">ran·tau <span>(n.)</span></p>
+    <p class="pre__mean">{c.about.name_meaning}</p>
+  </div>
+  <p class="pre__final" data-pre-final>RANT<span class="pre__box" data-pre-box><svg viewBox="0 0 240 240" set:html={kite} /></span>U</p>
+
+  <button class="pre__skip" type="button" data-pre-skip>Skip intro</button>
+</div>
+
+<style>
+  .pre { display: none; }
+  :global(.has-preload) .pre { position: fixed; inset: 0; z-index: 200; display: block; overflow: hidden; color: var(--ink); background: var(--paper); }
+  :global(.has-preload) body { overflow: hidden; }
+  .pre > * { position: absolute; }
+  .pre__guides { inset: 0; width: 100%; height: 100%; }
+  .pre__guides path { fill: none; stroke: #E8A9B2; stroke-width: .6; vector-effect: non-scaling-stroke; } /* the reel's pale red guides */
+  .pre__guides .pre__diag { stroke: var(--rule); }
+  .pre__dots { inset: 0; }
+  .pre__dots span { position: absolute; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: var(--red); }
+  .pre__kite { left: 50%; top: 42%; width: min(22vmin, 11rem); translate: -50% -50%; overflow: visible; }
+  .pre__tag { left: 50%; top: calc(42% + min(13vmin, 6.6rem)); translate: -50% 0; padding: .25em .5em; font: 500 .7rem / 1 var(--sans); letter-spacing: .04em; color: var(--paper); background: var(--red); white-space: nowrap; }
+  .pre__word { left: 0; right: 0; bottom: 8vh; text-align: center; font: 400 clamp(4rem, 19vw, 18rem) / .8 var(--serif); letter-spacing: -.03em; max-width: none; }
+  .pre__meta { right: var(--gutter); top: 50%; translate: 0 -50%; font: 500 .7rem / 1.5 var(--sans); color: var(--pencil); max-width: none; }
+  .pre__px { inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .pre__crops { inset: 0; display: flex; align-items: center; justify-content: center; gap: 2vw; padding: 0 4vw; background: var(--red); opacity: 0; }
+  .pre__crop { position: relative; margin: 0; width: min(16vw, 12rem); aspect-ratio: 1; background: var(--paper); outline: 1px solid var(--paper); outline-offset: 5px; }
+  .pre__crop img { width: 100%; height: 100%; object-fit: cover; }
+  .pre__crop figcaption { position: absolute; left: 0; top: -1.6rem; font: 500 .7rem / 1 var(--sans); color: var(--paper); white-space: nowrap; }
+  .pre__path { position: absolute; left: 0; right: 0; top: 50%; width: 100%; height: 40vh; translate: 0 -10%; overflow: visible; pointer-events: none; }
+  .pre__path path { fill: none; stroke: var(--paper); stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: non-scaling-stroke; }
+  .pre__pop { inset: 0; display: flex; align-items: center; justify-content: center; gap: .02em; font: 400 clamp(3rem, 13vw, 12rem) / 1 var(--serif); color: var(--paper); max-width: none; }
+  .pre__pop span { display: inline-block; opacity: 0; }
+  .pre__def { left: var(--gutter); top: 14vh; max-width: 34rem; opacity: 0; }
+  .pre__hw { font: 400 clamp(2rem, 1.4rem + 2vw, 3.4rem) / 1 var(--serif); color: var(--red); }
+  .pre__hw span { color: var(--pencil); font-size: .55em; }
+  .pre__mean { margin-top: var(--s-2); font: 450 var(--t-0) / 1.5 var(--sans); color: var(--ink); }
+  .pre__final { left: 0; right: 0; bottom: 10vh; display: flex; align-items: center; justify-content: center; font: 400 clamp(4rem, 19vw, 18rem) / .8 var(--serif); letter-spacing: -.03em; max-width: none; opacity: 0; }
+  .pre__box { position: relative; display: inline-grid; place-items: center; width: .72em; height: .72em; margin: 0 .04em; background: var(--paper); outline: 2px solid var(--red); }
+  .pre__box svg { width: 70%; height: 70%; overflow: visible; }
+  .pre__skip { right: var(--gutter); bottom: var(--s-3); z-index: 2; padding: .5em 1em; font: 500 .8rem / 1 var(--sans); color: var(--ink); background: var(--paper); border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ink); cursor: pointer; }
+  @media (max-width: 767px) {
+    .pre__crops { gap: 3vw; padding: 0 3vw; }
+    .pre__crop { width: 16vw; }
+    .pre__meta { display: none; }
+  }
+</style>

@@ -15,7 +15,7 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#ECEAE4" />
+    <meta name="theme-color" content="#F5F6FA" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={Astro.site} />
     <meta property="og:title" content={title} />
@@ -23,7 +23,7 @@ const { title, description } = Astro.props;
     <meta property="og:type" content="website" />
     <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
     <!-- motion layout from the first paint (sticky stages, tall tracks); main.ts removes it again for reduced motion -->
-    <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('has-motion', ...('WebGL2RenderingContext' in window ? ['has-world'] : []));</script>
+    <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('has-motion', ...('WebGL2RenderingContext' in window ? ['has-world'] : [])); try { if (sessionStorage.getItem('rantau:seen') !== '1') document.documentElement.classList.add('has-preload'); } catch {} }</script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

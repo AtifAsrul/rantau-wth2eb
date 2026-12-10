@@ -10,12 +10,13 @@ import { initDoodles } from './doodles';
 import { initProximity } from './proximity';
 import { initBoard, initOdometers } from './numbers';
 import { initHistory } from './history';
-import { initFilms } from './films';
 import { initTali } from './tali';
 import { initPointer } from './pointer';
-import { initVelocity } from './velocity';
 import { initCommittee } from './committee';
 import { initCrowd } from './crowd';
+import { initV5, heroIn } from './v5';
+import { initKite } from './kite';
+import { initSeams } from './seams';
 
 const html = document.documentElement;
 
@@ -27,6 +28,7 @@ if (reduceMotion()) {
   startScroll();
   const hero = document.getElementById('top');
   runPreloader().catch(() => {}).then(() => {
+    heroIn(); // after the intro, and after proximity has split the name into letters
     if (hero) drawScribbles(hero);
     // the 3D world loads on its own once the hero is up; without WebGL the sticky stages fold back to drawn lists
     if (html.classList.contains('has-world')) import('../webgl/start')
@@ -38,13 +40,14 @@ if (reduceMotion()) {
   initInkset();
   initDoodles();
   initProximity();
+  initV5();
+  initKite();
+  initSeams();
   initBoard();
   initOdometers();
   initHistory();
-  initFilms();
   initTali();
   initPointer();
-  initVelocity();
   initCommittee();
   initCrowd();
   document.fonts?.ready.then(() => ScrollTrigger.refresh());

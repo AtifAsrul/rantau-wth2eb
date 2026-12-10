@@ -1,26 +1,29 @@
 ---
 // Footer, arranged like balun.com's: a full-width sign-up line, the socials stacked large on the left and the small
 // print on the right, then a little busy street of people walking along the tops of a giant edge-to-edge "rantau".
-// The tali underlines it, and the gasing that spun in the hero comes to rest in the bowl of the first "a".
+// The tali underlines it, and the kite that has followed you down the page lands on the U (animations/kite.ts).
 // Crowd walk adapted from Skiper UI (skiper39), ported to vanilla TS in animations/crowd.ts.
 import { existsSync } from 'node:fs';
+import Icon from './Icon.astro';
 import c from '../../content.json';
 const k = c.contact;
 const socials: [string, string][] = [['Instagram', k.social.instagram], ['TikTok', k.social.tiktok], ['Facebook', k.social.facebook], ['LinkedIn', k.social.linkedin]];
 const street = existsSync(`${process.cwd()}/public/art/street.png`);
-const letters = 'rantau'.split('');
+const letters = 'RANTAU'.split('');
 const sprites = existsSync(`${process.cwd()}/public/art/crowd-sprites.png`);
 // until the sprite sheet exists, the street is walked by the doodle cast's posters
 const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,beca,kafe,singa';
 ---
-<footer class="site-foot" id="contact" aria-labelledby="foot-t">
+<footer class="site-foot" id="contact" data-seam="fade" aria-labelledby="foot-t">
   <h2 id="foot-t" class="sr-only">Contact and links</h2>
 
   <form class="wrap news" data-news novalidate>
-    <label class="news__l" for="news-email">Get festival news</label>
+    <label class="news__l" for="news-email">Letters from the field</label>
+    <p class="news__sub ui-0 pencil">One email a month about the festival and the network.</p>
+    <div class="news__stage" aria-hidden="true" data-garden-stage></div>
     <div class="news__row">
       <input class="news__in" id="news-email" name="email" type="email" autocomplete="off" placeholder="your@email" aria-describedby="news-note" />
-      <button class="news__go" type="submit">Send <span aria-hidden="true">→</span></button>
+      <button class="news__go" type="submit">Send <Icon name="send-email-fly" /></button>
       <svg class="news__stripe" viewBox="0 0 400 6" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <defs><pattern id="airmail" width="24" height="6" patternUnits="userSpaceOnUse" patternTransform="skewX(-40)"><rect width="8" height="6" fill="var(--red)" /><rect x="12" width="8" height="6" fill="var(--navy)" /></pattern></defs>
         <rect width="400" height="6" fill="url(#airmail)" />
@@ -39,10 +42,10 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
     <div class="small ui-0">
       <p class="small__place">London, United Kingdom</p>
       <dl class="small__dl">
-        <div><dt class="pencil">Email</dt><dd><a href={`mailto:${k.email}`}>{k.email}</a></dd></div>
-        <div><dt class="pencil">Festival</dt><dd><a href={`mailto:${k.festival_email}`}>{k.festival_email}</a></dd></div>
-        <div><dt class="pencil">Helpline</dt><dd>{k.helpline}</dd></div>
-        <div><dt class="pencil">Post</dt><dd>{k.address}</dd></div>
+        <div><dt class="pencil"><Icon name="send-email-fly" /> Email</dt><dd><a href={`mailto:${k.email}`}>{k.email}</a></dd></div>
+        <div><dt class="pencil"><Icon name="circus-tent" /> Festival</dt><dd><a href={`mailto:${k.festival_email}`}>{k.festival_email}</a></dd></div>
+        <div><dt class="pencil"><Icon name="phone-ring" /> Helpline</dt><dd>{k.helpline}</dd></div>
+        <div><dt class="pencil"><Icon name="worldwide-web-location-pin" /> Post</dt><dd>{k.address}</dd></div>
       </dl>
       <p><a class="link" href="#top">Back to the top</a></p>
     </div>
@@ -52,7 +55,7 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
     {street && <img class="street__bg ink-media" src="/art/street.png" alt="" width="2100" height="900" loading="lazy" decoding="async" />}
     <canvas class="street__crowd ink-media" aria-hidden="true" data-crowd data-sheet={sprites ? '/art/crowd-sprites.png' : undefined} data-people={sprites ? undefined : walkers}></canvas>
     <p class="mark" aria-hidden="true" data-proximity>
-      {letters.map((ch, i) => <span class="mark__ch" data-gasing-rest={i === 1 ? '' : undefined}>{ch}</span>)}
+      {letters.map(ch => <span class="mark__ch">{ch}</span>)}
     </p>
     <svg class="mark__tali" viewBox="0 0 1000 24" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-tali="footer">
       <path pathLength="1" d="M6 14C160 6 330 18 500 12s330-8 488 2" />
@@ -61,19 +64,29 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
 
   <div class="wrap colo ui">
     <p>{c.footer.text}</p>
-    <p class="pencil">Crowd walk adapted from Skiper UI (skiper39). Set in Instrument Serif and Instrument Sans.</p>
+    <p class="pencil">Crowd walk adapted from Skiper UI (skiper39). <a href="https://streamlinehq.com" rel="noopener">Free icons from Streamline</a> (Freehand, CC BY 4.0). Set in Instrument Serif and Instrument Sans.</p>
   </div>
 </footer>
 
 <script>
-  // The sign-up is a mock: say thanks, clear the field, keep nothing.
+  // The sign-up is a mock: what you type grows in the garden line above the field (Type Garden's glide, with bunga
+  // raya sprigs), Send folds it into an airmail envelope that flies off, then thanks. Nothing is sent or kept.
+  import { initGarden, sendAway } from '../animations/garden';
   const form = document.querySelector<HTMLFormElement>('[data-news]')!;
   const done = form.querySelector<HTMLElement>('[data-news-done]')!;
-  form.addEventListener('submit', e => {
+  const input = form.elements.namedItem('email') as HTMLInputElement;
+  const stage = form.querySelector<HTMLElement>('[data-garden-stage]')!;
+  const go = form.querySelector<HTMLButtonElement>('.news__go')!;
+  initGarden(input, stage);
+  input.addEventListener('input', () => { done.textContent = ''; });
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    const input = form.elements.namedItem('email') as HTMLInputElement;
-    done.textContent = input.value.trim() ? 'Terima kasih! (Demo: nothing was sent or saved.)' : 'Type an email first, then press Send.';
+    if (!input.value.trim()) { done.textContent = 'Type an email first, then press Send.'; input.focus(); return; }
+    go.disabled = true;
+    await sendAway(stage);
     input.value = '';
+    done.textContent = 'Terima kasih! (Demo: nothing was sent or saved.)';
+    go.disabled = false;
   });
 </script>
 
@@ -82,8 +95,11 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
 
   .news { display: grid; gap: var(--s-2); margin-bottom: var(--s-7); }
   .news__l { font-size: var(--t-2); line-height: 1; }
+  /* with motion the garden line above shows what you type, so the field itself only keeps the caret's place */
+  :global(.has-motion) .news__in, :global(.has-motion) .news__in::placeholder { color: transparent; caret-color: transparent; }
+  .news__stage { position: relative; height: clamp(9rem, 18vw, 15rem); cursor: text; }
   .news__row { position: relative; display: flex; align-items: end; gap: var(--s-3); padding-bottom: .5rem; }
-  .news__in { flex: 1; min-width: 0; padding: .2em 0; font: 400 var(--t-3) / 1.1 var(--serif); color: var(--ink); background: none; border: 0; border-radius: 0; }
+  .news__in { flex: 1; min-width: 0; padding: .2em 0; font: 400 var(--t-1) / 1.1 var(--serif); color: var(--ink); background: none; border: 0; border-radius: 0; }
   .news__in::placeholder { color: var(--pencil); opacity: 1; }
   .news__in:focus { outline: none; }
   .news__row:focus-within .news__stripe { height: 8px; }
@@ -101,14 +117,14 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
   .small { grid-column: 9 / -1; display: grid; gap: var(--s-3); align-content: start; }
   .small a:not(.link) { color: inherit; text-underline-offset: .2em; }
   .small__dl { display: grid; gap: var(--s-1); }
-  .small__dl div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); }
+  .small__dl div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); }
   .small__dl dd { overflow-wrap: anywhere; }
 
-  /* a container, so the wordmark can be sized to its width: "rantau" in Instrument Serif is 2.28em wide */
+  /* a container, so the wordmark can be sized to its width: "RANTAU" in Instrument Serif is 2.96em wide */
   .street { position: relative; padding-top: clamp(6rem, 14vw, 14rem); container-type: inline-size; }
   .street__bg { position: absolute; inset: 0 0 auto; width: 100%; height: auto; pointer-events: none; }
   .street__crowd { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: calc(clamp(6rem, 14vw, 14rem) + 14cqi); pointer-events: none; }
-  .mark { position: relative; display: flex; justify-content: center; font-size: calc((100cqi - var(--gutter)) / 2.3); line-height: .74; color: var(--red); white-space: nowrap; user-select: none; }
+  .mark { position: relative; display: flex; justify-content: center; font-size: calc((100cqi - var(--gutter)) / 3.02); line-height: .74; color: var(--ink); white-space: nowrap; user-select: none; }
   .mark__ch { display: inline-block; }
   .mark__tali { display: block; width: calc(100% - var(--gutter)); height: clamp(.8rem, 2vw, 1.5rem); margin: var(--s-1) auto 0; overflow: visible; }
   .mark__tali path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; } /* no non-scaling-stroke: on this stretched viewBox it breaks the drawn dash in two */

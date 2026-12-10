@@ -8,10 +8,10 @@ import c from '../../content.json';
 const hl = c.flagship_event.highlights;
 const inside = ['satay', 'singa', 'congkak', 'kerja', 'roti'];
 ---
-<section class="tingkat" id="highlights" aria-labelledby="highlights-t" data-tingkat>
+<section class="tingkat" id="highlights" data-seam="kite" aria-labelledby="highlights-t" data-tingkat>
   <div class="tk__stage" data-tingkat-stage>
     <div class="wrap tk__in">
-      <h3 id="highlights-t" class="tk__t" data-rise>What's in the <em>tingkat</em></h3>
+      <h3 id="highlights-t" class="tk__t" data-chars>Highlights</h3>
       <button class="link tk__btn" type="button" aria-expanded="true" aria-controls="tk-tiers" data-tingkat-btn hidden>Show every tier at once</button>
       <div class="tk__slot" aria-hidden="true" data-tingkat-slot>
         <span class="tk__lid" set:html={tingkatLid} />
@@ -34,7 +34,7 @@ const inside = ['satay', 'singa', 'congkak', 'kerja', 'roti'];
 <style>
   .tingkat { position: relative; padding-block: var(--s-6); }
   .tk__in { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-4); }
-  .tk__t { grid-column: 1 / -1; font-size: var(--t-3); line-height: 1; }
+  .tk__t { grid-column: 1 / -1; font-size: clamp(2.75rem, 1.5rem + 4vw, 6rem); line-height: .92; letter-spacing: -.03em; }
   .tk__btn { grid-column: 1 / -1; justify-self: start; padding: 0; color: var(--ink); background: none; border: 0; font: 450 var(--t-0) var(--sans); cursor: pointer; }
   .tk__slot { grid-column: 1 / 5; grid-row: 3; display: grid; justify-items: center; align-content: start; color: var(--ink); }
   .tk__lid, .tk__tier { display: block; width: min(100%, 15rem); }

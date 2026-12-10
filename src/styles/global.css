@@ -42,9 +42,6 @@ p { max-width: 34em; text-wrap: pretty; }
 .section { position: relative; padding-block: var(--section); }
 .paper-grid { position: fixed; inset: 0; z-index: -1; pointer-events: none; } /* behind the page but above its paper, so nothing else needs a z-index */
 .paper-grid .wrap { height: 100%; }
-.paper-grid span { box-shadow: inset 1px 0 0 var(--paper-2); }
-.paper-grid span:nth-child(3n + 2), .paper-grid span:nth-child(3n) { box-shadow: none; }
-.paper-grid span:last-child { box-shadow: inset -1px 0 0 var(--paper-2); }
 /* the WebGL world: placed right after the grid, so it draws under every line of text */
 .world { position: fixed; inset: 0 auto auto 0; z-index: -1; pointer-events: none; }
 /* no z-index on main or the footer: a stacking context there would give multiply a transparent backdrop (white boxes) */
@@ -52,20 +49,33 @@ p { max-width: 34em; text-wrap: pretty; }
 /* set by hand: a seeded tilt and nudge from utils/hand.ts (a transform only, so layout never moves) */
 [data-hand] { rotate: var(--tilt, 0deg); translate: var(--nudge, 0) 0; }
 
-/* the riso print run: red titles carry an ink copy a hair off register */
-.overprint { color: var(--red); text-shadow: 2px 1.5px 0 var(--ink); }
+.overprint { color: var(--red); }
 
-/* actions: a red ink blob, cut by hand, and a word with a drawn underline */
+/* actions (v5): a red pill whose ink rises from where the pointer came in, and a word with an arrow that runs ahead */
 .btn {
+  position: relative; isolation: isolate; overflow: hidden;
   display: inline-flex; align-items: center; gap: .5em;
-  padding: .62em 1.15em .58em;
+  padding: .85em 1.45em .8em;
   font: 500 var(--t-0) / 1 var(--sans);
   color: var(--paper); background: var(--red);
-  border-radius: 1.3em .5em 1.1em .45em / .6em 1.2em .55em 1em;
+  border-radius: 999px;
   text-decoration: none;
-  transition: background-color var(--fast) var(--ease);
 }
-.btn:hover { background: var(--ink); }
+.btn::before {
+  content: ''; position: absolute; z-index: -1; left: var(--mx, 50%); top: var(--my, 50%); width: 260%; aspect-ratio: 1;
+  translate: -50% -50%; scale: 0; border-radius: 50%; background: var(--ink); transition: scale .6s var(--ease);
+}
+.btn:hover::before, .btn:focus-visible::before { scale: 1; }
+.btn--ghost { color: var(--ink); background: none; box-shadow: inset 0 0 0 1px var(--ink); }
+.btn--ghost:hover, .btn--ghost:focus-visible { color: var(--paper); }
+.arrow { position: relative; display: inline-flex; align-items: center; gap: .45em; font: 500 var(--t-0) / 1.1 var(--sans); color: var(--ink); text-decoration: none; padding-block: .25em; }
+.arrow::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; scale: 0 1; transform-origin: 100% 50%; transition: scale .5s var(--ease); }
+.arrow:hover::after, .arrow:focus-visible::after { scale: 1 1; transform-origin: 0 50%; }
+.arrow__i { display: inline-block; transition: translate .5s var(--ease); }
+.arrow:hover .arrow__i, .arrow:focus-visible .arrow__i { translate: .35em 0; }
+/* the small left-column label every v5 section starts with */
+.label { font: 500 .8125rem / 1.3 var(--sans); color: var(--pencil); }
+.rule { border: 0; height: 1px; background: var(--rule); margin: 0; }
 .link {
   position: relative; display: inline-block; padding-block: .2em;
   font: 500 var(--t-0) / 1.1 var(--sans);
@@ -88,18 +98,18 @@ p { max-width: 34em; text-wrap: pretty; }
 }
 .balloon::after {
   content: ''; position: absolute; left: 22%; top: calc(100% - 1px); width: 22px; height: 20px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M1 0C5 7 5 13 2 19 9 14 14 7 21 0' fill='%23ECEAE4' stroke='%231E1A17' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M1 0C5 7 5 13 2 19 9 14 14 7 21 0' fill='%23F5F6FA' stroke='%230B1033' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;
 }
 
 /* marginalia: a pencil note with an arrow, as if written in afterwards */
 .note { font: italic 400 var(--t-1) / 1.1 var(--serif); color: var(--pencil); }
 
-/* doodles and films are ink on white; multiply lays them straight onto the paper */
+/* doodles are ink on white; multiply lays them straight onto the paper */
 .ink-media { mix-blend-mode: multiply; filter: brightness(1.02); /* h264 decodes white as ~253: lift it so no box shows */ }
 /* a transform on an ancestor (hand tilt, a rising title) isolates it, and the media would multiply onto nothing:
    multiply that whole ancestor instead (ink text on paper barely changes) */
 /* sticky stages are stacking contexts too (sticky always makes one), so they blend as a group as well */
-:is([data-hand], [data-rise], [data-track-row], .hist__stage, .spin__stage, .tk__stage, .film__stage):has(.ink-media) { mix-blend-mode: multiply; }
+:is([data-hand], [data-rise], [data-track-row], .hist__stage, .spin__stage, .tk__stage):has(.ink-media) { mix-blend-mode: multiply; }
 
 .skip { position: absolute; left: var(--s-2); top: -5rem; z-index: 200; padding: .6rem 1rem; background: var(--ink); color: var(--paper); font: 500 var(--t-0) var(--sans); text-decoration: none; }
 .skip:focus { top: var(--s-2); }
@@ -111,15 +121,13 @@ p { max-width: 34em; text-wrap: pretty; }
 /* pieces the motion layer adds at runtime */
 .ink-w { white-space: nowrap; }
 .prox-c, .mark__ch { display: inline-block; transform-origin: 50% 85%; }
-/* the cursor badge: hidden until the pointer is over something to play with, then a red scribbled ring and a word */
-.cursor { position: fixed; left: 0; top: 0; z-index: 90; width: 0; height: 0; pointer-events: none; }
-.cursor svg, .cursor__w { position: absolute; left: 0; top: 0; translate: -50% -50%; }
-.cursor svg { width: 5.5rem; height: 5.5rem; overflow: visible; scale: .3; opacity: 0; transition: scale var(--slow) var(--ease), opacity var(--fast); }
-.cursor path { fill: none; stroke: var(--red); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.cursor__w { font: 500 var(--t-s) / 1 var(--sans); color: var(--red); white-space: nowrap; opacity: 0; transition: opacity var(--fast); }
-.cursor.is-on.is-big svg { scale: 1; opacity: 1; }
-.cursor.is-on.is-big .cursor__w { opacity: 1; }
-/* the committee portrait that floats beside the cursor */
-.portrait { position: fixed; left: 0; top: 0; z-index: 30; width: 9rem; color: var(--ink); pointer-events: none; opacity: 0; transition: opacity var(--fast); }
-.portrait svg { width: 100%; height: auto; }
-.portrait.is-on { opacity: 1; }
+
+/* the hero waits, unpainted, for its spring-in (v5.ts heroIn); without motion it is simply there */
+.has-motion .hero__word, .has-motion [data-hero-in] { opacity: 0; animation: hero-failsafe 0s 2.5s forwards; } /* shown anyway if the script never runs */
+@keyframes hero-failsafe { to { opacity: 1; } }
+.ch-w { white-space: nowrap; }
+.sec__t { grid-column: 1 / -1; font-size: var(--t-title); line-height: .88; letter-spacing: -.035em; }
+.sec__lead { grid-column: 1 / -1; font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.5rem); line-height: 1.1; letter-spacing: -.015em; max-width: 22em; }
+.seam-band { margin-bottom: var(--s-6); }
+/* data-seam="slide": the section is a fresh sheet laid over the last one (seams.ts sinks the one below) */
+.seam-sheet { position: relative; z-index: 1; background: var(--paper); border-radius: 1.75rem 1.75rem 0 0; box-shadow: 0 -18px 40px -28px rgba(11, 16, 51, .35); }
