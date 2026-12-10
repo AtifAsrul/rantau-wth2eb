@@ -27,6 +27,7 @@ if (reduceMotion()) {
   startScroll();
   const hero = document.getElementById('top');
   runPreloader().catch(() => {}).then(() => {
+    heroIn(); // after the intro, and after proximity has split the name into letters
     if (hero) drawScribbles(hero);
     // the 3D world loads on its own once the hero is up; without WebGL the sticky stages fold back to drawn lists
     if (html.classList.contains('has-world')) import('../webgl/start')
@@ -38,7 +39,6 @@ if (reduceMotion()) {
   initInkset();
   initDoodles();
   initProximity();
-  heroIn(); // after proximity has split the name into letters
   initV5();
   initKite();
   initBoard();

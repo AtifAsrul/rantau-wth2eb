@@ -2,6 +2,7 @@
 // Figma v5, top to bottom: hero → about + gasing facts → history → vision → committee → festival hub → tingkat → programme → join → footer.
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
+import Preloader from '../components/Preloader.astro';
 import Hero from '../components/Hero.astro';
 import About from '../components/About.astro';
 import History from '../components/History.astro';
@@ -17,6 +18,7 @@ import c from '../../content.json';
 
 ---
 <Base title={`${c.about.name} · ${c.about.tagline}`} description={c.about.summary}>
+  <Preloader />
   <Header />
   <main id="main">
     <Hero />
