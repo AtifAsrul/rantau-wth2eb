@@ -1,75 +1,67 @@
 ---
-// Join: "come in, sit down first". A teh tarik is pulled at the top and the tali becomes the poured stream, running
-// down the page past the four ways in. The two testimonials sit along it in speech balloons. Each way in opens its
-// mock dialog; nothing is collected.
-import Doodle from './Doodle.astro';
-import { hand } from '../utils/hand';
-import { tehJug, tehGlass } from '../art/ink';
+// Get involved, as in the Figma: the four ways in as big ledger rows on the left (each opens its mock dialog; nothing
+// is collected), and the two voices on the right as quotes. Rows draw their rule in and their arrow runs on hover.
+import Icon from './Icon.astro';
 import c from '../../content.json';
 const o = c.optional_extras;
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const dialogFor: Record<string, string> = { 'Become a member': 'dlg-join', Volunteer: 'dlg-volunteer', 'Affiliate your association': 'dlg-join', 'Partner with us': 'dlg-join' };
-const actionFor: Record<string, string> = { 'Become a member': c.about.hero_cta_secondary.label, Volunteer: 'Sign up to help', 'Affiliate your association': 'Bring your group in', 'Partner with us': 'Talk to us' };
-const [g0, g1, g2, g3] = o.get_involved;
-const [t0, t1] = o.testimonials;
-const items = [
-  { kind: 'way', ...g0 }, { kind: 'say', ...t0 }, { kind: 'way', ...g1 },
-  { kind: 'way', ...g2 }, { kind: 'say', ...t1 }, { kind: 'way', ...g3 },
-] as ({ kind: 'way'; title: string; body: string } | { kind: 'say'; quote: string; name: string; context: string })[];
+const actionFor: Record<string, string> = { 'Become a member': c.about.hero_cta_secondary.label, Volunteer: 'Volunteer', 'Affiliate your association': 'Affiliate', 'Partner with us': 'Partner' };
 ---
 <section class="join section" id="join" data-seam="slide" aria-labelledby="join-t">
   <div class="wrap grid join__head">
     <h2 id="join-t" class="sec__t join__t" data-chars>Get involved</h2>
   </div>
 
-  <div class="wrap pour" data-pour>
-    <svg class="pour__art" viewBox="0 0 280 440" aria-hidden="true" focusable="false" data-teh>
-      <path class="pour__stream" data-tali="join" pathLength="1" d="M150 120Q72 120 72 352" />
-      <g data-jug transform="translate(150 120) rotate(-35)" set:html={tehJug} />
-      <g set:html={tehGlass} />
-    </svg>
+  <div class="wrap grid join__body">
     <ul class="ways">
-      {items.map((it, i) => it.kind === 'way' ? (
-        <li class="way" id={`j-${slug(it.title)}`} style={`--i:${i}`}>
-          <h3 class="way__t">{it.title}</h3>
-          <p class="way__b">{it.body}</p>
-          <button class={it.title === 'Become a member' ? 'btn' : 'link way__link'} type="button" data-dialog={dialogFor[it.title]} data-pick={it.title} data-magnetic={it.title === 'Become a member' ? '' : undefined}>
-            {actionFor[it.title]}
+      {o.get_involved.map(it => (
+        <li class="way" id={`j-${slug(it.title)}`} data-reveal>
+          <button class="way__btn" type="button" data-dialog={dialogFor[it.title]} data-pick={it.title}>
+            <span class="way__t">{it.title}</span>
+            <span class="way__b">{it.body}</span>
+            <span class="way__go">{actionFor[it.title]} <Icon name="arrow-right" /></span>
           </button>
-        </li>
-      ) : (
-        <li class="say" style={`--i:${i}`} {...hand(it.name, { force: true, max: 1.6 })}>
-          <blockquote class="balloon say__q"><p>{it.quote}</p></blockquote>
-          <p class="say__who ui-0"><span class="say__name">{it.name}</span>, {it.context}</p>
         </li>
       ))}
     </ul>
-    <Doodle name="tehtarik" size={5} class="pour__doodle" />
+    <div class="says">
+      {o.testimonials.map(t => (
+        <figure class="say" data-reveal>
+          <blockquote class="say__q"><p>“{t.quote}”</p></blockquote>
+          <figcaption class="say__who"><span class="say__name">{t.name}</span> — {t.context}</figcaption>
+        </figure>
+      ))}
+    </div>
   </div>
 </section>
 
 <style>
   .join__head { row-gap: var(--s-2); margin-bottom: var(--s-6); }
   .join__t { grid-column: 1 / -1; font-size: var(--t-title); line-height: .88; letter-spacing: -.035em; }
+  .join__body { align-items: start; row-gap: var(--s-6); }
 
-  .pour { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
-  .pour__art { grid-column: 1 / 4; grid-row: 1; position: sticky; top: calc(var(--bar) + 4vh); width: 100%; max-width: 16rem; height: auto; max-height: 82svh; color: var(--ink); overflow: visible; }
-  .pour__stream { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
-  .ways { grid-column: 5 / -1; grid-row: 1; display: grid; gap: var(--s-7); padding-bottom: var(--s-6); }
-  .way, .say { display: grid; justify-items: start; gap: var(--s-2); max-width: 32rem; }
-  .way:nth-child(4n + 3), .say:nth-child(5) { margin-left: clamp(0rem, 8vw, 9rem); }
-  .way__t { font-size: var(--t-3); line-height: .95; }
-  .way__link { padding: 0; color: var(--ink); background: none; border: 0; font: 450 var(--t-0) var(--sans); cursor: pointer; }
-  .say__q { font-size: var(--t-1); padding: 1.2em 2.1em; }
+  .ways { grid-column: 1 / 8; display: grid; }
+  .way__btn { position: relative; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-3); row-gap: .3rem; padding: var(--s-3) 0; text-align: left; color: var(--ink); cursor: pointer; }
+  .way__btn::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--rule); }
+  .way__btn::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--ink); scale: 0 1; transform-origin: 0 50%; transition: scale .6s var(--ease); }
+  .way__btn:hover::after, .way__btn:focus-visible::after { scale: 1 1; }
+  .way__t { grid-column: 1; font: 400 clamp(2rem, 1.3rem + 2.4vw, 3.6rem) / 1 var(--serif); letter-spacing: -.02em; transition: translate .5s var(--ease), color var(--fast); }
+  .way__b { grid-column: 1; font: 450 var(--t-0) / 1.45 var(--sans); color: var(--pencil); }
+  .way__go { grid-column: 2; grid-row: 1 / 3; align-self: center; display: inline-flex; align-items: center; gap: .4rem; font: 500 var(--t-0) / 1 var(--sans); }
+  .way__go :global(.icon) { transition: translate .5s var(--ease); }
+  .way__btn:hover .way__t, .way__btn:focus-visible .way__t { translate: .2em 0; color: var(--red); }
+  .way__btn:hover .way__go :global(.icon), .way__btn:focus-visible .way__go :global(.icon) { translate: .35em 0; }
+
+  .says { grid-column: 9 / -1; display: grid; gap: var(--s-6); padding-top: var(--s-3); }
+  .say { margin: 0; display: grid; gap: var(--s-2); }
+  .say__q { margin: 0; font: 400 clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem) / 1.12 var(--serif); letter-spacing: -.01em; }
+  .say__who { font: 450 .85rem / 1.4 var(--sans); color: var(--pencil); }
   .say__name { color: var(--ink); }
-  .say__who { color: var(--pencil); margin-top: var(--s-2); }
-  .pour :global(.pour__doodle) { position: absolute; right: 0; bottom: 0; margin: 0; }
 
-  @media (max-width: 767px) {
-    .pour { grid-template-columns: minmax(0, 1fr) 4.5rem; }
-    .pour__art { grid-column: 2; }
-    .ways { grid-column: 1; gap: var(--s-6); }
-    .way:nth-child(n), .say:nth-child(n) { margin-left: 0; }
-    .pour :global(.pour__doodle) { display: none; }
+  @media (max-width: 899px) {
+    .ways, .says { grid-column: 1 / -1; }
+    .way__btn { grid-template-columns: 1fr; }
+    .way__go { grid-column: 1; grid-row: auto; margin-top: .4rem; }
   }
 </style>
