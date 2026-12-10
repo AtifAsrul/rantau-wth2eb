@@ -1,124 +1,153 @@
 ---
-// Festival Rantau: the title behind a red scribble curtain, a departure board (KUL to LDN, the one boxed object on
-// the page), the facts as one written ticket-stub line, the description setting in ink, last year's numbers rolling
-// up, and a drawing of the (fictional) field with its five zones.
-import Doodle from './Doodle.astro';
-import { hand } from '../utils/hand';
-import './lib/split-flap-board/flap.css';
-import { existsSync } from 'node:fs';
+// Festival Rantau 2027, the Figma hub as three cards that slide up over each other (CSS sticky stacking):
+// 1. the facts bar and the story, 2. last year in numbers, 3. the (fictional) field with its five zones, where
+// pointing at a zone tells you what is there and the Pasar Malam switch turns the card to night with that zone lit.
 import Songket from './Songket.astro';
+import Icon from './Icon.astro';
 import c from '../../content.json';
 const f = c.flagship_event;
-
-// the board: three lines of flaps; the same facts are in the stub line below as text
-const board = ['KUL  >  LDN', 'SAT 12 - SUN 13 JUN', '11:00 - 21:00', 'RIVERSIDE FIELDS'];
-// a phone gets the same board in shorter lines, so its tiles stay big enough to read
-const boardNarrow = ['KUL  >  LDN', 'SAT 12 JUN', 'SUN 13 JUN', '11:00-21:00', 'RIVERSIDE', 'FIELDS'];
-// label positions over the stand-in drawing (the venue-map still needs its own when it arrives)
-const zones = [
-  { name: 'Jalan Makan', x: 6, y: 76 },
-  { name: 'Pentas Utama', x: 60, y: 76 },
-  { name: 'Kampung Kids', x: 86, y: 44 },
-  { name: 'Rantau Talks', x: 33, y: 76 },
-  { name: 'Pasar Malam', x: 34, y: 12 },
-];
-const map = existsSync(`${process.cwd()}/public/art/venue-map.png`);
+// zone boxes on the field drawing (x, y, w, h in % of the field); the fifth is the night market
+const box: [number, number, number, number][] = [[6, 14, 30, 22], [44, 10, 28, 30], [78, 16, 18, 22], [10, 52, 22, 20], [40, 52, 30, 22]];
 ---
 <section class="festival section" id="festival" data-seam="songket" aria-labelledby="festival-t">
   <Songket class="seam-band" />
   <div class="wrap grid fest__head">
     <h2 id="festival-t" class="sec__t fest__t" data-chars>{f.name}</h2>
     <p class="label fest__ed">{f.edition}</p>
-    <p class="fest__tag" {...hand(f.tagline, { force: true, max: 1 })}>{f.tagline}</p>
+    <p class="sec__lead fest__tag">{f.tagline}</p>
   </div>
 
-  <div class="wrap board sfb_host" aria-hidden="true" data-board={board.join('|')} data-board-narrow={boardNarrow.join('|')}>
-    {[board, boardNarrow].map((set, k) => (
-      <div class={k ? 'board__set board__set--narrow' : 'board__set board__set--wide'}>
-        {set.map(line => (
-          <p class="board__row">
-            {line.padEnd(Math.max(...set.map(l => l.length))).split('').map(ch => <span class="flap" data-flap={ch}><span>{ch === ' ' ? ' ' : ch}</span></span>)}
-          </p>
+  <div class="wrap fest__stack">
+    <!-- 1. the facts and the story -->
+    <article class="fest-card" style="--n:0">
+      <dl class="facts-bar">
+        <div><dt class="label"><Icon name="calendar-date" /> Dates</dt><dd><time datetime={f.dates.start}>{f.dates.display}</time></dd></div>
+        <div><dt class="label">Hours</dt><dd>{f.hours}</dd></div>
+        <div><dt class="label">Time zone</dt><dd>UK time ({f.dates.timezone})</dd></div>
+        <div><dt class="label"><Icon name="worldwide-web-location-pin" /> Venue</dt><dd>{f.venue}</dd></div>
+      </dl>
+      <p class="fest-card__desc">{f.description}</p>
+    </article>
+
+    <!-- 2. last year -->
+    <article class="fest-card" style="--n:1">
+      <h3 class="label">Last year at Riverside Fields</h3>
+      <ul class="ledger">
+        {f.last_year.map(s => (
+          <li class="ledger__i"><span class="ledger__l">{s.label}</span><span class="ledger__dots" aria-hidden="true"></span><span class="ledger__v" data-count-to={s.value}>{s.value}</span></li>
         ))}
-      </div>
-    ))}
-  </div>
-
-  <div class="wrap grid fest__body">
-    <p class="stub ui-0">
-      <time datetime={f.dates.start}>{f.dates.display}</time><span aria-hidden="true"> · </span>
-      <span>{f.edition}</span><span aria-hidden="true"> · </span>
-      <span>{f.hours}</span><span aria-hidden="true"> · </span>
-      <span>{f.venue}</span><span aria-hidden="true"> · </span>
-      <span class="pencil">Times in {f.dates.timezone}</span>
-    </p>
-    <p class="fest__desc read" data-inkset>{f.description}</p>
-  </div>
-
-  <div class="wrap last">
-    <h3 class="last__t">Last year<Doodle name="keluarga" size={1.4} /></h3>
-    <ul class="last__list">
-      {f.last_year.map(s => (
-        <li class="last__i">
-          <span class="last__v" data-odometer>{s.value}</span>
-          <span class="last__l ui-0">{s.label}</span>
-        </li>
-      ))}
-    </ul>
-  </div>
-
-  <figure class="wrap venue">
-    <div class="venue__art">
-      {map ? (
-        <img class="ink-media" src="/art/venue-map.png" alt="" width="1600" height="900" loading="lazy" decoding="async" />
-      ) : (
-        <svg viewBox="0 0 320 170" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 150c50-10 100 8 150 0s100-8 158 2"/><path d="M10 162c50-8 100 6 150 0s100-6 150 0" stroke-width="1.6"/><path d="M30 120l30-36 30 36zM168 120l34-40 34 40z" fill="currentColor"/><path d="M100 120l26-30 26 30z"/><path d="M60 84v-12l10 4-10 4M126 90v-10l9 3-9 3M202 80v-14l11 4-11 4"/><path d="M30 120h206M250 124c4-30 14-40 22-40s14 18 10 40"/><path d="M266 124v-28"/><path d="M14 40c40 16 80 16 120 0s80-16 120 0 40 10 56 4" stroke-width="1.6"/></g>{[30, 62, 94, 126, 158, 190, 222, 254, 286].map((x, i) => <circle cx={x} cy={44 + (i % 2 ? 6 : 0)} r="3.2" fill="currentColor" />)}</svg>
-      )}
-      <ul class="venue__zones" aria-label="Zones on the field">
-        {zones.map(z => <li style={`--x:${z.x}%;--y:${z.y}%`}><span class="venue__dot" aria-hidden="true"></span>{z.name}</li>)}
       </ul>
-    </div>
-    <figcaption class="note venue__cap">Riverside Fields is made up, so this is a drawing, not a map.</figcaption>
-  </figure>
+    </article>
+
+    <!-- 3. the field -->
+    <article class="fest-card fest-card--map" style="--n:2" data-field>
+      <div class="field__head">
+        <h3 class="label">The field</h3>
+        <button class="night" type="button" role="switch" aria-checked="false" data-night>
+          <span class="night__track" aria-hidden="true"><span class="night__knob"></span></span>
+          Switch to Pasar Malam (18:00+)
+        </button>
+      </div>
+      <div class="field">
+        <ul class="field__zones">
+          {f.highlights.map((h, i) => (
+            <li class:list={['zone', { 'zone--night': i === 4 }]} style={`--x:${box[i][0]}%;--y:${box[i][1]}%;--w:${box[i][2]}%;--h:${box[i][3]}%`}>
+              <button class="zone__btn" type="button" data-zone={i} aria-describedby="zone-info">{h.title.replace(' — Main Stage', '')}</button>
+            </li>
+          ))}
+        </ul>
+        <svg class="field__river" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 30C120 10 220 50 340 30S560 8 680 30 880 52 1000 26" /><text x="500" y="54" text-anchor="middle">river</text></svg>
+      </div>
+      <div class="zone-info" id="zone-info" role="status" data-zone-info>
+        <p class="label">Zone <span data-zone-n>1</span> of {f.highlights.length}</p>
+        <p class="zone-info__t" data-zone-t>{f.highlights[0].title}</p>
+        <p class="zone-info__b" data-zone-b>{f.highlights[0].body}</p>
+      </div>
+      <p class="field__note pencil">Riverside Fields is made up, so this is a drawing, not a map.</p>
+    </article>
+  </div>
 </section>
 
+<script>
+  import c from '../../content.json';
+  const hl = c.flagship_event.highlights;
+  const card = document.querySelector<HTMLElement>('[data-field]');
+  if (card) {
+    const n = card.querySelector<HTMLElement>('[data-zone-n]')!, t = card.querySelector<HTMLElement>('[data-zone-t]')!, b = card.querySelector<HTMLElement>('[data-zone-b]')!;
+    const show = (i: number) => {
+      n.textContent = String(i + 1); t.textContent = hl[i].title; b.textContent = hl[i].body;
+      card.querySelectorAll('[data-zone]').forEach(z => z.classList.toggle('is-on', Number((z as HTMLElement).dataset.zone) === i));
+    };
+    card.querySelectorAll<HTMLButtonElement>('[data-zone]').forEach(z => {
+      const i = Number(z.dataset.zone);
+      z.addEventListener('pointerenter', () => show(i));
+      z.addEventListener('focus', () => show(i));
+      z.addEventListener('click', () => show(i));
+    });
+    const sw = card.querySelector<HTMLButtonElement>('[data-night]')!;
+    sw.addEventListener('click', () => {
+      const on = sw.getAttribute('aria-checked') !== 'true';
+      sw.setAttribute('aria-checked', String(on));
+      card.classList.toggle('is-night', on);
+      show(on ? 4 : 0);
+    });
+    show(0);
+  }
+</script>
+
 <style>
-  .fest__head { position: relative; row-gap: var(--s-3); margin-bottom: var(--s-6); }
-  .fest__tag { grid-column: 5 / -1; font-size: var(--t-2); line-height: 1.05; max-width: 16em; }
+  .fest__head { row-gap: var(--s-2); margin-bottom: var(--s-6); }
+  .fest__ed { grid-column: 1 / -1; }
 
-  /* the departure board: ink flaps, paper letters. The page's only boxed object, on purpose (slop-check exception). */
-  .board { display: grid; gap: .3rem; justify-content: start; margin-bottom: var(--s-6); font: 500 clamp(1rem, .6rem + 1.6vw, 2rem) / 1 var(--sans); font-variant-numeric: tabular-nums; }
-  .board__row { display: flex; gap: .14em; }
-  .flap { position: relative; display: grid; place-items: center; width: 1.08em; height: 1.5em; color: var(--paper); background: var(--ink); border-radius: .12em; overflow: clip; }
-  .flap::after { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--pencil); }
+  /* the stack: each card sticks a little lower than the last, so the next slides up over it */
+  .fest__stack { display: grid; gap: var(--s-6); }
+  .fest-card { position: sticky; top: calc(var(--bar) + 1.5rem + var(--n) * 1.25rem); min-height: min(36rem, 72svh); display: grid; align-content: start; gap: var(--s-4); padding: clamp(1.5rem, 3vw, 3rem); color: var(--ink); background: var(--paper); border: 1px solid var(--ink); box-shadow: 0 -20px 40px -30px rgba(11, 16, 51, .4); transition: background-color .6s var(--ease), color .6s var(--ease); }
 
-  .fest__body { row-gap: var(--s-4); margin-bottom: var(--s-7); }
-  .stub { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 .2em; }
-  .fest__desc { grid-column: 3 / -1; }
+  .facts-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); padding-bottom: var(--s-3); }
+  .facts-bar dt { display: flex; align-items: center; gap: .35rem; margin-bottom: .35rem; }
+  .facts-bar dd { font: 400 var(--t-1) / 1.15 var(--serif); }
+  .fest-card__desc { font: 400 clamp(1.4rem, 1rem + 1.4vw, 2.3rem) / 1.15 var(--serif); letter-spacing: -.01em; max-width: 28em; }
 
-  .last { margin-bottom: var(--s-7); }
-  .last__t { font-size: var(--t-2); line-height: 1; margin-bottom: var(--s-4); }
-  .last__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); }
-  .last__i { display: grid; gap: var(--s-1); }
-  .last__v { font-size: var(--t-4); line-height: .85; font-variant-numeric: tabular-nums lining-nums; }
+  .ledger { display: grid; gap: var(--s-2); }
+  .ledger__i { display: flex; align-items: baseline; gap: var(--s-2); font: 400 clamp(1.4rem, 1rem + 1.6vw, 2.5rem) / 1.1 var(--serif); }
+  .ledger__dots { flex: 1; height: 2px; translate: 0 -.25em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='2'%3E%3Ccircle cx='1' cy='1' r='1' fill='%235A5F7A'/%3E%3C/svg%3E") repeat-x; }
+  .ledger__v { font-size: 1.4em; font-variant-numeric: tabular-nums; }
 
-  .venue { display: grid; gap: var(--s-2); justify-items: center; }
-  .venue__art { position: relative; width: min(100%, 52rem); color: var(--ink); }
-  .venue__art svg, .venue__art img { display: block; width: 100%; height: auto; }
-  .venue__zones li { position: absolute; left: var(--x); top: var(--y); display: flex; align-items: center; gap: .35rem; padding: .1rem .3rem; font: 450 var(--t-s) / 1.2 var(--sans); white-space: nowrap; background: var(--paper); }
-  .venue__dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--red); }
+  .field__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-2); }
+  .night { display: inline-flex; align-items: center; gap: .6rem; padding: .5rem .9rem .5rem .5rem; font: 500 .85rem / 1 var(--sans); color: inherit; border-radius: 999px; box-shadow: inset 0 0 0 1px currentColor; }
+  .night__track { position: relative; width: 2.4rem; height: 1.3rem; border-radius: 999px; background: var(--ink); transition: background-color .4s var(--ease); }
+  .night__knob { position: absolute; top: .15rem; left: .15rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--paper); transition: translate .4s var(--ease); }
+  .night[aria-checked="true"] .night__track { background: var(--yellow); }
+  .night[aria-checked="true"] .night__knob { translate: 1.1rem 0; background: var(--ink); }
+
+  .field { position: relative; aspect-ratio: 16 / 8; }
+  .zone { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); }
+  .zone__btn { width: 100%; height: 100%; display: flex; align-items: flex-start; padding: .6rem .7rem; font: 400 clamp(.95rem, .7rem + .8vw, 1.35rem) / 1 var(--serif); text-align: left; color: inherit; border: 1px solid currentColor; border-radius: .9rem; transition: background-color .3s var(--ease), color .3s var(--ease), translate .4s var(--ease); }
+  .zone__btn:hover, .zone__btn.is-on { background: var(--paper-2); translate: 0 -3px; }
+  .field__river { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 14%; overflow: visible; }
+  .field__river path { fill: none; stroke: currentColor; stroke-width: 6; stroke-dasharray: 2 10; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .field__river text { font: 500 11px var(--sans); fill: currentColor; }
+  .zone-info { position: absolute; right: clamp(1.5rem, 3vw, 3rem); bottom: clamp(1.5rem, 3vw, 3rem); width: min(19rem, 40%); padding: var(--s-3); color: var(--paper); background: var(--ink); }
+  .zone-info__t { margin-top: .4rem; font: 400 1.6rem / 1 var(--serif); }
+  .zone-info__b { margin-top: .5rem; font: 450 .85rem / 1.45 var(--sans); }
+  .zone-info .label { color: var(--yellow); }
+  .field__note { font: 450 .8rem / 1.4 var(--sans); }
+
+  /* night: the card goes navy and the night market lights up yellow */
+  .fest-card--map.is-night { color: var(--paper); background: var(--ink); }
+  .fest-card--map.is-night .zone__btn:hover, .fest-card--map.is-night .zone__btn.is-on { background: rgba(245, 246, 250, .12); }
+  .fest-card--map.is-night .zone--night .zone__btn { color: var(--ink); background: var(--yellow); border-color: var(--yellow); }
+  .fest-card--map.is-night .zone-info { color: var(--ink); background: var(--paper); }
+  .fest-card--map.is-night .zone-info .label { color: var(--red); }
+  .fest-card--map.is-night .field__note { color: var(--paper); }
 
   @media (max-width: 899px) {
-    .fest__tag, .fest__desc { grid-column: 1 / -1; }
-    .last__list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-5); }
-    .venue__zones { position: static; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin-top: var(--s-2); }
-    .venue__zones li { position: static; }
-  }
-  .board__set { display: grid; gap: .3rem; }
-  .board__set--narrow { display: none; }
-  @media (max-width: 479px) {
-    .board { font-size: min(1.4rem, 6vw); }
-    .board__set--wide { display: none; }
-    .board__set--narrow { display: grid; }
+    .facts-bar { grid-template-columns: 1fr 1fr; }
+    .fest-card { position: relative; top: auto; min-height: 0; }
+    .field { aspect-ratio: auto; display: grid; gap: var(--s-2); }
+    .field__zones { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-1); }
+    .zone { position: static; width: auto; height: 4.5rem; }
+    .field__river { position: static; height: 2.5rem; }
+    .zone-info { position: static; width: auto; }
   }
 </style>
