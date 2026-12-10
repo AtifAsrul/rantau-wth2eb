@@ -1,6 +1,15 @@
 # WEB ’26 — Rantau UK team context
 
-Shared reference pack for the WEB ’26 Virtual Hackathon. Compiled on **4 December 2026** from the briefing recap, six supplied poster screenshots, and the original content pack. This repository currently contains planning documentation and source material; a website has not yet been implemented here.
+Shared reference pack for the WEB ’26 Virtual Hackathon. Compiled on **4 December 2026** from the briefing recap, six supplied poster screenshots, and the original content pack.
+
+**Status (10 Dec 2026):** the site is built (Astro + GSAP/Lenis + three.js, v5 "paper and ink" design). `npm ci && npm run build` outputs a static site in `dist/`; `npm run check:content` confirms all 203 public `content.json` fields render. What's left is deploying it, testing it live and submitting. See **[SUBMISSION.md](docs/hackathon/SUBMISSION.md)**.
+
+```bash
+npm ci
+npm run dev            # http://127.0.0.1:4321
+npm run build          # static output in dist/
+npm run check:content  # every content.json string is on the page
+```
 
 ## Start here
 

@@ -10,9 +10,8 @@ const k = c.contact;
 const socials: [string, string][] = [['Instagram', k.social.instagram], ['TikTok', k.social.tiktok], ['Facebook', k.social.facebook], ['LinkedIn', k.social.linkedin]];
 const street = existsSync(`${process.cwd()}/public/art/street.png`);
 const letters = 'RANTAU'.split('');
-const sprites = existsSync(`${process.cwd()}/public/art/crowd-sprites.png`);
-// until the sprite sheet exists, the street is walked by the doodle cast's posters
-const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,beca,kafe,singa';
+// the street: 40 people cut from the crowd sheets, waist up (public/crowd/p01–p40.webp)
+const walkers = Array.from({ length: 40 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`).join(',');
 ---
 <footer class="site-foot" id="contact" data-seam="fade" aria-labelledby="foot-t">
   <h2 id="foot-t" class="sr-only">Contact and links</h2>
@@ -22,7 +21,7 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
     <p class="news__sub ui-0 pencil">One email a month about the festival and the network.</p>
     <div class="news__stage" aria-hidden="true" data-garden-stage></div>
     <div class="news__row">
-      <input class="news__in" id="news-email" name="email" type="email" autocomplete="off" placeholder="your@email" aria-describedby="news-note" />
+      <input class="news__in" id="news-email" name="email" type="text" inputmode="email" autocomplete="off" data-garden-in placeholder="your@email" aria-describedby="news-note" />
       <button class="news__go" type="submit">Send <Icon name="send-email-fly" /></button>
       <svg class="news__stripe" viewBox="0 0 400 6" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <defs><pattern id="airmail" width="24" height="6" patternUnits="userSpaceOnUse" patternTransform="skewX(-40)"><rect width="8" height="6" fill="var(--red)" /><rect x="12" width="8" height="6" fill="var(--navy)" /></pattern></defs>
@@ -53,7 +52,7 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
 
   <div class="street" data-street>
     {street && <img class="street__bg ink-media" src="/art/street.png" alt="" width="2100" height="900" loading="lazy" decoding="async" />}
-    <canvas class="street__crowd ink-media" aria-hidden="true" data-crowd data-sheet={sprites ? '/art/crowd-sprites.png' : undefined} data-people={sprites ? undefined : walkers}></canvas>
+    <canvas class="street__crowd ink-media" aria-hidden="true" data-crowd data-dir="/crowd" data-people={walkers}></canvas>
     <p class="mark" aria-hidden="true" data-proximity>
       {letters.map(ch => <span class="mark__ch">{ch}</span>)}
     </p>
@@ -121,9 +120,9 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
   .small__dl dd { overflow-wrap: anywhere; }
 
   /* a container, so the wordmark can be sized to its width: "RANTAU" in Instrument Serif is 2.96em wide */
-  .street { position: relative; padding-top: clamp(6rem, 14vw, 14rem); container-type: inline-size; }
+  .street { position: relative; padding-top: clamp(9rem, 19vw, 17rem); container-type: inline-size; }
   .street__bg { position: absolute; inset: 0 0 auto; width: 100%; height: auto; pointer-events: none; }
-  .street__crowd { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: calc(clamp(6rem, 14vw, 14rem) + 14cqi); pointer-events: none; }
+  .street__crowd { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: calc(clamp(9rem, 19vw, 17rem) + 1.5cqi); pointer-events: none; } /* ends at the letters' tops: the busts are cut at the waist there */
   .mark { position: relative; display: flex; justify-content: center; font-size: calc((100cqi - var(--gutter)) / 3.02); line-height: .74; color: var(--ink); white-space: nowrap; user-select: none; }
   .mark__ch { display: inline-block; }
   .mark__tali { display: block; width: calc(100% - var(--gutter)); height: clamp(.8rem, 2vw, 1.5rem); margin: var(--s-1) auto 0; overflow: visible; }

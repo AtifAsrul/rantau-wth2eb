@@ -69,11 +69,12 @@ export function initV5() {
 }
 
 /** The hero arrives after the preloader: the name springs up letter by letter, the rest follows down the column. */
-export function heroIn() {
-  const title = document.querySelector<HTMLElement>('[data-hero-title]');
+/** titlePlaced: the intro already landed RANTAU on the hero, so only the rest rises in. */
+export function heroIn(titlePlaced = false) {
+  const title = titlePlaced ? null : document.querySelector<HTMLElement>('[data-hero-title]');
   const tl = gsap.timeline();
   // global.css hides these before first paint (with a 2.5s CSS failsafe); take over from that failsafe now
-  gsap.set('.hero__word, [data-hero-in]', { opacity: 1, animation: 'none' });
+  gsap.set(titlePlaced ? '[data-hero-in]' : '.hero__word, [data-hero-in]', { opacity: 1, animation: 'none' });
   if (title) {
     // proximity.ts wraps letters in .prox-c spans: spring those, so the two effects share the same letters
     const chars = title.querySelectorAll<HTMLElement>('.prox-c');
@@ -96,7 +97,7 @@ function initLogoKite() {
   gsap.set(kite, { transformOrigin: '50% 100%' });
   gsap.fromTo(str, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.inOut', delay: 0.4 });
   if (flower) gsap.from(flower, { rotate: -180, scale: 0, duration: 1.1, ease: 'back.out(2)', delay: 0.6 });
-  const sway = gsap.quickTo(kite, 'rotate', { duration: 0.8, ease: 'power3.out' });
+  const sway = gsap.quickTo(kite, 'rotation', { duration: 0.8, ease: 'power3.out' });
   let last = 0;
   gsap.ticker.add(() => {
     const v = clamp(scrollVelocity() / 30, -1, 1) * 14;

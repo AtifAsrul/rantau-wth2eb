@@ -118,6 +118,11 @@ export function initGarden(input: HTMLInputElement, stage: HTMLElement): () => v
   ph.textContent = input.placeholder;
   if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
   stage.append(svg);
+  // the real text is transparent, so show a selection on the drawn line instead
+  document.addEventListener('selectionchange', () => {
+    const on = document.activeElement === input && input.selectionStart !== input.selectionEnd;
+    if (on) stage.dataset.selected = ''; else delete stage.dataset.selected;
+  });
 
   const plain = reduceMotion();
   const ctx = document.createElement('canvas').getContext('2d')!;

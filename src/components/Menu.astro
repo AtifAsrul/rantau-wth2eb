@@ -128,6 +128,7 @@ const groups = [
     const href = a.getAttribute('href')!;
     api?.close();
     setTimeout(() => {
+      getLenis()?.start(); // the close timeline restarts Lenis only when it ends (~0.5 s); a stopped Lenis ignores scrollTo
       scrollToTarget(href);
       document.querySelector<HTMLElement>(href)?.dispatchEvent(new CustomEvent('menu:arrive', { bubbles: true }));
     }, 260);

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rantau-uk.vercel.app/sitemap.xml

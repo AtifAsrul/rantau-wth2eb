@@ -30,11 +30,12 @@
   .kite__body [data-kite-flower] { transform-box: fill-box; transform-origin: center; }
   .kite__line { display: none; }
   /* with motion the kite and its string live on a fixed layer over the whole page */
-  :global(.has-motion) .kite { position: fixed; inset: 0; right: auto; top: auto; width: 100vw; height: 100svh; }
+  :global(.has-motion) .kite { position: fixed; inset: 0 auto auto 0; width: 100vw; height: 100svh; } /* pinned to the top, where the kite maths measures from */
   :global(.has-motion) .kite__body { position: absolute; left: 0; top: 0; translate: none; will-change: transform; }
   :global(.has-motion) .kite__line { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .kite__line path { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-linecap: round; }
   :global(.menu-open) .kite { visibility: hidden; }
   /* the 3D kite (webgl/kite.ts) has taken over the drawing; the body stays as the measured box */
-  :global(.world-on.kite-3d) .kite__body svg { visibility: hidden; }
+  .kite__body svg { transition: opacity .35s ease-out, scale .45s ease-in; }
+  :global(.world-on.kite-3d) .kite__body svg { opacity: 0; scale: .6; } /* fades as the 3D one grows in (webgl/kite.ts) */
 </style>

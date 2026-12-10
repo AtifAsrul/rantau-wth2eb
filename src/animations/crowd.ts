@@ -19,7 +19,7 @@ export async function initCrowd() {
   const canvas = document.querySelector<HTMLCanvasElement>('[data-crowd]');
   if (!canvas) return;
   const ctx = canvas.getContext('2d')!;
-  const { sheet, cols = '6', rows = '4', people = '' } = canvas.dataset;
+  const { sheet, cols = '6', rows = '4', people = '', dir = '/doodles' } = canvas.dataset;
 
   // the cast: cells of the sheet, or one poster per person
   let cast: Omit<Peep, 'x' | 'y' | 'w' | 'h' | 'anchorY' | 'scaleX'>[] = [];
@@ -29,29 +29,31 @@ export async function initCrowd() {
       const c = Number(cols), r = Number(rows), sw = img.naturalWidth / c, sh = img.naturalHeight / r;
       for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) cast.push({ img, sx: i * sw, sy: j * sh, sw, sh });
     } else {
-      const imgs = await Promise.all(people.split(',').filter(Boolean).map(n => load(`/doodles/${n}.webp`).catch(() => null)));
+      const imgs = await Promise.all(people.split(',').filter(Boolean).map(n => load(`${dir}/${n}.webp`).catch(() => null)));
       cast = imgs.filter((i): i is HTMLImageElement => !!i).map(img => ({ img, sx: 0, sy: 0, sw: img.naturalWidth, sh: img.naturalHeight }));
     }
   } catch { return; }
   if (!cast.length) return;
 
   let W = 0, H = 0, dpr = 1, size = 0;
-  const available: Peep[] = cast.map(c => ({ ...c, x: 0, y: 0, w: 0, h: 0, anchorY: 0, scaleX: 1 }));
+  const available: Peep[] = cast.map(c => ({ ...c, x: 0, y: 0, w: 0, h: 0, anchorY: 0, scaleX: 1}));
   const crowd: Peep[] = [];
 
   const resize = () => {
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = canvas.clientWidth; H = canvas.clientHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    size = Math.min(H * 0.62, 190); // a person's height on this street
-    [...available, ...crowd].forEach(p => { p.h = size; p.w = size * (p.sw / p.sh); });
+    size = Math.min(H * 0.72, 220); // a person's height (waist up) on this street
+    [...available, ...crowd].forEach(p => { p.h = size; p.w = p.h * (p.sw / p.sh); });
   };
 
   const reset = (p: Peep) => {
     const direction = Math.random() > 0.5 ? 1 : -1;
-    // Skiper's depth spread (power2.in) kept, squeezed to 10px: here the ground is the top of the letters
-    const offsetY = -10 * gsap.parseEase('power2.in')(Math.random());
-    const startY = H - p.h + offsetY;
+    // Skiper39's resetPeep: offsetY = 100 - 250 * power2.in(rand) on a ~600px stage, scaled to ours. Most people
+    // stand low (their waist-cut edge under the canvas bottom, behind the wordmark); a few stand back and higher
+    const k = H / 600;
+    const offsetY = (100 - 250 * gsap.parseEase('power2.in')(Math.random())) * k;
+    const startY = H - p.h * 0.9 + Math.max(offsetY, -H * 0.45);
     let startX: number, endX: number;
     if (direction === 1) { startX = -p.w; endX = W; p.scaleX = 1; }
     else { startX = W + p.w; endX = 0; p.scaleX = -1; }
@@ -83,7 +85,6 @@ export async function initCrowd() {
   const render = () => {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.globalCompositeOperation = 'multiply';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     for (const p of crowd) {
       ctx.save();
@@ -101,8 +102,8 @@ export async function initCrowd() {
   resize();
   // fill the street at once, everyone already part-way along
   // a few people with room between them (about 6 across a desktop, 3 on a phone), spread evenly along the street
-  const target = Math.min(cast.length, Math.max(3, Math.round(W / 240)));
-  for (let i = 0; i < target; i++) add()?.walk?.progress((i + rand(0.15, 0.85)) / target);
+  // Skiper39's initCrowd: everyone at once, each part-way along
+  while (available.length) add()?.walk?.progress(Math.random());
   render();
   addEventListener('resize', () => { resize(); crowd.forEach(p => p.walk?.progress(p.walk.progress())); render(); });
 

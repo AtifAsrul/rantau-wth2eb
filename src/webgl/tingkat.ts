@@ -1,5 +1,5 @@
 // The tingkat opens tier by tier: the lid swings up on its hinge, then each tier (top first, in the order of the
-// highlights) slides out toward you, lands flat beside its highlight showing what is inside it, and slides home.
+// highlights) slides out toward you and lands face up, big, with its highlight printed on its floor, then slides home.
 // Then the lid closes. All of it is scroll position, so scrolling back runs it backwards.
 import { ScrollTrigger } from '../animations/scroll';
 import { Matrix4 } from 'three';
@@ -33,9 +33,10 @@ export function tingkat(thing: Thing): Act {
   const obj = new Matrix4(), seat = new Matrix4(), out = new Matrix4(), m = new Matrix4();
   const shown: number[] = tiers.map(() => -1);
 
+  // a highlight is printed on its tier's floor while that tier lies open, face up, in the landing spot
   const facing = (p: number) => tiers.forEach((el, k) => {
-    const b0 = A + (k + 0.3) * L, b1 = A + (k + 1.3) * L;
-    const o = (k === 0 ? 1 : span(p, b0 - 0.02, b0)) * (k === N - 1 ? 1 : 1 - span(p, b1 - 0.02, b1));
+    const f = span(p, A + k * L, A + (k + 1) * L);
+    const o = span(f, 0.34, 0.44) * (1 - span(f, 0.72, 0.8));
     const r = Math.round(o * 100) / 100;
     if (r === shown[k]) return;
     shown[k] = r;
@@ -63,10 +64,10 @@ export function tingkat(thing: Thing): Act {
       const lift = f < 0.14 ? inOut(f / 0.14) : f > 0.92 ? 1 - inOut((f - 0.92) / 0.08) : 1;
       thing.seated(id, obj, [0, 0, 0], f > 0 && f < 1 ? lift : 0, seat);
       if (f <= 0.14 || f >= 0.92) thing.set(id, seat);
-      else if (f < 0.42) thing.set(id, thing.blend(id, seat, thing.landed(id, lb, 0.8, out, s * 1.7), outBack(span(f, 0.14, 0.42), 1.2), 60, m));
-      else if (f <= 0.74) thing.set(id, thing.landed(id, lb, 0.8, m, s * 1.7));
-      else thing.set(id, thing.blend(id, thing.landed(id, lb, 0.8, out, s * 1.7), seat, inOut(span(f, 0.74, 0.92)), 60, m));
-      thing.light(id, f > 0.14 && f < 0.92);
+      else if (f < 0.42) thing.set(id, thing.blend(id, seat, thing.landed(id, lb, 0.86, out, s * 3.4), outBack(span(f, 0.14, 0.42), 1.2), 60, m));
+      else if (f <= 0.74) thing.set(id, thing.landed(id, lb, 0.86, m, s * 3.4));
+      else thing.set(id, thing.blend(id, thing.landed(id, lb, 0.86, out, s * 3.4), seat, inOut(span(f, 0.74, 0.92)), 60, m));
+      thing.light(id, false); // the floor stays paper: the highlight's text sits on it
     }
     return 'still';
   };

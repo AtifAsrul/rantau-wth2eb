@@ -27,13 +27,18 @@ if (reduceMotion()) {
   html.classList.add('has-motion');
   startScroll();
   const hero = document.getElementById('top');
-  runPreloader().catch(() => {}).then(() => {
-    heroIn(); // after the intro, and after proximity has split the name into letters
+  runPreloader().catch(() => false).then(placed => {
+    heroIn(placed); // after the intro, and after proximity has split the name into letters
     if (hero) drawScribbles(hero);
-    // the 3D world loads on its own once the hero is up; without WebGL the sticky stages fold back to drawn lists
-    if (html.classList.contains('has-world')) import('../webgl/start')
+    // the 3D world loads after the intro has closed (parsing three.js mid-glide drops frames); without WebGL the sticky stages fold back to drawn lists
+    const world = () => import('../webgl/start')
       .then(m => m.startWorld())
       .catch(() => { html.classList.remove('has-world'); ScrollTrigger.refresh(); });
+    if (html.classList.contains('has-world')) {
+      // and only once the hero has finished rising (~.6 s after the intro closes)
+      if (html.classList.contains('has-preload')) document.addEventListener('rantau:intro-done', () => setTimeout(world, 650), { once: true });
+      else world();
+    }
   });
   initRise(); // before the scribbles: it rebuilds the titles the rings sit in
   initScribbles();

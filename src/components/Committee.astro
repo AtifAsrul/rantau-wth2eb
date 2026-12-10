@@ -52,14 +52,14 @@ const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(
         <div class="take__face" aria-hidden="true" set:html={p.art} data-take-face />
         <div class="take__text">
           <p class="take__role ui-0">{p.role} · {m.term}</p>
-          <h3 class="take__name" id={`dlg-m-${p.id}-t`}>{p.name}</h3>
+          <h3 class="take__name" id={`dlg-m-${p.id}-t`} tabindex="-1" autofocus>{p.name}</h3>
           <p class="take__from ui-0">From {p.hometown}, now in {p.uk_base}</p>
           <p class="take__bio">{p.bio}</p>
           <blockquote class="balloon take__q"><p>{p.quote}</p></blockquote>
         </div>
         <nav class="take__nav ui-0" aria-label="Committee">
-          <button type="button" class="link" data-step="-1">← {people[(i + people.length - 1) % people.length].name}</button>
-          <button type="button" class="link" data-step="1">{people[(i + 1) % people.length].name} <Icon name="arrow-right" /></button>
+          <button type="button" class="take__step take__step--prev" data-step="-1"><Icon name="arrow-right" /><span><span class="sr-only">Previous: </span>{people[(i + people.length - 1) % people.length].name}</span></button>
+          <button type="button" class="take__step" data-step="1"><span><span class="sr-only">Next: </span>{people[(i + 1) % people.length].name}</span><Icon name="arrow-right" /></button>
           <button type="button" class="btn take__close" data-close>Close</button>
         </nav>
       </div>
@@ -124,15 +124,23 @@ const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(
   /* the takeover: a full sheet of paper with the portrait big on one side */
   .take { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; color: var(--ink); background: var(--paper); overscroll-behavior: contain; }
   .take::backdrop { background: var(--paper); }
-  .take__in { min-height: 100%; align-content: center; row-gap: var(--s-4); padding-block: var(--s-6) var(--s-4); }
-  .take__face { grid-column: 1 / 6; color: var(--ink); }
+  /* one layout for every person: the same top and bottom padding, the nav pinned to the same bottom row */
+  .take__in { min-height: 100%; grid-template-rows: minmax(0, 1fr) auto; align-items: center; row-gap: var(--s-4); padding-block: var(--s-5) var(--s-4); }
+  .take__face { grid-column: 1 / 6; grid-row: 1; color: var(--ink); }
   .take__face :global(svg) { width: 100%; height: auto; max-height: 64svh; }
-  .take__text { grid-column: 7 / -1; display: grid; gap: var(--s-2); align-content: center; justify-items: start; }
-  .take__name { font-size: var(--t-4); line-height: .88; }
+  .take__text { grid-column: 7 / -1; grid-row: 1; display: grid; gap: var(--s-2); align-content: center; justify-items: start; }
+  .take__name { font-size: clamp(3rem, 1.6rem + 4vw, 6.5rem); line-height: .88; text-wrap: balance; }
+  .take__name:focus { outline: none; }
   .take__bio { font-size: var(--t-1); max-width: 24em; }
   .take__q { margin-top: var(--s-3); max-width: 22em; }
-  .take__nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); }
-  .take__nav .link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); font: inherit; }
+  .take__nav { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); }
+  /* previous and next: one control, mirrored */
+  .take__step { display: inline-flex; align-items: center; gap: .5em; min-height: 2.75rem; padding: 0; color: var(--ink); background: none; border: 0; font: 450 var(--t-0) / 1 var(--sans); cursor: pointer; }
+  .take__step :global(svg) { width: 1.4em; height: 1.4em; transition: translate .4s var(--ease); }
+  .take__step--prev :global(svg) { scale: -1 1; }
+  .take__step:hover :global(svg) { translate: .25em 0; }
+  .take__step--prev:hover :global(svg) { translate: -.25em 0; }
+  .take__step:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
   .take__close { margin-left: auto; }
 
   @media (max-width: 899px) {
@@ -143,7 +151,9 @@ const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(
     .deck-card { position: relative; left: auto; top: auto; translate: none; flex: 0 0 15rem; scroll-snap-align: center; }
     .deck__hint { position: static; padding-inline: var(--gutter); }
     .com__t :global(.ring) { inset-inline: -.06em; width: calc(100% + .12em); } /* the word nearly fills a phone: keep the ring inside the edge */
+    .take__in { grid-template-rows: auto auto auto; }
     .take__face { grid-column: 3 / 11; max-width: 16rem; justify-self: center; }
-    .take__text { grid-column: 1 / -1; }
+    .take__text { grid-column: 1 / -1; grid-row: 2; }
+    .take__nav { grid-row: 3; }
   }
 </style>
