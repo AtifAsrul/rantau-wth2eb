@@ -20,6 +20,7 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
   <form class="wrap news" data-news novalidate>
     <label class="news__l" for="news-email">Letters from the field</label>
     <p class="news__sub ui-0 pencil">One email a month about the festival and the network.</p>
+    <div class="news__stage" aria-hidden="true" data-garden-stage></div>
     <div class="news__row">
       <input class="news__in" id="news-email" name="email" type="email" autocomplete="off" placeholder="your@email" aria-describedby="news-note" />
       <button class="news__go" type="submit">Send <Icon name="send-email-fly" /></button>
@@ -68,14 +69,24 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
 </footer>
 
 <script>
-  // The sign-up is a mock: say thanks, clear the field, keep nothing.
+  // The sign-up is a mock: what you type grows in the garden line above the field (Type Garden's glide, with bunga
+  // raya sprigs), Send folds it into an airmail envelope that flies off, then thanks. Nothing is sent or kept.
+  import { initGarden, sendAway } from '../animations/garden';
   const form = document.querySelector<HTMLFormElement>('[data-news]')!;
   const done = form.querySelector<HTMLElement>('[data-news-done]')!;
-  form.addEventListener('submit', e => {
+  const input = form.elements.namedItem('email') as HTMLInputElement;
+  const stage = form.querySelector<HTMLElement>('[data-garden-stage]')!;
+  const go = form.querySelector<HTMLButtonElement>('.news__go')!;
+  initGarden(input, stage);
+  input.addEventListener('input', () => { done.textContent = ''; });
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    const input = form.elements.namedItem('email') as HTMLInputElement;
-    done.textContent = input.value.trim() ? 'Terima kasih! (Demo: nothing was sent or saved.)' : 'Type an email first, then press Send.';
+    if (!input.value.trim()) { done.textContent = 'Type an email first, then press Send.'; input.focus(); return; }
+    go.disabled = true;
+    await sendAway(stage);
     input.value = '';
+    done.textContent = 'Terima kasih! (Demo: nothing was sent or saved.)';
+    go.disabled = false;
   });
 </script>
 
@@ -84,8 +95,11 @@ const walkers = 'pelajar,keluarga,kerja,skate,basikal,boba,gym,tehtarik,satay,be
 
   .news { display: grid; gap: var(--s-2); margin-bottom: var(--s-7); }
   .news__l { font-size: var(--t-2); line-height: 1; }
+  /* with motion the garden line above shows what you type, so the field itself only keeps the caret's place */
+  :global(.has-motion) .news__in, :global(.has-motion) .news__in::placeholder { color: transparent; caret-color: transparent; }
+  .news__stage { position: relative; height: clamp(9rem, 18vw, 15rem); cursor: text; }
   .news__row { position: relative; display: flex; align-items: end; gap: var(--s-3); padding-bottom: .5rem; }
-  .news__in { flex: 1; min-width: 0; padding: .2em 0; font: 400 var(--t-3) / 1.1 var(--serif); color: var(--ink); background: none; border: 0; border-radius: 0; }
+  .news__in { flex: 1; min-width: 0; padding: .2em 0; font: 400 var(--t-1) / 1.1 var(--serif); color: var(--ink); background: none; border: 0; border-radius: 0; }
   .news__in::placeholder { color: var(--pencil); opacity: 1; }
   .news__in:focus { outline: none; }
   .news__row:focus-within .news__stripe { height: 8px; }
