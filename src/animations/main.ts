@@ -15,6 +15,7 @@ import { initPointer } from './pointer';
 import { initCommittee } from './committee';
 import { initCrowd } from './crowd';
 import { initV5, heroIn } from './v5';
+import { initKite } from './kite';
 
 const html = document.documentElement;
 
@@ -39,6 +40,7 @@ if (reduceMotion()) {
   initProximity();
   heroIn(); // after proximity has split the name into letters
   initV5();
+  initKite();
   initBoard();
   initOdometers();
   initHistory();

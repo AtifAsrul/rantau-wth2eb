@@ -20,13 +20,13 @@ const tipped = (tilt: number): [number[], number[]] => {
 };
 
 export function gasing(thing: Thing): Act {
-  const home = document.querySelector<HTMLElement>('[data-gasing-home]')!;
+  const home = document.querySelector<HTMLElement>('[data-gasing-home]'); // v5.1: the hero belongs to the kite, so this home is optional
   const track = document.getElementById('facts')!;
   const slot = track.querySelector<HTMLElement>('[data-gasing-facts]')!;
   const land = track.querySelector<HTMLElement>('[data-spin-land]')!;
   const facts = [...track.querySelectorAll<HTMLElement>('[data-fact]')];
   const rest = document.querySelector<HTMLElement>('[data-gasing-rest]');
-  const seen = { home: near(home), facts: near(track), rest: rest ? near(rest, '10%') : () => false };
+  const seen = { home: home ? near(home) : () => false, facts: near(track), rest: rest ? near(rest, '10%') : () => false };
 
   const enter = ScrollTrigger.create({ trigger: track, start: 'top bottom', end: 'top top' });
   const main = ScrollTrigger.create({ trigger: track, start: 'top top', end: 'bottom bottom' });
@@ -34,8 +34,8 @@ export function gasing(thing: Thing): Act {
   // the hero top answers the pointer: a drag or a fast pass over it spins it harder, a click flicks it
   let boost = 0, idle = 0, odd = false;
   addEventListener('pointermove', () => { idle = 0; }, { passive: true });
-  home.addEventListener('pointermove', e => { boost = Math.min(2600, boost + Math.min(60, Math.abs(e.movementX) + Math.abs(e.movementY)) * 10); });
-  home.addEventListener('click', () => { boost = Math.min(2600, boost + 1400); });
+  home?.addEventListener('pointermove', e => { boost = Math.min(2600, boost + Math.min(60, Math.abs(e.movementX) + Math.abs(e.movementY)) * 10); });
+  home?.addEventListener('click', () => { boost = Math.min(2600, boost + 1400); });
 
   let angle = 0, restClock = -1, lastY = scrollY;
   const obj = new Matrix4(), seat = new Matrix4(), out = new Matrix4(), m = new Matrix4();
@@ -90,7 +90,7 @@ export function gasing(thing: Thing): Act {
       }
     }
     if (seen.home()) {
-      const hb = boxOf(home);
+      const hb = boxOf(home!);
       if (onScreen(hb)) {
         boost *= Math.exp(-dt * 1.1);
         angle = (angle + (SPIN + boost) * dt) % 360;

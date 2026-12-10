@@ -47,7 +47,7 @@ export function initV5() {
       scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
   });
 
-  initKite();
+  initLogoKite();
   if (finePointer()) initDirectional();
 }
 
@@ -71,7 +71,7 @@ export function heroIn() {
 }
 
 /** The kite in the bar: its string draws on load, it swings with scroll speed, and it climbs when you point at it. */
-function initKite() {
+function initLogoKite() {
   const kite = document.querySelector<SVGGElement>('.bar [data-logo-kite]');
   const str = document.querySelector<SVGPathElement>('.bar [data-logo-string]');
   const flower = document.querySelector<SVGPathElement>('.bar [data-logo-flower]');

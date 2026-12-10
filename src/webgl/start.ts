@@ -10,7 +10,7 @@ import tingkatSpec from '../vendor/animemake/specs/tingkat.anime.js';
 export function startWorld() {
   const world = createWorld();
   try {
-    if (document.querySelector('[data-gasing-home]') && document.getElementById('facts')) world.add(gasingSpec, gasing);
+    if (document.getElementById('facts')) world.add(gasingSpec, gasing);
     if (document.getElementById('highlights')) world.add(tingkatSpec, tingkat);
   } catch (e) {
     world.destroy(); // no orphan canvas or ticker behind the fallback

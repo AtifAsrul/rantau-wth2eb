@@ -1,68 +1,47 @@
 ---
-// The hero, split as in Figma v5: the name huge in red on the left with what it means; on the right the gasing,
-// big enough to grab. The title is painted from the first frame (it is the LCP element); the preloader only lives
-// in the gasing's slot, counting 1998 → 2026 on split-flap tiles while the tali winds on.
-import { gasing2d } from '../art/ink';
-import './lib/split-flap-board/flap.css';
+// The hero, from Shane's sketch: RANTAU across the middle, a hand-drawn hill along the bottom with a path climbing from
+// the bottom-left, and the kite (Kite.astro, fixed) that rises off that path, arcs over the word with its string round
+// the U, then follows the reader down the page (animations/kite.ts). The title is painted from the first frame (LCP).
 import Icon from './Icon.astro';
+import Kite from './Kite.astro';
 import c from '../../content.json';
 const a = c.about;
 ---
 <section class="hero" id="top" aria-labelledby="hero-t">
   <div class="wrap hero__in">
-    <div class="hero__text">
-      <p class="hero__eyebrow ui" data-hero-in>{a.full_name}<span class="pencil"> · since {a.founded}</span></p>
-      <h1 id="hero-t" class="hero__title" data-proximity data-hero-title>
-        <span class="hero__word" data-prox-word>Rantau</span>
-        <span class="hero__word" data-prox-word>UK</span>
-      </h1>
-      <p class="hero__tag" data-hero-in>{a.tagline}</p>
-      <div class="hero__meaning" data-hero-in>
-        <p class="hero__hw"><em>merantau</em> <span class="pencil">(v.)</span></p>
-        <p class="ui-0 pencil">{a.name_meaning}</p>
-      </div>
-      <div class="hero__ctas" data-hero-in>
-        <a class="btn" href={a.hero_cta_primary.href} data-magnetic>{a.hero_cta_primary.label}</a>
-        <a class="arrow" href={a.hero_cta_secondary.href} data-magnetic>{a.hero_cta_secondary.label} <Icon name="arrow-right" class="arrow__i" /></a>
-      </div>
+    <p class="hero__eyebrow ui" data-hero-in>{a.full_name}<span class="pencil"> · since {a.founded}</span></p>
+    <h1 id="hero-t" class="hero__title" data-proximity data-hero-title>
+      <span class="hero__word" data-prox-word data-hero-word>RANTAU</span>
+      <span class="hero__uk ui" data-hero-in>UK</span>
+    </h1>
+    <p class="hero__tag" data-hero-in>{a.tagline}</p>
+    <div class="hero__ctas" data-hero-in>
+      <a class="btn" href={a.hero_cta_primary.href} data-magnetic>{a.hero_cta_primary.label}</a>
+      <a class="arrow" href={a.hero_cta_secondary.href} data-magnetic>{a.hero_cta_secondary.label} <Icon name="arrow-right" class="arrow__i" /></a>
     </div>
-
-    <figure class="hero__top">
-      <span class="hero__slot" data-gasing-home aria-hidden="true">
-        <span class="hero__g2d" set:html={gasing2d} />
-        <svg class="hero__tali" viewBox="0 0 200 200" data-tali-wind aria-hidden="true">
-          <path pathLength="1" d="M100 100m-62 0a62 62 0 1 0 124 0a62 62 0 1 0-124 0M100 100m-50 4a50 46 0 1 1 100 0a50 46 0 1 1-100 0M100 100m-38 6a38 36 0 1 0 76 0a38 36 0 1 0-76 0" />
-        </svg>
-        <span class="hero__count sfb_host" data-count aria-hidden="true" hidden></span>
-      </span>
-      <figcaption class="hero__cap ui pencil" aria-hidden="true">Drag to spin</figcaption>
-    </figure>
   </div>
+
+  <!-- the ground: a hill drawn by hand, and the path the kite was carried up -->
+  <svg class="hero__land" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="hero__hill" pathLength="1" d="M-10 214C180 206 330 190 520 176S860 150 1040 140 1330 116 1450 108" />
+    <path class="hero__trail" d="M70 258C92 232 104 214 126 202S150 170 176 156 214 128 240 104" data-kite-anchor />
+  </svg>
+  <Kite />
 </section>
 
 <style>
-  .hero { position: relative; min-height: calc(100svh - var(--bar) - 2rem); display: grid; padding-block: var(--s-5) var(--s-6); }
-  .hero__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; }
-  .hero__text { grid-column: 1 / 7; display: grid; gap: var(--s-3); justify-items: start; }
-  .hero__title { display: flex; flex-direction: column; font-size: clamp(5rem, 13.5vw, 15rem); line-height: .82; letter-spacing: -.035em; color: var(--red); margin-block: var(--s-1) var(--s-2); }
-  .hero__word { display: block; }
-  .hero__tag { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.6rem); line-height: 1.05; letter-spacing: -.01em; }
-  .hero__meaning { display: grid; gap: .3rem; max-width: 26rem; }
-  .hero__hw { font-size: var(--t-1); }
-  .hero__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin-top: var(--s-2); }
-
-  .hero__top { grid-column: 7 / -1; margin: 0; display: grid; justify-items: center; gap: var(--s-2); }
-  .hero__slot { position: relative; display: grid; place-items: center; width: min(100%, 36rem); aspect-ratio: 1; touch-action: pan-y; }
-  .hero__g2d { width: 100%; color: var(--ink); }
-  .hero__g2d :global(svg) { width: 100%; height: auto; }
-  :global(.world-on) .hero__g2d { visibility: hidden; }
-  .hero__tali { position: absolute; inset: -6%; width: 112%; height: 112%; max-width: none; pointer-events: none; overflow: visible; }
-  .hero__tali path { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; vector-effect: non-scaling-stroke; }
-  .hero__count { position: absolute; bottom: 2%; font-size: 1.1rem; line-height: 1; }
-  @media (max-width: 899px) {
-    .hero__text, .hero__top { grid-column: 1 / -1; }
-    .hero__top { margin-top: var(--s-4); }
-    .hero__slot { width: min(64vw, 17rem); }
-    .hero__title { flex-direction: row; gap: .2em; font-size: clamp(4rem, 22vw, 9rem); }
+  .hero { position: relative; min-height: calc(100svh - var(--bar) - 2rem); display: grid; align-items: center; padding-block: var(--s-6) clamp(7rem, 16vw, 12rem); overflow: clip; }
+  .hero__in { display: grid; justify-items: center; text-align: center; gap: var(--s-3); }
+  .hero__title { position: relative; display: flex; align-items: flex-start; margin: 0; color: var(--ink); }
+  .hero__word { display: block; font-size: clamp(5.5rem, 21vw, 21rem); line-height: .8; letter-spacing: -.03em; }
+  .hero__uk { margin: .6em 0 0 .5em; font-size: var(--t-0); letter-spacing: .02em; color: var(--red); }
+  .hero__tag { font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem); line-height: 1.05; letter-spacing: -.01em; max-width: none; }
+  .hero__ctas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-2) var(--s-4); margin-top: var(--s-2); }
+  .hero__land { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(6rem, 18vw, 16rem); pointer-events: none; overflow: visible; }
+  .hero__land path { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .hero__trail { stroke-dasharray: 5 7; }
+  @media (max-width: 767px) {
+    .hero { min-height: calc(100svh - var(--bar) - 2rem); }
+    .hero__uk { margin-left: .3em; }
   }
 </style>
