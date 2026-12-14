@@ -1,14 +1,19 @@
 ---
 // The tingkat (a stacked tiffin carrier) holds the five highlights, one per tier. With the 3D world running it is a
-// sticky stage: the lid lifts and each tier slides out to land flat beside its highlight, showing what is inside it,
-// then the stack closes. Without it (or with reduced motion) the five tiers are a plain drawn list.
+// sticky stage: the lid lifts and each tier slides out and lands face up, big, with its highlight printed on its
+// floor, then slides home; its highlight reads beside it, on the open paper (printed inside the bowl, the
+// bowl's shaded wall ran over the words). Without it (or with reduced motion, or "every tier at once") each highlight is drawn
+// inside a tier seen from above. Each tier carries something in it: one of Shane's doodle loops, standing on the
+// landed tier's floor (webgl/tingkat.ts fades it in as the tier lands) or inside its drawn tier in the plain list.
 import Doodle from './Doodle.astro';
 import { tingkatLid, tingkatTier } from '../art/ink';
 import c from '../../content.json';
 const hl = c.flagship_event.highlights;
-const inside = ['satay', 'singa', 'congkak', 'kerja', 'roti'];
+// what each tier holds: roti canai for the food street, the lion dance for the stage, congkak for the kids, a talk
+// on a tablet, the wok for the night market
+const art = ['roti', 'singa', 'congkak', 'tablet', 'kuali'];
 ---
-<section class="tingkat" id="highlights" data-seam="kite" aria-labelledby="highlights-t" data-tingkat>
+<section class="tingkat" id="highlights" data-seam="sweep" aria-labelledby="highlights-t" data-tingkat>
   <div class="tk__stage" data-tingkat-stage>
     <div class="wrap tk__in">
       <h3 id="highlights-t" class="tk__t" data-chars>Highlights</h3>
@@ -17,11 +22,14 @@ const inside = ['satay', 'singa', 'congkak', 'kerja', 'roti'];
         <span class="tk__lid" set:html={tingkatLid} />
         {hl.map(() => <span class="tk__tier" set:html={tingkatTier} />)}
       </div>
-      <span class="tk__land" data-tingkat-land aria-hidden="true"></span>
+      <span class="tk__land" data-tingkat-land aria-hidden="true">
+        {art.map((n, i) => <span class="tk__fill" data-tier-fill={i}><Doodle name={n} block /></span>)}
+      </span>
       <ol class="tiers" id="tk-tiers">
         {hl.map((h, i) => (
           <li class="tier" style={`--i:${i}`} data-tier={i}>
-            <Doodle name={inside[i]} size={2.6} class="tier__in" />
+            <span class="tier__art dood-disc" aria-hidden="true"><Doodle name={art[i]} block /></span>
+            <span class="tier__n ui-0" aria-hidden="true">Tier {i + 1} of {hl.length}</span>
             <h4 class="tier__t">{h.title}</h4>
             <p class="tier__b">{h.body}</p>
           </li>
@@ -34,18 +42,32 @@ const inside = ['satay', 'singa', 'congkak', 'kerja', 'roti'];
 <style>
   .tingkat { position: relative; padding-block: var(--s-6); }
   .tk__in { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-4); }
-  .tk__t { grid-column: 1 / -1; font-size: clamp(2.75rem, 1.5rem + 4vw, 6rem); line-height: .92; letter-spacing: -.03em; }
-  .tk__btn { grid-column: 1 / -1; justify-self: start; padding: 0; color: var(--ink); background: none; border: 0; font: 450 var(--t-0) var(--sans); cursor: pointer; }
-  .tk__slot { grid-column: 1 / 5; grid-row: 3; display: grid; justify-items: center; align-content: start; color: var(--ink); }
+  .tk__t { grid-column: 1 / -1; grid-row: 1; font-size: clamp(2.75rem, 1.5rem + 4vw, 6rem); line-height: .92; letter-spacing: -.03em; }
+  .tk__btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; padding: 0; color: var(--ink); background: none; border: 0; font: 450 var(--t-0) var(--sans); cursor: pointer; }
+  /* the drawn tin by the title, opened (its lid lifted and tipped): every tier is out of it and laid in a row */
+  .tk__slot { grid-column: 9 / -1; grid-row: 1 / 3; justify-self: end; align-self: end; width: 6rem; display: grid; justify-items: center; align-content: start; color: var(--ink); }
+  .tk__slot .tk__lid { translate: -18% -38%; rotate: -16deg; }
+  .tk__slot .tk__tier:not(:last-child) { display: none; } /* emptied: only the bottom tier is left in it */
+  /* with the 3D tin running, the slot is where it stands */
+  :global(.has-world) .tingkat:not(.is-all) .tk__slot { grid-column: 1 / 5; grid-row: 3; justify-self: stretch; align-self: stretch; width: auto; }
   .tk__lid, .tk__tier { display: block; width: min(100%, 15rem); }
   .tk__tier { margin-top: -.2rem; }
   .tk__slot :global(svg) { width: 100%; height: auto; overflow: visible; }
-  .tiers { grid-column: 6 / -1; grid-row: 3; display: grid; gap: var(--s-5); }
-  .tier { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-3); align-items: center; }
-  /* the doodle is rendered by Doodle.astro, so it carries that component's scope: reach it with :global */
-  .tier :global(.tier__in) { grid-column: 1; grid-row: 1 / 3; margin: 0; }
-  .tier__t { grid-column: 2; font-size: var(--t-2); line-height: 1; align-self: end; margin-bottom: var(--s-1); }
-  .tier__b { grid-column: 2; max-width: 28em; align-self: start; }
+  /* each highlight inside a tier seen from above: a paper floor, the rolled rim drawn as two ink rings */
+  /* every tier at once: five round tins seen from above, three and two, centred, always the same size so the
+     words inside fit (the body is short enough for the circle at every width: checked at 1280/1024/768/375) */
+  /* --d is the circle's size; a % in padding resolves against the row, like flex-basis, so both use it */
+  .tiers { --gap: var(--s-3); --d: min(24rem, calc((100% - 2 * var(--gap)) / 3)); grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; justify-content: center; align-items: start; gap: var(--s-4) var(--gap); }
+  .tier { flex: 0 0 var(--d); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: var(--s-1); aspect-ratio: 1; padding: calc(var(--d) * .15); text-align: center; border-radius: 50%; background: var(--paper);
+    box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 9px var(--paper), inset 0 0 0 10.5px var(--ink); }
+  .tier__t { font-size: clamp(1.35rem, 1rem + 1vw, 1.9rem); line-height: 1; text-wrap: balance; }
+  .tier__b { max-width: 18em; font-size: var(--t-0); line-height: 1.35; text-wrap: pretty; }
+  .tier__n { color: var(--pencil); font-variant-numeric: tabular-nums; }
+  .tier__art { display: block; width: 34%; margin-bottom: .2rem; }
+  /* on the landed tier's floor: inside the rim, a touch low and right of centre, clear of the shaded inner wall */
+  .tk__fill { position: absolute; left: 21%; top: 22%; width: 62%; aspect-ratio: 1; opacity: 0; pointer-events: none; }
+  :global(.has-world) .tk__land { position: relative; }
+  :global(.has-world) .tingkat:not(.is-all) .tier__art { display: none; }
 
   /* motion: a screen per tier, one highlight at a time beside the 3D stack */
   :global(.has-world) .tingkat { height: calc(100svh * 6.4); padding: 0; }
@@ -54,10 +76,13 @@ const inside = ['satay', 'singa', 'congkak', 'kerja', 'roti'];
   .tk__land { display: none; }
   :global(.world-on) .tk__slot > * { visibility: hidden; }
   :global(.has-world) .tk__slot { height: 100%; }
-  :global(.has-world) .tk__land { display: block; grid-column: 5 / 8; grid-row: 3; align-self: center; aspect-ratio: 1; }
-  /* the highlights stay in the reading order; only their opacity takes turns */
-  :global(.has-world) .tiers { grid-column: 8 / -1; position: relative; display: block; }
-  :global(.has-world) .tier { position: absolute; inset: 50% 0 auto; translate: 0 -50%; }
+  :global(.has-world) .tk__land { display: block; grid-column: 5 / 9; grid-row: 3; place-self: center; height: 100%; max-height: 30rem; aspect-ratio: 1; }
+  /* the highlight beside the landed tier, on open paper: inside the bowl its shaded wall covered the words. The five
+     share one cell (each stacked on the others) and only their opacity takes turns, so the column never jumps */
+  :global(.has-world) .tiers { grid-column: 9 / -1; grid-row: 3; align-self: center; position: relative; display: grid; height: auto; max-height: none; aspect-ratio: auto; }
+  :global(.has-world) .tier { grid-area: 1 / 1; aspect-ratio: auto; padding: var(--s-3) 0 0; place-content: start; justify-items: start; text-align: left; border-radius: 0; background: none; box-shadow: none; }
+  :global(.has-world) .tingkat:not(.is-all) .tier__t { font-size: clamp(2rem, 1.1rem + 2.2vw, 3.6rem); line-height: .95; }
+  :global(.has-world) .tingkat:not(.is-all) .tier__b { font-size: var(--t-1); line-height: 1.3; max-width: 16em; }
   :global(.world-on) .tingkat:not(.is-all) .tier { opacity: 0; } /* only once the world drives them */
   /* "Show every tier at once": back to the plain drawn list */
   :global(.has-world) .tingkat.is-all { height: auto; padding-block: var(--s-6); }
@@ -66,23 +91,26 @@ const inside = ['satay', 'singa', 'congkak', 'kerja', 'roti'];
   :global(.has-world) .is-all .tk__slot { height: auto; }
   :global(.world-on) .is-all .tk__slot > * { visibility: visible; }
   :global(.has-world) .is-all .tk__land { display: none; }
-  :global(.has-world) .is-all .tiers { grid-column: 6 / -1; position: static; display: grid; }
-  :global(.has-world) .is-all .tier { position: static; translate: none; opacity: 1; }
+  :global(.has-world) .is-all .tiers { grid-column: 1 / -1; position: static; display: flex; height: auto; max-height: none; aspect-ratio: auto; }
+  :global(.has-world) .is-all .tier { position: static; grid-area: auto; aspect-ratio: 1; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; text-align: center; border: 0; border-radius: 50%; opacity: 1; padding: calc(var(--d) * .15); background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 9px var(--paper), inset 0 0 0 10.5px var(--ink); }
 
   @media (max-width: 899px) {
     .tk__slot { display: none; }
-    .tiers { grid-column: 1 / -1; }
-    :global(.has-world) .tk__slot { display: grid; grid-column: 1 / -1; grid-row: 3; height: 40svh; }
-    :global(.has-world) .tiers { grid-column: 1 / -1; grid-row: 4; min-height: 12rem; }
-    :global(.has-world) .tk__in { grid-template-rows: auto auto 40svh auto; }
-    :global(.has-world) .tier { inset: 0 8.5rem auto 0; translate: none; }
-    :global(.has-world) .tk__land { grid-column: 1 / -1; grid-row: 4; justify-self: end; align-self: start; width: 8rem; }
+    .tiers { --d: min(25rem, calc((100% - var(--gap)) / 2)); }
+    /* phones: the stack, the landed tier, then its highlight under it (too small to print inside) */
+    /* the lid and the bowl share what is left, so the text row always ends above the dock */
+    :global(.has-world) .tk__in { grid-template-rows: auto auto minmax(0, 4fr) minmax(0, 5fr) auto; row-gap: var(--s-3); align-content: stretch; padding-bottom: calc(var(--s-4) + 4.5rem); }
+    :global(.has-world) .tingkat:not(.is-all) .tk__slot { display: grid; grid-column: 1 / -1; grid-row: 3; height: 100%; min-height: 0; }
+    :global(.has-world) .tk__land { grid-column: 1 / -1; grid-row: 4; height: 100%; width: auto; max-height: none; }
+    :global(.has-world) .tiers { grid-column: 1 / -1; grid-row: 5; align-self: start; width: 100%; }
+    :global(.has-world) .tier { padding-top: var(--s-2); }
+    :global(.has-world) .tingkat:not(.is-all) .tier__t { font-size: 1.6rem; }
     :global(.has-world) .is-all .tk__slot { display: none; }
-    /* the landed 3D tier already shows what is inside, and the phone's column needs the room */
-    :global(.has-world) .tingkat:not(.is-all) .tier { grid-template-columns: minmax(0, 1fr); }
-    :global(.has-world) .tingkat:not(.is-all) .tier :global(.tier__in) { display: none; }
-    :global(.has-world) .tingkat:not(.is-all) .tier__t, :global(.has-world) .tingkat:not(.is-all) .tier__b { grid-column: 1; }
-    /* clear of the bottom bar */
-    :global(.has-world) .tk__in { align-content: start; padding-bottom: calc(var(--s-4) + 4.5rem); }
+    /* same specificity as the desktop .is-all rule, so the list spans the phone's full width */
+    :global(.has-world) .is-all .tiers { grid-column: 1 / -1; grid-row: 3; width: auto; }
+    :global(.has-world) .is-all .tier { place-content: center; }
+  }
+  @media (max-width: 599px) {
+    .tiers { --d: min(100%, 22rem); }
   }
 </style>

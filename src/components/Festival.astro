@@ -1,153 +1,170 @@
 ---
-// Festival Rantau 2027, the Figma hub as three cards that slide up over each other (CSS sticky stacking):
-// 1. the facts bar and the story, 2. last year in numbers, 3. the (fictional) field with its five zones, where
-// pointing at a zone tells you what is there and the Pasar Malam switch turns the card to night with that zone lit.
+// Festival Rantau 2027, told as the field itself. The title slams in, four icons give when, hours, where and the
+// price, then Riverside Fields is a toy model in the page's own 3D toon look (webgl/festival.ts, in the same world as
+// the gasing and the tingkat): it turns in, its roofs lift, and it stops at each of the five zones in turn, lighting
+// it red while the zone's doodle and words slam in beside it; then it settles and the zone list takes over, where
+// pointing at a zone lights it again. Then last year, counted.
+// Wide screens with motion and WebGL run the field (html.f3-on, animations/festival.ts); phones, reduced motion and
+// no WebGL get the zone list on its own.
 import Songket from './Songket.astro';
 import Icon from './Icon.astro';
+import Doodle from './Doodle.astro';
+import { emph } from '../utils/emph';
 import c from '../../content.json';
 const f = c.flagship_event;
-// zone boxes on the field drawing (x, y, w, h in % of the field); the fifth is the night market
-const box: [number, number, number, number][] = [[6, 14, 30, 22], [44, 10, 28, 30], [78, 16, 18, 22], [10, 52, 22, 20], [40, 52, 30, 22]];
+const from = f.tickets?.[0]?.price ?? '£8';
+// each zone's doodle: food, the lion dance on the stage, congkak for the kids, a talk, the wok at night
+const dood = ['satay', 'singa', 'congkak', 'kerja', 'kuali'];
+const icons = ['circus-tent', 'party-decoration-banner-1', 'donation-charity-donate-heart-flower', 'help-headphones-customer-support', 'party-decoration-banner-1'];
+// the run's captions: the field, the roofs, then one per zone (chapterAt in utils/festtime.ts)
+const opening: [string, string][] = [
+  ['The field', 'Riverside Fields on the morning of 12 June: a gate by the river, a stage, a street of stalls, a tent and a corner for the kids.'],
+  ['Lift the roofs', 'Under every roof is a part of the day. Five zones, one field.'],
+];
+const lastIcons = ['party-decoration-banner-1', 'circus-tent', 'help-headphones-customer-support', 'business-deal-handshake'];
+const title = f.name.split(' ');
 ---
-<section class="festival section" id="festival" data-seam="songket" aria-labelledby="festival-t">
+<section class="festival section" id="festival" data-seam="diagonal" aria-labelledby="festival-t">
   <Songket class="seam-band" />
-  <div class="wrap grid fest__head">
-    <h2 id="festival-t" class="sec__t fest__t" data-chars>{f.name}</h2>
+  <div class="wrap fest__head">
     <p class="label fest__ed">{f.edition}</p>
+    <h2 id="festival-t" class="fest__t" data-fest-title>
+      <span class="sr-only">{f.name}</span>
+      {title.map((w, i) => <span class:list={['fest__w', { 'fest__w--yr': i === title.length - 1 }]} aria-hidden="true">{[...w].map(ch => <span class="fest__c">{ch}</span>)}</span>)}
+    </h2>
     <p class="sec__lead fest__tag">{f.tagline}</p>
+    <ul class="fest-icons" data-fest-icons>
+      <li><span class="fest-icons__i"><Icon name="calendar-date" /></span><span class="label">When</span><span class="fest-icons__v"><time datetime={f.dates.start}>{f.dates.display}</time></span></li>
+      <li><span class="fest-icons__i"><Icon name="party-decoration-banner-1" /></span><span class="label">Hours, UK time ({f.dates.timezone})</span><span class="fest-icons__v">{f.hours}</span></li>
+      <li><span class="fest-icons__i"><Icon name="worldwide-web-location-pin" /></span><span class="label">Where</span><span class="fest-icons__v">{f.venue}</span></li>
+      <li><span class="fest-icons__i"><Icon name="circus-tent" /></span><span class="label">Tickets</span><span class="fest-icons__v">From {from}, under 12s free</span></li>
+    </ul>
   </div>
 
-  <div class="wrap fest__stack">
-    <!-- 1. the facts and the story -->
-    <article class="fest-card" style="--n:0">
-      <dl class="facts-bar">
-        <div><dt class="label"><Icon name="calendar-date" /> Dates</dt><dd><time datetime={f.dates.start}>{f.dates.display}</time></dd></div>
-        <div><dt class="label">Hours</dt><dd>{f.hours}</dd></div>
-        <div><dt class="label">Time zone</dt><dd>UK time ({f.dates.timezone})</dd></div>
-        <div><dt class="label"><Icon name="worldwide-web-location-pin" /> Venue</dt><dd>{f.venue}</dd></div>
-      </dl>
-      <p class="fest-card__desc">{f.description}</p>
-    </article>
-
-    <!-- 2. last year -->
-    <article class="fest-card" style="--n:1">
-      <h3 class="label">Last year at Riverside Fields</h3>
-      <ul class="ledger">
-        {f.last_year.map(s => (
-          <li class="ledger__i"><span class="ledger__l">{s.label}</span><span class="ledger__dots" aria-hidden="true"></span><span class="ledger__v" data-count-to={s.value}>{s.value}</span></li>
+  <!-- the field: a tall track whose sticky stage holds the captions on the left and, behind the page, the 3D field
+       standing in [data-fest-stage]; at the end the zone list slides in on the right -->
+  <div class="f3" data-f3>
+    <div class="f3__pin">
+      <div class="f3__stage" data-fest-stage aria-hidden="true"></div>
+      <ol class="f3__ch" aria-hidden="true">
+        {opening.map(([t, b], i) => (
+          <li class="f3__c"><span class="f3__n">{String(i + 1).padStart(2, '0')}</span><span class="f3__ct">{t}</span><span class="f3__cb">{b}</span></li>
         ))}
-      </ul>
-    </article>
-
-    <!-- 3. the field -->
-    <article class="fest-card fest-card--map" style="--n:2" data-field>
-      <div class="field__head">
-        <h3 class="label">The field</h3>
-        <button class="night" type="button" role="switch" aria-checked="false" data-night>
-          <span class="night__track" aria-hidden="true"><span class="night__knob"></span></span>
-          Switch to Pasar Malam (18:00+)
-        </button>
-      </div>
-      <div class="field">
-        <ul class="field__zones">
+        {f.highlights.map((h, i) => (
+          <li class="f3__c f3__c--zone">
+            <span class="f3__zn"><span class="f3__dd dood-disc"><Doodle name={dood[i]} block /></span><span class="f3__n f3__n--z">{String(i + 1).padStart(2, '0')}</span></span>
+            <span class="f3__ct">{h.title}</span><span class="f3__cb">{h.body}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="f3__side" data-f3-side>
+        <h3 class="f3__st">Five zones, one field</h3>
+        <ol class="zones" data-zones>
           {f.highlights.map((h, i) => (
-            <li class:list={['zone', { 'zone--night': i === 4 }]} style={`--x:${box[i][0]}%;--y:${box[i][1]}%;--w:${box[i][2]}%;--h:${box[i][3]}%`}>
-              <button class="zone__btn" type="button" data-zone={i} aria-describedby="zone-info">{h.title.replace(' — Main Stage', '')}</button>
+            <li class="zones__i">
+              <button class="zones__btn" type="button" data-zone={i} aria-expanded={i === 0 ? 'true' : 'false'}>
+                <span class="zones__n" aria-hidden="true">{i + 1}</span>
+                <span class="zones__t">{h.title}</span>
+                <span class="zones__ic" aria-hidden="true"><Icon name={icons[i]} /></span>
+              </button>
+              <div class="zones__body">
+                <span class="zones__dood dood-disc" aria-hidden="true"><Doodle name={dood[i]} block /></span>
+                <p>{h.body}</p>
+              </div>
             </li>
           ))}
-        </ul>
-        <svg class="field__river" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 30C120 10 220 50 340 30S560 8 680 30 880 52 1000 26" /><text x="500" y="54" text-anchor="middle">river</text></svg>
+        </ol>
+        <p class="f3__note pencil">Riverside Fields is made up, so this is a drawing, not a map.</p>
       </div>
-      <div class="zone-info" id="zone-info" role="status" data-zone-info>
-        <p class="label">Zone <span data-zone-n>1</span> of {f.highlights.length}</p>
-        <p class="zone-info__t" data-zone-t>{f.highlights[0].title}</p>
-        <p class="zone-info__b" data-zone-b>{f.highlights[0].body}</p>
-      </div>
-      <p class="field__note pencil">Riverside Fields is made up, so this is a drawing, not a map.</p>
-    </article>
+    </div>
+  </div>
+
+  <!-- last year, counted -->
+  <div class="wrap fest-last">
+    <h3 class="h-sub fest-last__t">Last year at Riverside Fields</h3>
+    <ul class="fest-last__list">
+      {f.last_year.map((s, i) => (
+        <li class="fest-last__i">
+          <span class="fest-last__ic"><Icon name={lastIcons[i]} /></span>
+          <span class="fest-last__v" data-count-to={s.value}>{s.value}</span>
+          <span class="fest-last__l">{s.label}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="fest-last__desc" data-fest-desc set:html={emph(f.description, [['the biggest Malaysian festival in Europe', 'hl'], ['a kampung', 'ring'], ['Everyone is welcome, Malaysian or not.', 'red']])} />
   </div>
 </section>
 
 <script>
-  import c from '../../content.json';
-  const hl = c.flagship_event.highlights;
-  const card = document.querySelector<HTMLElement>('[data-field]');
-  if (card) {
-    const n = card.querySelector<HTMLElement>('[data-zone-n]')!, t = card.querySelector<HTMLElement>('[data-zone-t]')!, b = card.querySelector<HTMLElement>('[data-zone-b]')!;
-    const show = (i: number) => {
-      n.textContent = String(i + 1); t.textContent = hl[i].title; b.textContent = hl[i].body;
-      card.querySelectorAll('[data-zone]').forEach(z => z.classList.toggle('is-on', Number((z as HTMLElement).dataset.zone) === i));
-    };
-    card.querySelectorAll<HTMLButtonElement>('[data-zone]').forEach(z => {
-      const i = Number(z.dataset.zone);
-      z.addEventListener('pointerenter', () => show(i));
-      z.addEventListener('focus', () => show(i));
-      z.addEventListener('click', () => show(i));
-    });
-    const sw = card.querySelector<HTMLButtonElement>('[data-night]')!;
-    sw.addEventListener('click', () => {
-      const on = sw.getAttribute('aria-checked') !== 'true';
-      sw.setAttribute('aria-checked', String(on));
-      card.classList.toggle('is-night', on);
-      show(on ? 4 : 0);
-    });
-    show(0);
-  }
+  import { initFestival } from '../animations/festival';
+  initFestival();
 </script>
 
 <style>
-  .fest__head { row-gap: var(--s-2); margin-bottom: var(--s-6); }
-  .fest__ed { grid-column: 1 / -1; }
+  /* Songket's own element: a scoped rule here would never reach it */
+  .festival :global(.seam-band) { margin-bottom: calc(var(--section) * .6); }
 
-  /* the stack: each card sticks a little lower than the last, so the next slides up over it */
-  .fest__stack { display: grid; gap: var(--s-6); }
-  .fest-card { position: sticky; top: calc(var(--bar) + 1.5rem + var(--n) * 1.25rem); min-height: min(36rem, 72svh); display: grid; align-content: start; gap: var(--s-4); padding: clamp(1.5rem, 3vw, 3rem); color: var(--ink); background: var(--paper); border: 1px solid var(--ink); box-shadow: 0 -20px 40px -30px rgba(11, 16, 51, .4); transition: background-color .6s var(--ease), color .6s var(--ease); }
+  /* the head: the name huge, set word by word, the year in red */
+  .fest__head { display: grid; row-gap: var(--s-3); margin-bottom: var(--s-6); }
+  .fest__t { display: flex; flex-wrap: wrap; column-gap: .22em; font: 400 clamp(4rem, 1rem + 12vw, 15rem) / .8 var(--serif); letter-spacing: -.045em; color: var(--ink); }
+  .fest__w { display: inline-flex; }
+  .fest__c { display: inline-block; transform-origin: 50% 90%; }
+  .fest__w--yr { color: var(--red); }
+  .fest__tag { max-width: 20em; }
 
-  .facts-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); padding-bottom: var(--s-3); }
-  .facts-bar dt { display: flex; align-items: center; gap: .35rem; margin-bottom: .35rem; }
-  .facts-bar dd { font: 400 var(--t-1) / 1.15 var(--serif); }
-  .fest-card__desc { font: 400 clamp(1.4rem, 1rem + 1.4vw, 2.3rem) / 1.15 var(--serif); letter-spacing: -.01em; max-width: 28em; }
+  .fest-icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3) var(--gutter); margin-top: var(--s-4); }
+  .fest-icons li { display: grid; align-content: start; gap: .35rem; }
+  .fest-icons__i { display: grid; place-items: center; width: 4.25rem; height: 4.25rem; margin-bottom: .4rem; color: var(--paper); background: var(--red); border-radius: 50%; font-size: 1.6rem; rotate: -4deg; }
+  .fest-icons li:nth-child(2n) .fest-icons__i { rotate: 5deg; background: var(--ink); }
+  .fest-icons__v { font: 400 clamp(1.35rem, 1rem + 1vw, 1.9rem) / 1.05 var(--serif); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
 
-  .ledger { display: grid; gap: var(--s-2); }
-  .ledger__i { display: flex; align-items: baseline; gap: var(--s-2); font: 400 clamp(1.4rem, 1rem + 1.6vw, 2.5rem) / 1.1 var(--serif); }
-  .ledger__dots { flex: 1; height: 2px; translate: 0 -.25em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='2'%3E%3Ccircle cx='1' cy='1' r='1' fill='%235A5F7A'/%3E%3C/svg%3E") repeat-x; }
-  .ledger__v { font-size: 1.4em; font-variant-numeric: tabular-nums; }
+  /* on their own (phones, reduced motion, no WebGL): the zones as a list */
+  .f3__stage, .f3__ch { display: none; }
+  .f3__side { padding-inline: var(--gutter); max-width: 48rem; margin-inline: auto; }
+  .f3__st { margin-bottom: var(--s-2); font: 400 clamp(2rem, 1.4rem + 2vw, 3.25rem) / .95 var(--serif); letter-spacing: -.02em; }
+  .f3__note { margin-top: var(--s-2); font: 450 .8rem / 1.4 var(--sans); }
 
-  .field__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-2); }
-  .night { display: inline-flex; align-items: center; gap: .6rem; padding: .5rem .9rem .5rem .5rem; font: 500 .85rem / 1 var(--sans); color: inherit; border-radius: 999px; box-shadow: inset 0 0 0 1px currentColor; }
-  .night__track { position: relative; width: 2.4rem; height: 1.3rem; border-radius: 999px; background: var(--ink); transition: background-color .4s var(--ease); }
-  .night__knob { position: absolute; top: .15rem; left: .15rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--paper); transition: translate .4s var(--ease); }
-  .night[aria-checked="true"] .night__track { background: var(--yellow); }
-  .night[aria-checked="true"] .night__knob { translate: 1.1rem 0; background: var(--ink); }
+  .zones { display: grid; }
+  .zones__i { box-shadow: 0 1px 0 var(--ink); }
+  .zones__btn { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .9rem; padding: .85rem 0; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
+  .zones__n { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; font: 600 .85rem / 1 var(--sans); color: var(--ink); background: var(--paper); border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ink); transition: background-color .3s, color .3s, scale .4s cubic-bezier(.34, 1.56, .64, 1); }
+  .zones__t { font: 400 clamp(1.3rem, 1rem + .8vw, 1.75rem) / 1 var(--serif); letter-spacing: -.01em; }
+  .zones__ic { font-size: 1.3rem; color: var(--pencil); transition: rotate .4s cubic-bezier(.34, 1.56, .64, 1), color .3s; }
+  .zones__body { display: none; grid-template-columns: 5.5rem 1fr; gap: var(--s-2); align-items: center; padding: 0 0 var(--s-2) 2.8rem; font: 450 .92rem / 1.45 var(--sans); color: var(--pencil); }
+  .zones__dood { display: block; width: 5.5rem; }
+  .zones__btn[aria-expanded="true"] + .zones__body { display: grid; }
+  .zones__btn[aria-expanded="true"] .zones__n, .zones__btn:hover .zones__n { color: var(--paper); background: var(--red); box-shadow: none; scale: 1.15; }
+  .zones__btn[aria-expanded="true"] .zones__ic, .zones__btn:hover .zones__ic { color: var(--red); rotate: -12deg; }
 
-  .field { position: relative; aspect-ratio: 16 / 8; }
-  .zone { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); }
-  .zone__btn { width: 100%; height: 100%; display: flex; align-items: flex-start; padding: .6rem .7rem; font: 400 clamp(.95rem, .7rem + .8vw, 1.35rem) / 1 var(--serif); text-align: left; color: inherit; border: 1px solid currentColor; border-radius: .9rem; transition: background-color .3s var(--ease), color .3s var(--ease), translate .4s var(--ease); }
-  .zone__btn:hover, .zone__btn.is-on { background: var(--paper-2); translate: 0 -3px; }
-  .field__river { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 14%; overflow: visible; }
-  .field__river path { fill: none; stroke: currentColor; stroke-width: 6; stroke-dasharray: 2 10; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-  .field__river text { font: 500 11px var(--sans); fill: currentColor; }
-  .zone-info { position: absolute; right: clamp(1.5rem, 3vw, 3rem); bottom: clamp(1.5rem, 3vw, 3rem); width: min(19rem, 40%); padding: var(--s-3); color: var(--paper); background: var(--ink); }
-  .zone-info__t { margin-top: .4rem; font: 400 1.6rem / 1 var(--serif); }
-  .zone-info__b { margin-top: .5rem; font: 450 .85rem / 1.45 var(--sans); }
-  .zone-info .label { color: var(--yellow); }
-  .field__note { font: 450 .8rem / 1.4 var(--sans); }
+  /* last year */
+  .fest-last { margin-top: var(--section); }
+  .fest-last__t { margin-bottom: var(--s-5); }
+  .fest-last__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4) var(--gutter); }
+  .fest-last__i { display: grid; align-content: start; gap: .5rem; }
+  .fest-last__ic { font-size: 2.2rem; color: var(--red); }
+  .fest-last__v { font: 400 clamp(3.5rem, 2rem + 5vw, 7.5rem) / .85 var(--serif); letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .fest-last__l { font: 500 .95rem / 1.3 var(--sans); color: var(--pencil); }
+  .fest-last__desc { max-width: 40em; margin-top: var(--s-6); font: 400 clamp(1.35rem, 1rem + 1.1vw, 2.1rem) / 1.2 var(--serif); letter-spacing: -.01em; text-wrap: pretty; }
 
-  /* night: the card goes navy and the night market lights up yellow */
-  .fest-card--map.is-night { color: var(--paper); background: var(--ink); }
-  .fest-card--map.is-night .zone__btn:hover, .fest-card--map.is-night .zone__btn.is-on { background: rgba(245, 246, 250, .12); }
-  .fest-card--map.is-night .zone--night .zone__btn { color: var(--ink); background: var(--yellow); border-color: var(--yellow); }
-  .fest-card--map.is-night .zone-info { color: var(--ink); background: var(--paper); }
-  .fest-card--map.is-night .zone-info .label { color: var(--red); }
-  .fest-card--map.is-night .field__note { color: var(--paper); }
+  /* the 3D run (html.f3-on): a sticky stage over a tall track, a screen per caption. The field stands in the
+     stage box (the world canvas draws it there, behind the page); --side (0–1, festival.ts) slides the field left
+     and the zone list in at the end */
+  :global(.f3-on) .f3 { height: calc(100svh * 9); }
+  :global(.f3-on) .f3__pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
+  :global(.f3-on) .f3__stage { display: block; position: absolute; top: calc(var(--bar, 4rem) + var(--s-2)); bottom: var(--s-3); left: calc(34vw * (1 - var(--side, 0))); right: calc(var(--gutter) + 36vw * var(--side, 0)); pointer-events: none; }
+  :global(.f3-on) .f3__ch { display: block; position: absolute; left: var(--gutter); top: calc(var(--bar, 4rem) + var(--s-4)); width: min(27rem, 30vw); pointer-events: none; }
+  :global(.f3-on) .f3__c { position: absolute; inset: 0 auto auto 0; display: grid; gap: .6rem; visibility: hidden; }
+  :global(.f3-on) .f3__c.is-on { visibility: visible; }
+  :global(.f3-on) .f3__n { font: 400 clamp(6rem, 3rem + 9vw, 13rem) / .75 var(--serif); letter-spacing: -.05em; color: var(--red); }
+  :global(.f3-on) .f3__zn { position: relative; display: block; width: clamp(9rem, 6rem + 7vw, 14rem); margin-bottom: var(--s-1); }
+  :global(.f3-on) .f3__dd { display: block; width: 100%; }
+  :global(.f3-on) .f3__n--z { position: absolute; right: -2.2rem; bottom: -1rem; z-index: 2; font-size: clamp(4rem, 2.4rem + 4vw, 7rem); }
+  :global(.f3-on) .f3__ct { font: 400 clamp(2rem, 1.2rem + 2.4vw, 3.6rem) / .95 var(--serif); letter-spacing: -.02em; color: var(--ink); }
+  :global(.f3-on) .f3__cb { font: 450 1.05rem / 1.45 var(--sans); color: var(--pencil); max-width: 22em; }
+  :global(.f3-on) .f3__side { position: absolute; top: calc(var(--bar, 4rem) + var(--s-4)); right: var(--gutter); width: min(30rem, 32vw); max-width: none; padding: 0; opacity: var(--side, 0); translate: calc((1 - var(--side, 0)) * 3rem) 0; pointer-events: none; }
+  :global(.f3-on) .f3.is-live .f3__side { pointer-events: auto; }
 
   @media (max-width: 899px) {
-    .facts-bar { grid-template-columns: 1fr 1fr; }
-    .fest-card { position: relative; top: auto; min-height: 0; }
-    .field { aspect-ratio: auto; display: grid; gap: var(--s-2); }
-    .field__zones { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-1); }
-    .zone { position: static; width: auto; height: 4.5rem; }
-    .field__river { position: static; height: 2.5rem; }
-    .zone-info { position: static; width: auto; }
+    .fest-icons, .fest-last__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

@@ -526,8 +526,10 @@ import { gsap } from 'gsap';
     gsap.set(toggle, { color: TOGGLE_DARK });
     if (logoEl) gsap.set(logoEl, { color: TOGGLE_DARK });
     gsap.set(labelTrack, { y: 0 });
-    gsap.set(iconTop,    { y: -ICON_BURGER_OFFSET, rotation: 0 });
-    gsap.set(iconBottom, { y:  ICON_BURGER_OFFSET, rotation: 0 });
+    if (iconTop && iconBottom) {
+      gsap.set(iconTop,    { y: -ICON_BURGER_OFFSET, rotation: 0 });
+      gsap.set(iconBottom, { y:  ICON_BURGER_OFFSET, rotation: 0 });
+    }
     sublists.forEach(function (sl) {
       sl.classList.remove('mldm_sublist_active');
       sl.setAttribute('aria-hidden', 'true');

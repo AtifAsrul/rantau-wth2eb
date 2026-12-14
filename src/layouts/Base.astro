@@ -21,6 +21,9 @@ const { title, description } = Astro.props;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:site_name" content="Rantau UK (demo, fictional organisation)" />
+    <meta name="twitter:card" content="summary" />
     <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
     <!-- motion layout from the first paint (sticky stages, tall tracks); main.ts removes it again for reduced motion -->
     <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('has-motion', ...('WebGL2RenderingContext' in window ? ['has-world'] : [])); try { if (sessionStorage.getItem('rantau:seen') !== '1') document.documentElement.classList.add('has-preload'); } catch {} }</script>

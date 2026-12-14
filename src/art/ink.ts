@@ -8,15 +8,23 @@ const paper = (w = 2.6) => `fill="var(--paper)" stroke="currentColor" stroke-wid
 // a loose loop drawn round a word; pathLength 1 so it can be drawn on with stroke-dashoffset
 export const ring = `<svg class="ring" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M168 8C120-2 40 2 12 22-8 38 6 66 50 74c46 8 118 4 140-16 16-16 4-42-30-50-30-6-64-4-86 2"/></svg>`;
 
-// gasing, side view: the turned body, its iron band, the knob and the steel spike (centre 0,0 at the band)
-const gasingSide = (wound = false) => `<g>
-  <path ${paper()} d="M-46 -4C-46 -22-20-30 0-30S46-22 46-4C46 6 20 26 2 38H-2C-20 26-46 6-46-4Z"/>
-  <path ${solid} d="M-47-6h94v8h-94z"/><path ${solid} d="M-6-30v-8h12v8z"/><path ${line()} d="M0 38v10"/>
-  ${wound ? `<path ${line(2)} d="M-38 8c20 6 56 6 76 0M-30 16c16 5 44 5 60 0M-22 24c12 4 32 4 44 0"/>` : `<circle ${solid} cx="-20" cy="-17" r="3.4"/><circle ${solid} cx="14" cy="-20" r="3.4"/>`}
+// gasing, side view, after Shane's reference: a pear-shaped body with red rings, a button knob on the rounded dome
+// and a long steel nail. Drawn in mm of the 3D spec (70 mm across); 0,0 is the widest point, the nail's point at 0,72.
+const GASING_BODY = 'M3.2 46C14 36 30 20 35 2C36-4 32-10 22-12.5C16-13.6 12-14 9.5-14H-9.5C-12-14-16-13.6-22-12.5C-32-10-36-4-35 2C-30 20-14 36-3.2 46Z';
+// the spec's five rings (heights 33-77.5 mm), as y here; each drawn as a thick curve bowing towards the viewer
+const GASING_RINGS = [[39, 34], [29, 23.5], [18.5, 13], [8.5, 3.5], [-1, -5.5]];
+const gasingSide = (wound = false, id = 'g') => `<g>
+  <path ${solid} d="M-1.8 46h3.6v22l-1.8 4-1.8-4z"/>
+  <clipPath id="gasing-${id}"><path d="${GASING_BODY}"/></clipPath>
+  <path ${paper()} d="${GASING_BODY}"/>
+  <g clip-path="url(#gasing-${id})">${GASING_RINGS.map(([a, b]) => `<path fill="var(--red)" d="M-40 ${a}Q0 ${a + 7} 40 ${a}V${b}Q0 ${b + 7}-40 ${b}Z"/>`).join('')}</g>
+  <path ${line()} d="${GASING_BODY}"/>
+  <path ${paper()} d="M-9.5-14C-10-18-7-20.6 0-20.6S10-18 9.5-14Z"/>
+  ${wound ? `<path ${line(1.8)} d="M-14 33Q0 38 14 33M-20 26Q0 32 20 26M-25 19Q0 26 25 19"/>` : ''}
 </g>`;
 
 // the gasing on its own, for About before the 3D one loads (and for reduced motion)
-export const gasing2d = svg(`<g transform="translate(60 52)">${gasingSide(false)}</g>`, 'ink', '0 0 120 110');
+export const gasing2d = svg(`<g transform="translate(40 24)">${gasingSide(false, 'about')}</g>`, 'ink', '0 0 80 100');
 
 // hero: a student winding a gasing, the string running up to the hand
 export const hero = svg(`
@@ -25,7 +33,7 @@ export const hero = svg(`
   <path ${paper()} d="M178 226c42-22 82-58 110-98 6-9 19-3 15 7-26 42-70 82-114 108"/>
   <path ${paper()} d="M288 128c-6-10-2-22 8-25s19 5 17 16-13 17-25 9z"/>
   <path ${line(2)} d="M310 120c18 14 26 40 28 70"/>
-  <g transform="translate(340 236) rotate(-8)">${gasingSide(true)}</g>
+  <g transform="translate(340 222) rotate(-8) scale(.82)">${gasingSide(true, 'hero')}</g>
   <path ${line(1.8)} d="M370 120l12-6M372 136l14 0M368 104l10-10"/>
 `, 'ink', '0 0 420 300');
 

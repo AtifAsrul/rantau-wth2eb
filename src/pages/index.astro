@@ -17,7 +17,7 @@ import Dialogs from '../components/Dialogs.astro';
 import c from '../../content.json';
 
 ---
-<Base title={`${c.about.name} · ${c.about.tagline}`} description={c.about.summary}>
+<Base title={c.about.name} description={c.about.summary}>
   <Preloader />
   <Header />
   <main id="main">

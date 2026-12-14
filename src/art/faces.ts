@@ -1,75 +1,45 @@
-// Cartoon heads in one pen (line-bible.md): big round head, big nose, dot eyes, a wide grin, solid black hair.
-// Every face is our own fictional cast. viewBox 0 0 120 120, head centred at (60, 54).
+// Plain pencil sketches: one weight of line, no fills, a dozen strokes per face, slightly uneven like a quick
+// drawing (Shane: "super plain sketches"). Every face is our own fictional cast. viewBox 0 0 120 120.
 export type Hair = 'spiky' | 'side' | 'bob' | 'long' | 'tudung' | 'wavy' | 'crop';
 export interface Face { hair: Hair; glasses?: boolean; tache?: boolean; beard?: boolean; earrings?: boolean; tie?: boolean; age?: 'young' | 'mid' }
 
-const CX = 60, CY = 54, RX = 25, RY = 29;
-const f = (n: number) => +n.toFixed(1);
-const pt = (deg: number, r = 1) => { const a = (deg * Math.PI) / 180; return [f(CX + RX * r * Math.cos(a)), f(CY + RY * r * Math.sin(a))]; };
-const line = 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
-const solid = 'fill="currentColor"';
-const paper = 'fill="var(--paper)" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"';
+const pen = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+const dot = 'fill="currentColor"';
 
-// hair shapes drawn over the top of the head (solid ink); "back" pieces sit behind the head
-function hairFront(h: Hair): string {
-  const L = pt(196), R = pt(344);
-  const forehead = (dip: number) => `Q${CX} ${f(CY - RY * dip)} ${L[0]} ${L[1]}`;
-  if (h === 'spiky') {
-    const p = Array.from({ length: 15 }, (_, i) => pt(192 + i * 11.2, i % 2 ? 1.32 : 1.06));
-    return `<path ${solid} d="M${L[0]} ${L[1]}L${p.map(q => q.join(' ')).join('L')}L${R[0]} ${R[1]}${forehead(0.3)}Z"/>`;
-  }
-  if (h === 'crop') {
-    const top = pt(270, 1.1);
-    return `<path ${solid} d="M${L[0]} ${L[1]}Q${pt(220, 1.18).join(' ')} ${top[0]} ${top[1]}Q${pt(320, 1.18).join(' ')} ${R[0]} ${R[1]}${forehead(0.42)}Z"/>`;
-  }
-  if (h === 'side') {
-    const top = pt(265, 1.12), part = [f(CX - 6), f(CY - RY * 0.62)];
-    return `<path ${solid} d="M${L[0]} ${L[1]}Q${pt(215, 1.2).join(' ')} ${top[0]} ${top[1]}Q${pt(325, 1.22).join(' ')} ${R[0]} ${R[1]}Q${f(CX + 14)} ${f(CY - RY * 0.55)} ${part[0]} ${part[1]}Q${f(CX - 18)} ${f(CY - RY * 0.35)} ${L[0]} ${L[1]}Z"/>`;
-  }
-  if (h === 'wavy') {
-    const p = Array.from({ length: 9 }, (_, i) => pt(190 + i * 20, 1.16));
-    const scallop = p.slice(1).map((q, i) => `Q${pt(200 + i * 20, 1.34).join(' ')} ${q.join(' ')}`).join('');
-    return `<path ${solid} d="M${p[0].join(' ')}${scallop}L${R[0]} ${R[1]}${forehead(0.4)}Z"/>`;
-  }
-  if (h === 'bob' || h === 'long') {
-    // a cap with a straight-ish fringe
-    const top = pt(270, 1.14);
-    return `<path ${solid} d="M${pt(170, 1.12).join(' ')}Q${pt(215, 1.25).join(' ')} ${top[0]} ${top[1]}Q${pt(325, 1.25).join(' ')} ${pt(10, 1.12).join(' ')}L${pt(350, 0.98).join(' ')}Q${f(CX + 6)} ${f(CY - RY * 0.36)} ${f(CX - 4)} ${f(CY - RY * 0.42)}Q${f(CX - 16)} ${f(CY - RY * 0.3)} ${pt(190, 0.98).join(' ')}Z"/>`;
-  }
-  return '';
-}
-function hairBack(h: Hair): string {
-  if (h === 'bob') return `<path ${solid} d="M${f(CX - RX * 1.18)} ${f(CY - 8)}Q${f(CX - RX * 1.3)} ${f(CY + RY * 0.75)} ${f(CX - RX * 0.8)} ${f(CY + RY * 0.72)}L${f(CX + RX * 0.8)} ${f(CY + RY * 0.72)}Q${f(CX + RX * 1.3)} ${f(CY + RY * 0.75)} ${f(CX + RX * 1.18)} ${f(CY - 8)}Z"/>`;
-  if (h === 'long') return `<path ${solid} d="M${f(CX - RX * 1.16)} ${f(CY - 10)}Q${f(CX - RX * 1.4)} ${f(CY + RY * 1.2)} ${f(CX - RX * 1.1)} ${f(CY + RY * 1.45)}L${f(CX + RX * 1.1)} ${f(CY + RY * 1.45)}Q${f(CX + RX * 1.4)} ${f(CY + RY * 1.2)} ${f(CX + RX * 1.16)} ${f(CY - 10)}Z"/>`;
-  return '';
-}
-// a tudung: a hood framing the face and falling over the shoulders, with two folds
-const tudung = () => `<path ${paper} d="M${f(CX - RX * 1.3)} 120C${f(CX - RX * 1.5)} 96 ${f(CX - RX * 1.42)} ${f(CY - RY * 0.6)} ${CX} ${f(CY - RY * 1.28)}C${f(CX + RX * 1.42)} ${f(CY - RY * 0.6)} ${f(CX + RX * 1.5)} 96 ${f(CX + RX * 1.3)} 120Z"/><path ${line} d="M${f(CX + RX * 0.55)} 96q8 10 4 22"/>`;
+const hair: Record<Hair, string> = {
+  crop: 'M41 47C40 31 49 24 60 24C72 24 80 31 79 46M45 37C53 33 66 33 75 37',
+  side: 'M41 49C38 31 50 22 62 23C74 24 82 33 79 48M51 26C56 34 66 37 78 39',
+  spiky: 'M41 46L43 32L48 36L51 25L56 33L60 22L64 32L69 25L72 35L77 31L79 46',
+  wavy: 'M41 48C36 40 42 34 44 30C44 24 52 21 56 23C60 19 68 21 70 25C77 25 81 32 79 38C82 42 80 46 79 48',
+  bob: 'M40 64C34 36 46 22 60 22C74 22 86 36 80 64M43 38C51 33 66 32 77 37',
+  long: 'M40 50C36 30 48 21 60 21C72 21 84 30 80 50C82 68 84 82 81 92M40 50C38 68 36 82 39 92M45 36C52 31 66 31 75 35',
+  tudung: '',
+};
 
 export function face(o: Face): string {
-  const ex = RX * 0.36, ey = CY - 2, mouthY = CY + RY * 0.5;
-  const isTudung = o.hair === 'tudung';
+  const t = o.hair === 'tudung';
   const out: string[] = [];
-  out.push(hairBack(o.hair));
-  // shoulders and collar
-  out.push(`<path ${paper} d="M14 120C18 98 38 88 60 88S102 98 106 120"/>`);
-  if (isTudung) out.push(tudung());
-  else out.push(`<path ${line} d="M50 89l10 12 10-12"/>${o.tie ? `<path ${solid} d="M57 101h6l3 19h-12z"/>` : ''}`);
-  // ears, then the head
-  if (!isTudung) out.push(`<path ${paper} d="M${f(CX - RX + 2)} ${CY}c-9-3-10 12-1 13M${f(CX + RX - 2)} ${CY}c9-3 10 12 1 13"/>`);
-  out.push(`<ellipse ${paper} cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}"/>`);
-  if (isTudung) out.push(`<path ${line} d="M${f(CX - RX * 0.98)} ${f(CY - 4)}Q${CX} ${f(CY - RY * 1.08)} ${f(CX + RX * 0.98)} ${f(CY - 4)}"/>`);
-  out.push(hairFront(o.hair));
-  // brows, eyes, the big nose, the grin
-  out.push(`<path ${line} d="M${f(CX - ex - 5)} ${ey - 8}q5-3 10 0M${f(CX + ex - 5)} ${ey - 8}q5-3 10 0"/>`);
-  out.push(`<circle ${solid} cx="${f(CX - ex)}" cy="${ey}" r="2.4"/><circle ${solid} cx="${f(CX + ex)}" cy="${ey}" r="2.4"/>`);
-  out.push(`<path ${paper} d="M${CX - 2} ${ey - 1}q-1 10-8 14c-5 4-1 10 7 9 7 0 10-6 5-10q-3-5-4-13"/>`);
-  out.push(`<path ${line} d="M${CX - 13} ${f(mouthY)}q13 11 26 0"/><path ${solid} d="M${CX - 10} ${f(mouthY + 1.5)}q10 7 20 0q-10 3-20 0z"/>`);
-  if (o.age === 'mid') out.push(`<path ${line} stroke-width="1.6" d="M${f(CX - ex - 8)} ${ey + 3}l-4 2M${f(CX + ex + 8)} ${ey + 3}l4 2"/>`);
-  if (o.tache) out.push(`<path ${solid} d="M${CX - 12} ${f(mouthY - 4)}q6-5 12-1q6-4 12 1q-6 2-12 0q-6 2-12 0z"/>`);
-  if (o.beard) out.push(`<path ${solid} d="M${f(CX - RX * 0.92)} ${f(CY + 8)}Q${f(CX - RX * 0.8)} ${f(CY + RY * 1.08)} ${CX} ${f(CY + RY * 1.05)}Q${f(CX + RX * 0.8)} ${f(CY + RY * 1.08)} ${f(CX + RX * 0.92)} ${f(CY + 8)}Q${f(CX + RX * 0.6)} ${f(CY + RY * 0.9)} ${CX} ${f(CY + RY * 0.86)}Q${f(CX - RX * 0.6)} ${f(CY + RY * 0.9)} ${f(CX - RX * 0.92)} ${f(CY + 8)}Z"/>`);
-  if (o.glasses) out.push(`<path ${line} d="M${f(CX - ex - 7)} ${ey}a7 7 0 1 0 14 0a7 7 0 1 0-14 0M${f(CX + ex - 7)} ${ey}a7 7 0 1 0 14 0a7 7 0 1 0-14 0M${f(CX - ex + 7)} ${ey - 1}q${f(ex - 7)}-4 ${f(2 * ex - 14)} 0"/>`);
-  if (o.earrings) out.push(`<circle ${solid} cx="${f(CX - RX - 1)}" cy="${CY + 16}" r="2.6"/><circle ${solid} cx="${f(CX + RX + 1)}" cy="${CY + 16}" r="2.6"/>`);
+  // shoulders, neck, head: the head a little uneven, as drawn
+  out.push(`<path ${pen} d="M22 120C26 101 41 93 60 93S94 101 98 120"/>`);
+  if (t) {
+    out.push(`<path ${pen} d="M60 21C39 21 31 44 33 64C35 84 26 99 22 120M60 21C81 21 89 44 87 64C85 84 94 99 98 120"/>`);
+    out.push(`<path ${pen} d="M41 54C40 38 49 31 60 31C71 31 80 38 79 54C78 70 70 80 60 80C50 80 42 70 41 54Z"/>`);
+  } else {
+    out.push(`<path ${pen} d="M54 79V91M66 79V91"/>`);
+    out.push(`<path ${pen} d="M60 27C73 27 81 38 80 52C79 67 71 79 60 79C49 79 41 67 40 52C40 39 47 27.5 60 27Z"/>`);
+    out.push(`<path ${pen} d="${hair[o.hair]}"/>`);
+    out.push(`<path ${pen} d="M40 53c-4-1-5 7-1 8M80 53c4-1 5 7 1 8"/>`);
+    if (o.tie) out.push(`<path ${pen} d="M57 94l3 4 3-4M60 98v14"/>`);
+  }
+  // brows, eyes, nose, mouth
+  out.push(`<path ${pen} d="M48 46q4-2 8 0M64 46q4-2 8 0"/>`);
+  out.push(`<circle ${dot} cx="52" cy="52" r="1.8"/><circle ${dot} cx="68" cy="52" r="1.8"/>`);
+  out.push(`<path ${pen} d="M60 55q-3 7 1 8M54 68q6 4 12 0"/>`);
+  if (o.age === 'mid') out.push(`<path ${pen} stroke-width="1.2" d="M47 56l-3 1M73 56l3 1"/>`);
+  if (o.tache) out.push(`<path ${pen} d="M54 65q6-3 12 0"/>`);
+  if (o.beard) out.push(`<path ${pen} d="M43 62C45 78 75 78 77 62M52 74q8 4 16 0"/>`);
+  if (o.glasses) out.push(`<path ${pen} d="M46 52a6 6 0 1 0 12 0a6 6 0 1 0-12 0M62 52a6 6 0 1 0 12 0a6 6 0 1 0-12 0M58 51q2-1 4 0"/>`);
+  if (o.earrings) out.push(`<circle ${pen} cx="40" cy="64" r="1.8"/><circle ${pen} cx="80" cy="64" r="1.8"/>`);
   return out.join('');
 }
 

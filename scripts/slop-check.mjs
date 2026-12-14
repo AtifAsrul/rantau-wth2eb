@@ -15,7 +15,7 @@ const strings = new Set();
 
 // the speech balloon is the one bordered shape we allow (a quote is a balloon in a comic); the menu's Back chevron is
 // a control's icon drawn with two borders (motion-library drawer menu, kept as shipped)
-const BORDER_OK = /balloon|mldm_back_icon|pre__|val-card|deck-card|fest-card|zone__btn|tix|dlg__in/; // Figma v5 cards (values, committee deck, festival hub, tickets) are outlined on purpose // pre__: the intro's crop handles, after the reel's UI annotations
+const BORDER_OK = /balloon|mldm_back_icon|pre__|val-card|deck-card|fest-card|zone__btn|tix|dlg__in|bento|\.b\[/; // v5.3: the Key Facts bento is a ruled editorial grid on purpose (Shane's reel brief) // Figma v5 cards (values, committee deck, festival hub, tickets) are outlined on purpose // pre__: the intro's crop handles, after the reel's UI annotations
 // italic is for Malay words in <em> and pencil marginal notes only (v4 rule 12), plus the italic face that serves them
 const ITALIC_OK = /^(em|\.note|@font-face)$/;
 const hits = [];

@@ -1,6 +1,15 @@
 # WEB ’26 — Rantau UK team context
 
-Shared reference pack for the WEB ’26 Virtual Hackathon. Compiled on **4 December 2026** from the briefing recap, six supplied poster screenshots, and the original content pack. This repository currently contains planning documentation and source material; a website has not yet been implemented here.
+Shared reference pack for the WEB ’26 Virtual Hackathon. Compiled on **4 December 2026** from the briefing recap, six supplied poster screenshots, and the original content pack.
+
+**Status (10 Dec 2026):** the site is built (Astro + GSAP/Lenis + three.js, v5 "paper and ink" design). `npm ci && npm run build` outputs a static site in `dist/`; `npm run check:content` confirms all 203 public `content.json` fields render. What's left is deploying it, testing it live and submitting. See **[SUBMISSION.md](docs/hackathon/SUBMISSION.md)**.
+
+```bash
+npm ci
+npm run dev            # http://127.0.0.1:4321
+npm run build          # static output in dist/
+npm run check:content  # every content.json string is on the page
+```
 
 ## Start here
 
@@ -29,3 +38,9 @@ The posters disagree on several other dates and describe judging in two levels o
 - [Instagram information pack](https://www.instagram.com/p/Df9iaWVEekk/?img_index=1)
 
 Both links were retained from the user-supplied briefing. Automated reading was unsuccessful on 4 December 2026, so current form fields, post contents, and any later updates remain unverified. No form was submitted and no account-follow action was performed.
+
+## Credits
+
+- Icons: [Streamline](https://streamlinehq.com) Freehand set, CC BY 4.0.
+- Footer crowd walk adapted from Skiper UI (skiper39 CrowdCanvas).
+- Type: Instrument Serif and Instrument Sans.

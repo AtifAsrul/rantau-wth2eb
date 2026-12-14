@@ -5,6 +5,7 @@ import { gsap, ScrollTrigger, scrollVelocity } from './scroll';
 import { SplitText } from 'gsap/SplitText';
 import { finePointer } from '../utils/motion';
 import { clamp } from '../utils/math';
+import { MID, SLOW, SPRING } from './tempo';
 
 gsap.registerPlugin(SplitText);
 
@@ -19,7 +20,18 @@ function charsIn(el: HTMLElement, delay = 0, trigger: false | Element = el) {
   return tl;
 }
 
+/** The navy highlights in long copy wipe on as each comes well into view (a dialog's open on its first show). */
+function initEmphasis() {
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('is-on');
+    io.unobserve(e.target);
+  }), { rootMargin: '0px 0px -18% 0px' });
+  document.querySelectorAll('[data-hl]').forEach(el => io.observe(el));
+}
+
 export function initV5() {
+  initEmphasis();
   // section titles
   document.querySelectorAll<HTMLElement>('[data-chars]').forEach(el => charsIn(el));
 
@@ -29,23 +41,27 @@ export function initV5() {
       scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
   });
 
-  // figures count up from zero, keeping their own punctuation ("5,800+", "100%"); a year counts from 1950
+  // figures arrive a character at a time ("1", "9", "9", "8"), each rising out of a soft blur with a little
+  // overshoot (reel: staggered digits). The characters are the final text from the start, so nothing reflows.
   document.querySelectorAll<HTMLElement>('[data-count-to]').forEach(el => {
-    const raw = el.dataset.countTo!;
-    const n = Number(raw.replace(/[^\d.]/g, ''));
-    if (!n) return;
-    const year = n > 1900 && n < 2100 && !raw.includes(',');
-    const fmt = (v: number) => raw.replace(/[\d,.]+/, year ? String(Math.round(v)) : Math.round(v).toLocaleString('en-GB'));
-    const o = { v: year ? 1950 : 0 };
+    const raw = el.textContent!.trim();
+    el.innerHTML = `<span class="sr-only">${raw}</span>` + [...raw].map(ch => `<span class="dg" aria-hidden="true">${ch}</span>`).join('');
+    const dg = el.querySelectorAll<HTMLElement>('.dg');
+    gsap.set(dg, { yPercent: 60, opacity: 0, filter: 'blur(4px)' });
     ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true,
-      onEnter: () => gsap.to(o, { v: n, duration: 1.6, ease: 'expo.out', onUpdate: () => { el.textContent = fmt(o.v); } }) });
+      onEnter: () => gsap.to(dg, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: SLOW * 1.5, ease: SPRING, stagger: 0.06, clearProps: 'filter' }) });
   });
+  // the Key Facts reveal builds dozens of from-random tweens: set them up only as the grid comes near, so their
+  // style reads stay off the page load
+  const bento = document.querySelector('.bento');
+  if (bento) { const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); factsIn(); walkers(); } }, { rootMargin: '120% 0px' }); near.observe(bento); }
 
   // hand-drawn icons wipe in once, left to right, as if inked (they are filled outlines, so a clip, not a stroke draw)
-  document.querySelectorAll<SVGElement>('main .icon, footer .icon').forEach(el => {
-    gsap.fromTo(el, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.9, ease: 'power2.inOut', clearProps: 'clipPath',
-      scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
-  });
+  // one batched trigger for them all (one per icon was a measurable load cost); the festival's icons have their own entrance
+  const icons = [...document.querySelectorAll<SVGElement>('main .icon, footer .icon')].filter(el => !el.closest('#festival'));
+  gsap.set(icons, { clipPath: 'inset(0 100% 0 0)' });
+  ScrollTrigger.batch(icons, { start: 'top 92%', once: true,
+    onEnter: batch => gsap.to(batch, { clipPath: 'inset(0 0% 0 0)', duration: 0.9, ease: 'power2.inOut', stagger: 0.05, clearProps: 'clipPath' }) });
 
   // Vision: each phrase drifts into its own cell as it crosses the screen (scrubbed, so it settles with your scroll)
   document.querySelectorAll<HTMLElement>('[data-scatter-w]').forEach((w, i) => {
@@ -54,26 +70,29 @@ export function initV5() {
       scrollTrigger: { trigger: w, start: 'top 98%', end: 'top 62%', scrub: 0.6 },
     });
   });
-  // the value cards come in as one pile and fan out to overlap
-  const vals = document.querySelector<HTMLElement>('[data-vals]');
-  if (vals) {
-    const cards = [...vals.querySelectorAll<HTMLElement>('[data-val]')];
-    gsap.from(cards, {
-      x: i => (1 - i) * (cards[0]?.offsetWidth ?? 300) * 0.62, y: -20, rotate: 0, ease: 'none',
-      scrollTrigger: { trigger: vals, start: 'top 90%', end: 'top 45%', scrub: 0.6 },
-    });
-  }
+  // What we hold to: each word inks in left to right as its row crosses the screen (scrubbed, ending on the full
+  // word), then the bunga raya chop presses on once, with a little squash, like a stamp hitting paper
+  document.querySelectorAll<HTMLElement>('[data-val]').forEach(row => {
+    const ink = row.querySelector<HTMLElement>('.val__ink'), chop = row.querySelector<SVGElement>('[data-val-chop]');
+    // the clip reaches past the box so italic overhangs and descenders are never cut
+    if (ink) gsap.fromTo(ink, { clipPath: 'inset(-20% 110% -35% -8%)' }, { clipPath: 'inset(-20% -8% -35% -8%)', ease: 'none',
+      scrollTrigger: { trigger: row, start: 'top 85%', end: 'center 45%', scrub: 0.5 } });
+    if (chop) gsap.timeline({ scrollTrigger: { trigger: row, start: 'center 50%', once: true } })
+      .fromTo(chop, { scale: 1.8, rotate: -24, autoAlpha: 0 }, { scale: 0.9, rotate: 0, autoAlpha: 1, duration: MID, ease: 'power3.in', transformOrigin: '50% 50%' })
+      .to(chop, { scale: 1, duration: SLOW, ease: SPRING });
+  });
 
   initLogoKite();
   if (finePointer()) initDirectional();
 }
 
 /** The hero arrives after the preloader: the name springs up letter by letter, the rest follows down the column. */
-export function heroIn() {
-  const title = document.querySelector<HTMLElement>('[data-hero-title]');
+/** titlePlaced: the intro already landed RANTAU on the hero, so only the rest rises in. */
+export function heroIn(titlePlaced = false) {
+  const title = titlePlaced ? null : document.querySelector<HTMLElement>('[data-hero-title]');
   const tl = gsap.timeline();
   // global.css hides these before first paint (with a 2.5s CSS failsafe); take over from that failsafe now
-  gsap.set('.hero__word, [data-hero-in]', { opacity: 1, animation: 'none' });
+  gsap.set(titlePlaced ? '[data-hero-in]' : '.hero__word, [data-hero-in]', { opacity: 1, animation: 'none' });
   if (title) {
     // proximity.ts wraps letters in .prox-c spans: spring those, so the two effects share the same letters
     const chars = title.querySelectorAll<HTMLElement>('.prox-c');
@@ -91,12 +110,10 @@ export function heroIn() {
 function initLogoKite() {
   const kite = document.querySelector<SVGGElement>('.bar [data-logo-kite]');
   const str = document.querySelector<SVGPathElement>('.bar [data-logo-string]');
-  const flower = document.querySelector<SVGPathElement>('.bar [data-logo-flower]');
   if (!kite || !str) return;
   gsap.set(kite, { transformOrigin: '50% 100%' });
   gsap.fromTo(str, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.inOut', delay: 0.4 });
-  if (flower) gsap.from(flower, { rotate: -180, scale: 0, duration: 1.1, ease: 'back.out(2)', delay: 0.6 });
-  const sway = gsap.quickTo(kite, 'rotate', { duration: 0.8, ease: 'power3.out' });
+  const sway = gsap.quickTo(kite, 'rotation', { duration: 0.8, ease: 'power3.out' });
   let last = 0;
   gsap.ticker.add(() => {
     const v = clamp(scrollVelocity() / 30, -1, 1) * 14;
@@ -105,7 +122,6 @@ function initLogoKite() {
   const mark = document.querySelector<HTMLElement>('[data-mark]');
   mark?.addEventListener('pointerenter', () => {
     gsap.fromTo(kite, { y: 0 }, { y: -18, duration: 0.35, ease: 'power2.out', yoyo: true, repeat: 1 });
-    if (flower) gsap.fromTo(flower, { rotate: 0 }, { rotate: 144, duration: 0.9, ease: 'expo.out' });
     gsap.fromTo(str, { attr: { d: 'M120 166C118 196 150 196 152 216C153 228 140 232 128 230' } },
       { attr: { d: 'M120 166C130 190 110 204 140 216C160 224 150 236 128 230' }, duration: 0.25, yoyo: true, repeat: 3, ease: 'sine.inOut' });
   });
@@ -126,5 +142,54 @@ function initDirectional() {
     const side = (e: PointerEvent) => (e.clientY - row.getBoundingClientRect().top < row.offsetHeight / 2 ? -1 : 1);
     row.addEventListener('pointerenter', e => { row.style.setProperty('--from', String(side(e))); row.classList.add('is-wash'); });
     row.addEventListener('pointerleave', e => { row.style.setProperty('--from', String(side(e))); row.classList.remove('is-wash'); });
+  });
+}
+
+/** Key facts, drawn in with the scroll (scrubbed, so scrolling back undoes it): the bento's rules draw on, the 42
+ *  dots pop in a scattered wave in 10 fps steps with every seventh turning red last, the UK outline draws itself and
+ *  the seven pins drop in, the walkers come in from the right, the 1998 rider and the satay man wipe in. */
+function factsIn() {
+  const bento = document.querySelector<HTMLElement>('.bento');
+  if (!bento) return;
+  const dots = [...bento.querySelectorAll<HTMLElement>('[data-dots] > span')];
+  const red = dots.filter((_, i) => (i + 1) % 7 === 0), ink = dots.filter((_, i) => (i + 1) % 7 !== 0);
+  const map = bento.querySelector<SVGElement>('[data-mini-map]');
+  const pins = bento.querySelectorAll<HTMLElement>('.mini__pin');
+  const tl = gsap.timeline({ defaults: { ease: 'none' } })
+    .fromTo(bento, { '--ln': 0 }, { '--ln': 1, duration: 1.2, ease: 'power2.inOut' }, 0)
+    .fromTo(ink, { scale: 0 }, { scale: 1, duration: 0.3, ease: 'steps(3)', stagger: { each: 0.025, from: 'random' } }, 0.25)
+    .fromTo(red, { scale: 0, backgroundColor: 'var(--ink)' }, { scale: 1, duration: 0.3, ease: 'steps(3)', stagger: 0.06 }, '>-0.1')
+    .to(red, { backgroundColor: 'var(--red)', duration: 0.2, ease: 'steps(2)', stagger: 0.05 })
+    .fromTo(map, { '--draw': 1 }, { '--draw': 0, duration: 0.9, ease: 'power1.inOut' }, 0.35)
+    .fromTo(pins, { y: -26, scale: 0 }, { y: 0, scale: 1, duration: 0.35, ease: 'bounce.out', stagger: 0.09 }, 1.1)
+    .fromTo('[data-walkers]', { xPercent: 70, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 0.8, ease: 'power3.out' }, 0.4)
+    .fromTo('[data-fact-who]', { clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)', duration: 0.7, ease: 'power2.out' }, 0.2)
+    .fromTo('[data-fact-art]', { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 0.7, ease: 'power2.out' }, 0.9);
+  // the stage is sticky on wide screens with the world on, so the bento sits still while this plays
+  ScrollTrigger.create({ trigger: bento, start: 'top 85%', end: () => `+=${Math.max(innerHeight * 0.75, bento.offsetHeight * 0.9)}`, scrub: 0.5, animation: tl });
+}
+
+/** 5,800+: each walker walks in place (its own loop) while the street carries them right to left; whoever leaves
+ *  on the left comes back on the right, so six people make an endless street. Runs only while it can be seen. */
+function walkers() {
+  const street = document.querySelector<HTMLElement>('[data-walkers]');
+  if (!street) return;
+  const people = [...street.querySelectorAll<HTMLElement>('[data-walker]')];
+  const set = people.map(p => gsap.quickSetter(p, 'x', 'px'));
+  let xs: number[] = [], span = 0, w = 0;
+  const lay = () => {
+    w = people[0].offsetWidth;
+    // the loops carry a lot of white round each figure, so they walk close: 55% of a frame apart
+    span = Math.max(street.offsetWidth + w, people.length * w * 0.55);
+    xs = people.map((_, i) => i * (span / people.length));
+  };
+  lay();
+  addEventListener('resize', lay);
+  let on = false;
+  new IntersectionObserver(([en]) => { on = en.isIntersecting; }).observe(street);
+  gsap.ticker.add((_, dt) => {
+    if (!on) return;
+    const v = (w * 0.38) * dt / 1000; // about a third of a body a second: a stroll
+    xs.forEach((x, i) => { let n = x - v; if (n < -w) n += span; xs[i] = n; set[i](n); });
   });
 }

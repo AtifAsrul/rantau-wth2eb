@@ -1,0 +1,7 @@
+scratch/
+scripts/doodles/raw/
+scripts/font/
+verify-out/
+# opaque mp4/jpg doodle copies are pipeline leftovers: the page only loads the alpha .webm/.mov/.webp
+public/doodles/*.mp4
+public/doodles/*.jpg

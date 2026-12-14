@@ -1,5 +1,5 @@
 ---
-// The Rantau UK mark: a diamond wau on its spars, a bunga raya where they cross, and the string that still runs home.
+// The Rantau UK mark: a diamond wau on its spars, a small paper knot where they cross, and the string that still runs home.
 // Ink takes currentColor; the spar cuts take --cut (the colour it sits on). data-logo parts are animated in motion/logo.ts.
 interface Props { class?: string; title?: string }
 const { class: cls = '', title } = Astro.props;
@@ -8,12 +8,10 @@ const { class: cls = '', title } = Astro.props;
   <g data-logo-kite>
     <path d="M120 12L204 70L120 168L36 70Z" fill="currentColor" />
     <path d="M120 12V168M36 70C78 58 162 58 204 70" fill="none" stroke="var(--cut, var(--paper))" stroke-width="4" />
-    <path d="M111.0 59.5A9 9 0 1 0 129.0 59.5A9 9 0 1 0 111.0 59.5ZM121.0 66.8A9 9 0 1 0 139.0 66.8A9 9 0 1 0 121.0 66.8ZM117.2 78.5A9 9 0 1 0 135.2 78.5A9 9 0 1 0 117.2 78.5ZM104.8 78.5A9 9 0 1 0 122.8 78.5A9 9 0 1 0 104.8 78.5ZM101.0 66.8A9 9 0 1 0 119.0 66.8A9 9 0 1 0 101.0 66.8Z" fill="var(--red)" data-logo-flower />
     <circle cx="120" cy="70" r="3.8" fill="var(--cut, var(--paper))" />
   </g>
   <path d="M120 166C118 196 150 196 152 216C153 228 140 232 128 230" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" pathLength="1" data-logo-string />
 </svg>
 <style>
   .logo { display: block; overflow: visible; }
-  .logo [data-logo-flower] { transform-box: fill-box; transform-origin: center; }
 </style>

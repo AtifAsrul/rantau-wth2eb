@@ -1,126 +1,104 @@
-// The intro (components/Preloader.astro), cut like dmat.yt's "Rose Petal" edit breakdown: a new medium every beat and a
-// hard cut between them. ~5 s, first visit in a tab only (Base.astro adds html.has-preload before first paint), skipped
-// by the button, Esc, a click or a key; a 7 s failsafe always lets the page through. The big RANTAU is painted from
-// the first frame so the page has its largest text up at once.
+// The intro (components/Preloader.astro): the kite on its guides, RANTAU set letter by letter with a red overprint
+// slipping into register, then the word glides onto the hero's RANTAU while the paper fades off the page.
+// ~3 s, first visit in a tab only (Base.astro adds html.has-preload before first paint), skipped by the button, Esc,
+// a click or a key; a 6 s failsafe always lets the page through.
+// Resolves when the page should start its own entrance: true if the word was handed to the hero (so the hero title
+// must not animate in again), false if the intro was skipped first.
 import { gsap } from './scroll';
 
 const KEY = 'rantau:seen';
-const NAVY = '#0B1033', PAPER = '#F5F6FA', RED = '#B4182D';
+const WAIT_MS = 1500; // the longest the kite beat waits for the serif; after that the intro lets the page in
 
-/** Blocks of the bunga raya dissolve and re-form as a songket star (the reel's pixel dissolve + glyph mosaic). */
-function mosaic(canvas: HTMLCanvasElement) {
-  const g = canvas.getContext('2d')!;
-  const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
-  canvas.width = W * dpr; canvas.height = H * dpr; g.scale(dpr, dpr);
-  const cell = Math.max(10, Math.round(Math.min(W, H) / 46)), cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
-  const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.34;
-  // the flower: five petals round a centre; the star: an eight-point songket star (two squares, one turned 45°)
-  const inFlower = (x: number, y: number) => {
-    for (let i = 0; i < 5; i++) {
-      const a = -Math.PI / 2 + i * (Math.PI * 2 / 5), px = cx + Math.cos(a) * R * 0.45, py = cy + Math.sin(a) * R * 0.45;
-      if (Math.hypot(x - px, y - py) < R * 0.4) return true;
-    }
-    return Math.hypot(x - cx, y - cy) < R * 0.2;
-  };
-  const inStar = (x: number, y: number) => {
-    const dx = Math.abs(x - cx), dy = Math.abs(y - cy), s = R * 0.62;
-    const sq = dx < s && dy < s, dia = dx + dy < s * 1.42;
-    const checker = ((Math.floor(x / cell) + Math.floor(y / cell)) & 1) === 0;
-    return (sq || dia) && (checker || dx + dy < s * 0.5);
-  };
-  const cells: { x: number; y: number; a: boolean; b: boolean; r: number }[] = [];
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const x = i * cell + cell / 2, y = j * cell + cell / 2;
-    const a = inFlower(x, y), b = inStar(x, y);
-    if (a || b) cells.push({ x: i * cell, y: j * cell, a, b, r: Math.random() });
-  }
-  /** k: 0 → flower appearing, 0.5 → full flower, 1 → star */
-  return (k: number) => {
-    g.fillStyle = NAVY; g.fillRect(0, 0, W, H);
-    g.fillStyle = RED;
-    for (const c of cells) {
-      const on = k < 0.5 ? c.a && c.r < k * 2.2 : (c.r < (k - 0.5) * 2 ? c.b : c.a);
-      if (on) g.fillRect(c.x + 1, c.y + 1, cell - 2, cell - 2);
-    }
-  };
-}
-
-export function runPreloader(): Promise<void> {
+export function runPreloader(): Promise<boolean> {
   const html = document.documentElement;
   const pre = document.querySelector<HTMLElement>('[data-pre]');
-  if (!pre || !html.classList.contains('has-preload')) return Promise.resolve();
+  if (!pre || !html.classList.contains('has-preload')) return Promise.resolve(false);
   try { sessionStorage.setItem(KEY, '1'); } catch { /* private mode: it just plays again next time */ }
   const q = <T extends Element = HTMLElement>(s: string) => pre.querySelector<T>(s)!;
-  const qa = (s: string) => [...pre.querySelectorAll<HTMLElement>(s)];
   // the intro always opens on the hero, whatever scroll the browser restored
   history.scrollRestoration = 'manual';
   scrollTo(0, 0);
   window.__lenis?.scrollTo(0, { immediate: true });
   window.__lenis?.stop();
 
+  const heroWord = document.querySelector<HTMLElement>('[data-hero-word]');
+  // the hero word stays hidden until the intro's copy lands on it (not at the CSS failsafe's 2.5 s)
+  if (heroWord) gsap.set(heroWord, { opacity: 0, animation: 'none' });
+
   return new Promise(resolve => {
-    let done = false;
-    const finish = () => {
+    let handed = false, done = false;
+    const close = () => {
       if (done) return;
       done = true;
-      tl.kill();
-      gsap.to(pre, { autoAlpha: 0, duration: 0.35, ease: 'power2.out', onComplete: () => {
-        html.classList.remove('has-preload');
-        pre.remove();
-        window.__lenis?.start();
-        resolve();
-      } });
       removeEventListener('keydown', onKey);
+      html.classList.remove('has-preload');
+      pre.remove();
+      window.__lenis?.start();
+      document.dispatchEvent(new Event('rantau:intro-done')); // proximity and the 3D world wait for this
+    };
+    const finish = () => { // skip: let go at once
+      if (done) return;
+      tl.kill();
+      if (handed) { if (heroWord) gsap.set(heroWord, { opacity: 1 }); close(); return; }
+      gsap.to(pre, { autoAlpha: 0, duration: 0.35, ease: 'power2.out', onComplete: () => { close(); resolve(false); } });
     };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') finish(); };
     addEventListener('keydown', onKey);
     pre.addEventListener('click', finish);
-    setTimeout(finish, 7000);
+    setTimeout(finish, 6000);
 
-    const draw = mosaic(q<HTMLCanvasElement>('[data-pre-px]'));
-    const px = { k: 0 };
-    const guides = q('[data-pre-guides]'), kite = q('[data-pre-kite]'), word = q('[data-pre-word]');
-    const crops = qa('[data-pre-crop]'), path = q('[data-pre-path] path'), pop = qa('[data-pre-pop] span');
+    const guides = q('[data-pre-guides]'), dots = q('[data-pre-dots]').children, kite = q('[data-pre-kite]');
+    const lock = q('[data-pre-lock]'), red = q('[data-pre-red]'), skip = q('[data-pre-skip]');
+    const navyL = pre.querySelectorAll('[data-pre-word] .pre__m > span'), redL = red.querySelectorAll('.pre__m > span');
 
-    gsap.set([q('[data-pre-dots]').children, kite, q('[data-pre-tag]'), q('[data-pre-meta]')], { autoAlpha: 0 });
+    gsap.set([dots, kite], { autoAlpha: 0 });
     gsap.set(guides, { clipPath: 'inset(0 100% 100% 0)' });
-    gsap.set(kite, { transformOrigin: '50% 29%' }); // the bunga raya at the spar cross
+    gsap.set([navyL, redL], { yPercent: 160, rotate: 8, transformOrigin: '0% 100%' });
+    gsap.set(red, { x: '.07em', y: '.05em' }); // the overprint starts out of register
+    gsap.set(lock, { autoAlpha: 1 }); // CSS hid it for first paint; the letters are now below their masks
 
-    const tl = gsap.timeline({ onComplete: finish });
+    // RANTAU must rise in its own face: set in the fallback serif and swapped mid-rise, it jumped and shrank (Safari
+    // often gets the web font late). The kite beat holds until the font is in, at most WAIT_MS longer.
+    let fontIn = false;
+    const font = (document.fonts?.load('400 1em "Instrument Serif"') ?? Promise.resolve()).then(() => { fontIn = true; }, () => { fontIn = true; });
+
+    const tl = gsap.timeline();
+    if (import.meta.env.DEV) Object.assign(window, { __preTl: tl }); // lets a test scrub the intro frame by frame
     tl
-      // 1. cut-out subject on guides and crosshairs
+      // 1. the kite cut-out on guides and crosshairs
       .to(guides, { clipPath: 'inset(0 0% 0% 0)', duration: 0.7, ease: 'power2.inOut' }, 0)
-      .to(q('[data-pre-dots]').children, { autoAlpha: 1, scale: 1, duration: 0.25, stagger: 0.08, ease: 'back.out(3)', startAt: { scale: 0 } }, 0.35)
+      .to(dots, { autoAlpha: 1, scale: 1, duration: 0.25, stagger: 0.08, ease: 'back.out(3)', startAt: { scale: 0 } }, 0.35)
       .fromTo(kite, { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'expo.out' }, 0.2)
-      .set(q('[data-pre-tag]'), { autoAlpha: 1 }, 0.75)
-      // 2. title lock-up with its micro column
-      .fromTo(word, { yPercent: 0 }, { yPercent: -4, duration: 0.6, ease: 'power2.out' }, 0.8)
-      .set(q('[data-pre-meta]'), { autoAlpha: 1 }, 0.95)
-      // 3. macro push-in to the flower, then a hard cut to navy
-      .to([guides, q('[data-pre-dots]'), q('[data-pre-tag]'), q('[data-pre-meta]'), word], { autoAlpha: 0, duration: 0.15 }, 1.45)
-      .to(kite, { scale: 26, duration: 0.5, ease: 'power3.in' }, 1.4)
-      .set(pre, { backgroundColor: NAVY }, 1.9)
-      .set(kite, { autoAlpha: 0 }, 1.9)
-      // 4. pixel-block dissolve into the songket star
-      .set(q('[data-pre-px]'), { opacity: 1 }, 1.9)
-      .to(px, { k: 1, duration: 0.8, ease: 'none', onUpdate: () => draw(px.k) }, 1.9)
-      // 5. crops in a row on red, joined by the curved string
-      .set(q('[data-pre-px]'), { opacity: 0 }, 2.7)
-      .set(q('[data-pre-crops]'), { opacity: 1 }, 2.7)
-      .from(crops, { y: 40, scale: 0.85, autoAlpha: 0, duration: 0.45, stagger: 0.08, ease: 'back.out(1.6)' }, 2.7)
-      .to(path, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' }, 2.9)
-      // 6. letters pop on navy, then black to white
-      .set(q('[data-pre-crops]'), { opacity: 0 }, 3.7)
-      .set(pre, { backgroundColor: NAVY }, 3.7)
-      .fromTo(pop, { autoAlpha: 0, scale: 0.2, y: 30 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.35, stagger: 0.045, ease: 'back.out(2.6)' }, 3.7)
-      .set(pre, { backgroundColor: PAPER }, 4.25)
-      .set(pop, { color: RED }, 4.25)
-      // 7. the definition, and RANTAU with the kite boxed in; the box opens into the hero
-      .set(q('[data-pre-pop]'), { autoAlpha: 0 }, 4.45)
-      .fromTo(q('[data-pre-def]'), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 4.45)
-      .fromTo(q('[data-pre-final]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, 4.45)
-      .to(q('[data-pre-box] svg'), { autoAlpha: 0, duration: 0.15 }, 5.2)
-      .to(q('[data-pre-box]'), { scale: 40, duration: 0.6, ease: 'power3.in' }, 5.2)
-      .to([q('[data-pre-def]'), q('[data-pre-final]')], { autoAlpha: 0, duration: 0.2 }, 5.6);
+      .add(() => {
+        if (fontIn) return;
+        tl.pause();
+        // the font came: set the word. It didn't (a very slow line): let the page in rather than set RANTAU in the
+        // fallback face and watch it change shape mid-glide
+        Promise.race([font, new Promise(r => setTimeout(r, WAIT_MS))]).then(() => { if (!done) fontIn ? tl.play() : finish(); });
+      }, 0.98)
+      // 2. the guides let go and the kite climbs away as RANTAU sets: red plate first, navy a beat behind
+      .to([guides, dots], { autoAlpha: 0, duration: 0.3, ease: 'power1.out' }, 1.05)
+      .to(kite, { y: '-60vh', x: '28vw', rotate: 18, scale: 0.55, duration: 1.1, ease: 'power3.in' }, 1.0)
+      .to(redL, { yPercent: 0, rotate: 0, duration: 0.8, stagger: 0.06, ease: 'expo.out' }, 1.1)
+      .to(navyL, { yPercent: 0, rotate: 0, duration: 0.8, stagger: 0.06, ease: 'expo.out' }, 1.2)
+      .to(red, { x: 0, y: 0, duration: 0.7, ease: 'power3.inOut' }, 1.75)
+      .set(red, { autoAlpha: 0 }, 2.45)
+      // 3. the word glides onto the hero's own RANTAU; the paper fades off the page around it
+      .add(() => {
+        handed = true;
+        resolve(true); // the tagline and buttons rise while the word is still moving
+      }, 2.35)
+      .to(skip, { autoAlpha: 0, duration: 0.2 }, 2.3)
+      .to(pre, { backgroundColor: 'rgba(245, 246, 250, 0)', duration: 0.7, ease: 'power2.inOut' }, 2.35);
+
+    if (heroWord) {
+      // measured when the move starts, so the web font and any resize are settled
+      tl.to(lock, {
+        x: () => { const a = heroWord.getBoundingClientRect(), b = lock.getBoundingClientRect(); return a.left + a.width / 2 - (b.left + b.width / 2); },
+        y: () => { const a = heroWord.getBoundingClientRect(), b = lock.getBoundingClientRect(); return a.top + a.height / 2 - (b.top + b.height / 2); },
+        duration: 0.9, ease: 'expo.inOut', immediateRender: false,
+      }, 2.3);
+    }
+    tl.add(() => { if (heroWord) gsap.set(heroWord, { opacity: 1 }); close(); }, 3.2);
   });
 }

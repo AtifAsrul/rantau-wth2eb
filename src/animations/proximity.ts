@@ -11,6 +11,8 @@ import { onScreen, finePointer } from '../utils/motion';
 import { rgb, mix } from '../utils/math';
 
 const RADIUS = 260, SMOOTHING = 9, IDLE_MS = 1800, GHOST_PASS = 11.4; // one full sweep of sin(.55t)
+const RAMP_MS = 1100; // the effect's fade-up once the intro has handed the word over
+const rampEase = gsap.parseEase('power2.inOut');
 const RED = rgb('#B4182D'), INK = rgb('#0B1033');
 
 interface Letter { el: HTMLElement; cx: number; cy: number; p: number }
@@ -51,7 +53,7 @@ export function initProximity() {
     });
 
     const pointer = { x: -1e4, y: -1e4, active: false, last: 0 };
-    let ghostFrom = performance.now() + 600, settled = false;
+    let ghostFrom = performance.now() + 600, settled = false, released = 0; // released: when the intro let go
     const onMove = (e: PointerEvent) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; pointer.last = performance.now(); settled = false; wake(); };
     const onLeave = () => { pointer.active = false; pointer.last = performance.now(); ghostFrom = performance.now() + IDLE_MS; settled = false; wake(); };
 
@@ -62,9 +64,13 @@ export function initProximity() {
       last = now;
       const k = 1 - Math.exp(-SMOOTHING * dt);
       const box = root.getBoundingClientRect();
-      let px = pointer.x, py = pointer.y, active = pointer.active;
+      // behind the intro the word is the preloader's copy: keep the letters at rest so the hand-off is seamless
+      const hold = document.documentElement.classList.contains('has-preload');
+      // after the hand-off the effect fades up over RAMP_MS instead of reaching the pointer in a few frames
+      const gain = hold ? 0 : rampEase(Math.min(1, (now - released) / RAMP_MS));
+      let px = pointer.x, py = pointer.y, active = pointer.active && !hold;
       const tg = (now - ghostFrom) / 1000;
-      if (!pointer.active && now - pointer.last > IDLE_MS && tg > 0 && tg < GHOST_PASS) {
+      if (!hold && !pointer.active && now - pointer.last > IDLE_MS && tg > 0 && tg < GHOST_PASS) {
         px = box.left + box.width * (0.5 + 0.46 * Math.sin(tg * 0.55));
         py = box.top + box.height * (0.5 + 0.22 * Math.sin(tg * 0.9 + 1));
         active = true;
@@ -75,13 +81,14 @@ export function initProximity() {
         if (active) {
           const d = Math.hypot(l.cx - scrollX - px, l.cy - scrollY - py);
           p = Math.max(0, 1 - d / RADIUS);
-          p = p * p * (3 - 2 * p);
+          p = p * p * (3 - 2 * p) * gain;
         }
         l.p += (p - l.p) * k;
-        if (Math.abs(p - l.p) > 0.002) moving = true;
+        if (Math.abs(p - l.p) > 0.002 || gain < 1) moving = true;
         const q = l.p;
         l.el.style.transform = q > 0.001 ? `scaleX(${(1 + 0.08 * q).toFixed(4)}) skewX(${(-8 * q).toFixed(2)}deg)` : '';
-        l.el.style.color = q > 0.001 ? mix(RED, INK, q) : '';
+        // ink at rest, red on the way in, back to ink at the core: continuous at q = 0 (it used to start at full red)
+        l.el.style.color = q > 0.001 ? mix(INK, RED, Math.sin(Math.PI * q)) : '';
         l.el.style.webkitTextStroke = q > 0.001 ? `${(0.03 * q).toFixed(4)}em currentColor` : '';
       }
       // rest when nothing is moving: no pointer near, ghost pass over, letters back at rest
@@ -98,6 +105,13 @@ export function initProximity() {
       document.documentElement.addEventListener('pointerleave', onLeave);
     }
     ScrollTrigger.addEventListener('refresh', measure);
+    // after the intro lets go, the letters ease from rest to the pointer (or the ghost starts its pass)
+    document.addEventListener('rantau:intro-done', () => {
+      released = performance.now();
+      if (!pointer.active) ghostFrom = performance.now() + 400;
+      settled = false;
+      wake();
+    }, { once: true });
     // each time the word comes on screen with no pointer about, the ghost makes its one pass
     onScreen(root, on => {
       visible = on;

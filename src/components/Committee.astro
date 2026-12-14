@@ -1,11 +1,17 @@
 ---
-// Committee: a deck of eight portrait cards (name, role, hometown → UK base) that is dealt out into a fan as you
-// scroll (animations/committee.ts); opening a card grows it into a full-screen takeover (a real modal dialog, GSAP Flip
-// from the motion layer) with the bio and their quote in a speech balloon. Esc or Close puts it back.
+// Committee: eight people who fly the network, drawn as eight kites on strings from one hand (animations/kiteline.ts,
+// wide screens with motion), each with its member's face on the sail; under them, and everywhere else, the eight as
+// portrait cards. Opening one grows it into a full-screen takeover (a real modal dialog, animations/committee.ts)
+// with the bio and their quote in a speech balloon. Esc or Close puts it back.
 import { face, svg, type Face } from '../art/faces';
 import Icon from './Icon.astro';
+import { emph } from '../utils/emph';
 import c from '../../content.json';
 const m = c.committee;
+const bioMarks: [string, 'hl' | 'red' | 'ring'][][] = [
+  [['never left', 'red']], [['from scratch', 'hl']], [['42 associations', 'red']], [['community iftars', 'hl']],
+  [['she once signed up to', 'red']], [['volunteer helpline', 'hl']], [['since 2021', 'red']], [['East Malaysia', 'hl']],
+];
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // our own cartoon cast, from each avatar description (the committee sheet's tiles replace these when it arrives)
@@ -21,46 +27,52 @@ const looks: Face[] = [
 ];
 const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(looks[i]), 'ink face', '0 0 120 120') }));
 ---
-<section class="committee section" id="committee" data-seam="slide" aria-labelledby="committee-t">
+<section class="committee section" id="committee" data-seam="stack" aria-labelledby="committee-t">
   <div class="wrap grid com__head">
     <h2 id="committee-t" class="sec__t com__t" data-chars>Committee</h2>
     <p class="sec__lead com__intro"><span class="label">{m.term}</span> {m.intro}</p>
   </div>
 
-  <!-- a deck of portrait cards: stacked in the middle, dealt out into a fan as you scroll (committee.ts) -->
-  <div class="deck" data-deck>
-    <div class="deck__stage" data-deck-stage>
-      <ol class="deck__cards" data-committee>
-        {people.map((p, i) => (
-          <li class="deck-card" id={`m-${p.id}`} style={`--i:${i}`} data-deck-card>
-            <button class="deck-card__btn" type="button" aria-haspopup="dialog" aria-controls={`dlg-m-${p.id}`} data-member={p.id}>
-              <span class="deck-card__face" aria-hidden="true" set:html={p.art} />
-              <span class="deck-card__name">{p.name}</span>
-              <span class="deck-card__role">{p.role}</span>
-              <span class="deck-card__from"><span>{p.hometown}</span> <Icon name="arrow-right" /><span class="sr-only">, now in</span> <span>{p.uk_base}</span></span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <p class="deck__hint label" aria-hidden="true">Open a card to meet them</p>
-    </div>
+  <!-- the kite line (wide screens with motion, animations/kiteline.ts): eight kites flown from one hand, each with a
+       member's face on its sail. Point at a kite to see who it is, click it to meet them. Hidden until drawn. -->
+  <figure class="kl wrap" data-kiteline hidden>
+    <script type="application/json" data-kl-people set:html={JSON.stringify(people.map(p => ({ id: p.id, name: p.name, role: p.role, from: `${p.hometown} → ${p.uk_base}`, art: p.art })))} />
+    <div class="kl__stage" data-kl-stage></div>
+    <p class="kl__read" aria-live="polite" data-kl-read><span class="kl__hint ui-0 pencil">Eight of us fly the network. Point at a kite.</span></p>
+  </figure>
+
+  <!-- the eight people as portrait cards: the whole committee on phones and with reduced motion, and the row of
+       names under the house on wide screens (each opens that person's page and lights their part) -->
+  <div class="deck wrap" data-deck>
+    <ol class="deck__cards" data-committee>
+      {people.map((p, i) => (
+        <li class="deck-card" id={`m-${p.id}`} style={`--i:${i}`} data-deck-card>
+          <button class="deck-card__btn" type="button" aria-haspopup="dialog" aria-controls={`dlg-m-${p.id}`} data-member={p.id}>
+            <span class="deck-card__face" aria-hidden="true" set:html={p.art} />
+            <span class="deck-card__name">{p.name}</span>
+            <span class="deck-card__role">{p.role}</span>
+            <span class="deck-card__from"><span>{p.hometown}</span> <Icon name="arrow-right" /><span class="sr-only">, now in</span> <span>{p.uk_base}</span></span>
+          </button>
+        </li>
+      ))}
+    </ol>
   </div>
 
   {people.map((p, i) => (
     <dialog class="take" id={`dlg-m-${p.id}`} aria-labelledby={`dlg-m-${p.id}-t`} data-take={p.id}>
       <div class="take__in wrap grid">
+        <button type="button" class="btn take__close" data-close>Close</button>
         <div class="take__face" aria-hidden="true" set:html={p.art} data-take-face />
         <div class="take__text">
           <p class="take__role ui-0">{p.role} · {m.term}</p>
-          <h3 class="take__name" id={`dlg-m-${p.id}-t`}>{p.name}</h3>
+          <h3 class="take__name" id={`dlg-m-${p.id}-t`} tabindex="-1" autofocus>{p.name}</h3>
           <p class="take__from ui-0">From {p.hometown}, now in {p.uk_base}</p>
-          <p class="take__bio">{p.bio}</p>
+          <p class="take__bio" set:html={emph(p.bio, bioMarks[i])} />
           <blockquote class="balloon take__q"><p>{p.quote}</p></blockquote>
         </div>
         <nav class="take__nav ui-0" aria-label="Committee">
-          <button type="button" class="link" data-step="-1">← {people[(i + people.length - 1) % people.length].name}</button>
-          <button type="button" class="link" data-step="1">{people[(i + 1) % people.length].name} <Icon name="arrow-right" /></button>
-          <button type="button" class="btn take__close" data-close>Close</button>
+          <button type="button" class="take__step take__step--prev" data-step="-1"><Icon name="arrow-right" /><span><span class="sr-only">Previous: </span>{people[(i + people.length - 1) % people.length].name}</span></button>
+          <button type="button" class="take__step" data-step="1"><span><span class="sr-only">Next: </span>{people[(i + 1) % people.length].name}</span><Icon name="arrow-right" /></button>
         </nav>
       </div>
     </dialog>
@@ -103,47 +115,78 @@ const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(
   .com__head { row-gap: var(--s-5); margin-bottom: var(--s-6); align-items: end; }
   .com__t :global(.ring) { inset: -10% -.2em -12%; height: 122%; }
 
-  /* the deck: a sticky stage in a tall track on wide screens; a swipeable row on phones */
-  .deck { position: relative; }
-  .deck__stage { position: relative; display: grid; place-items: center; min-height: 34rem; }
-  .deck__cards { position: relative; width: 100%; height: 30rem; }
-  .deck-card { position: absolute; left: 50%; top: 50%; width: clamp(11rem, 14vw, 14rem); margin: 0; translate: -50% -50%; }
-  .deck-card__btn { position: relative; width: 100%; display: grid; gap: .35rem; padding: var(--s-2) var(--s-2) var(--s-3); text-align: left; color: var(--ink); background: var(--paper); border: 1px solid var(--ink); cursor: pointer; transition: translate .5s var(--ease), box-shadow .5s var(--ease); }
-  .deck-card__btn::after { content: ''; position: absolute; inset: 8px -8px -8px 8px; z-index: -1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='3' cy='3' r='1.1' fill='%230B1033'/%3E%3C/svg%3E"); }
+  /* the kite line: the sky is the paper; the stage is one SVG drawn by kiteline.ts */
+  .kl { position: relative; margin-bottom: var(--s-4); }
+  .kl__stage :global(svg) { display: block; width: 100%; height: auto; max-height: 78svh; overflow: visible; }
+  .kl :global(.kl-kite) { cursor: pointer; }
+  .kl :global(.kl-sail) { fill: var(--paper); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+  .kl :global(.kl-half) { fill: var(--ink); }
+  .kl :global(.kl-spar) { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+  .kl :global(.kl-disc) { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+  .kl :global(.kl-face) { color: var(--ink); }
+  .kl :global(.kl-tail) { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+  .kl :global(.kl-bow) { fill: var(--red); }
+  .kl :global(.kl-str) { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linecap: round; }
+  .kl :global(.kl-hand) { fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .kl :global(.kl-kite.is-hot .kl-sail) { stroke: var(--red); stroke-width: 3.2; }
+  .kl :global(.kl-kite.is-hot .kl-half) { fill: var(--red); }
+  .kl :global(.kl-kite.is-hot .kl-disc) { stroke: var(--red); stroke-width: 3; }
+  .kl :global(.kl-str.is-hot) { stroke: var(--red); stroke-width: 2; }
+  /* the readout: who the kite you are pointing at belongs to, under the hand */
+  .kl__read { min-height: 3.2rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .2em .8em; margin-top: var(--s-2); text-align: center; max-width: none; }
+  .kl__read :global(.kl-n) { font: 400 var(--t-2) / 1 var(--serif); }
+  .kl__read :global(.kl-r) { font: 500 var(--t-0) / 1.2 var(--sans); color: var(--red); }
+  .kl__read :global(.kl-f) { font: 450 var(--t-0) / 1.2 var(--sans); color: var(--pencil); }
+
+  /* the cards: a grid of eight on paper (isolated, so each card's dot shadow stays under its own card) */
+  .deck__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--s-4) var(--s-3); }
+  .deck-card { position: relative; isolation: isolate; margin: 0; }
+  .deck-card__btn { position: relative; width: 100%; height: 100%; display: grid; align-content: start; gap: .35rem; padding: var(--s-2) var(--s-2) var(--s-3); text-align: left; color: var(--ink); background: var(--paper); border: 1px solid var(--ink); cursor: pointer; transition: translate .5s cubic-bezier(.34, 1.56, .64, 1); }
+  /* the dot shadow sits on the li, not the button: the button's hover lift (translate) makes it its own stacking
+     context, and a z -1 shadow inside it painted over the card */
+  .deck-card::after { content: ''; position: absolute; inset: 8px -8px -8px 8px; z-index: -1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='3' cy='3' r='1.1' fill='%230B1033'/%3E%3C/svg%3E"); }
   .deck-card__face { display: block; aspect-ratio: 1; color: var(--ink); background: var(--paper-2); }
   .deck-card__face :global(svg) { width: 100%; height: 100%; }
   .deck-card__name { font: 400 1.45rem / 1 var(--serif); letter-spacing: -.01em; margin-top: var(--s-1); }
   .deck-card__role { font: 500 .8rem / 1.3 var(--sans); color: var(--red); }
   .deck-card__from { font: 450 .75rem / 1.3 var(--sans); color: var(--pencil); }
-  .deck-card__btn:hover, .deck-card__btn:focus-visible { translate: 0 -1rem; }
-  .deck-card:hover, .deck-card:focus-within { z-index: 10; }
-  .deck__hint { position: absolute; bottom: 0; }
-  :global(.has-motion) .deck { height: 230svh; }
-  :global(.has-motion) .deck__stage { position: sticky; top: 0; height: 100svh; }
+  .deck-card__btn:hover, .deck-card__btn:focus-visible { translate: 0 -.6rem; }
+  /* under the kites on wide screens: one row of names, no faces (the faces are on the kites) */
+  .kl-on .deck__cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2) var(--s-3); }
+  .kl-on .deck-card__face, .kl-on .deck-card__from { display: none; }
+  .kl-on .deck-card__btn { padding: var(--s-1) var(--s-2) var(--s-2); }
+  .kl-on .deck-card__btn:global(.is-lit) { color: var(--paper); background: var(--red); border-color: var(--red); translate: 0 -.4rem; }
+  .kl-on .deck-card__btn:global(.is-lit) .deck-card__role { color: var(--paper); }
 
   /* the takeover: a full sheet of paper with the portrait big on one side */
   .take { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; color: var(--ink); background: var(--paper); overscroll-behavior: contain; }
   .take::backdrop { background: var(--paper); }
-  .take__in { min-height: 100%; align-content: center; row-gap: var(--s-4); padding-block: var(--s-6) var(--s-4); }
-  .take__face { grid-column: 1 / 6; color: var(--ink); }
+  /* one layout for every person: the same top and bottom padding, the nav pinned to the same bottom row */
+  .take__in { min-height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; align-items: center; row-gap: var(--s-4); padding-block: var(--s-3) var(--s-4); }
+  /* Close: always the top-left corner, pinned while a long bio scrolls */
+  .take__close { grid-column: 1 / -1; grid-row: 1; justify-self: start; position: sticky; top: var(--s-3); z-index: 2; }
+  .take__face { grid-column: 1 / 6; grid-row: 2; color: var(--ink); }
   .take__face :global(svg) { width: 100%; height: auto; max-height: 64svh; }
-  .take__text { grid-column: 7 / -1; display: grid; gap: var(--s-2); align-content: center; justify-items: start; }
-  .take__name { font-size: var(--t-4); line-height: .88; }
+  .take__text { grid-column: 7 / -1; grid-row: 2; display: grid; gap: var(--s-2); align-content: center; justify-items: start; }
+  .take__name { font-size: clamp(3rem, 1.6rem + 4vw, 6.5rem); line-height: .88; text-wrap: balance; }
+  .take__name:focus { outline: none; }
   .take__bio { font-size: var(--t-1); max-width: 24em; }
   .take__q { margin-top: var(--s-3); max-width: 22em; }
-  .take__nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); }
-  .take__nav .link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); font: inherit; }
-  .take__close { margin-left: auto; }
+  .take__nav { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); }
+  /* previous and next: one control, mirrored */
+  .take__step { display: inline-flex; align-items: center; gap: .5em; min-height: 2.75rem; padding: 0; color: var(--ink); background: none; border: 0; font: 450 var(--t-0) / 1 var(--sans); cursor: pointer; }
+  .take__step :global(svg) { width: 1.4em; height: 1.4em; transition: translate .4s var(--ease); }
+  .take__step--prev :global(svg) { scale: -1 1; }
+  .take__step:hover :global(svg) { translate: .25em 0; }
+  .take__step--prev:hover :global(svg) { translate: -.25em 0; }
+  .take__step:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
 
   @media (max-width: 899px) {
-    :global(.has-motion) .deck { height: auto; }
-    :global(.has-motion) .deck__stage { position: relative; height: auto; }
-    .deck__stage { display: block; min-height: 0; }
-    .deck__cards { height: auto; display: flex; gap: var(--s-3); overflow-x: auto; scroll-snap-type: x mandatory; padding: var(--s-2) var(--gutter) var(--s-4); }
-    .deck-card { position: relative; left: auto; top: auto; translate: none; flex: 0 0 15rem; scroll-snap-align: center; }
-    .deck__hint { position: static; padding-inline: var(--gutter); }
+    .deck__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3) var(--s-3); }
     .com__t :global(.ring) { inset-inline: -.06em; width: calc(100% + .12em); } /* the word nearly fills a phone: keep the ring inside the edge */
-    .take__face { grid-column: 3 / 11; max-width: 16rem; justify-self: center; }
-    .take__text { grid-column: 1 / -1; }
+    .take__in { grid-template-rows: auto auto auto auto; }
+    .take__face { grid-column: 3 / 11; grid-row: 2; max-width: 16rem; justify-self: center; }
+    .take__text { grid-column: 1 / -1; grid-row: 3; }
+    .take__nav { grid-row: 4; }
   }
 </style>
