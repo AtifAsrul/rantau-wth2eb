@@ -1,7 +1,7 @@
 // The tingkat opens tier by tier: the lid swings up on its hinge, then each tier (top first, in the order of the
 // highlights) slides out toward you and lands face up, big, with its highlight printed on its floor, then slides home.
 // Then the lid closes. All of it is scroll position, so scrolling back runs it backwards.
-import { gsap, ScrollTrigger } from '../animations/scroll';
+import { gsap, ScrollTrigger, landY } from '../animations/scroll';
 import { seamClip } from '../animations/seams';
 import { Matrix4 } from 'three';
 import { boxOf, inOut, near, onScreen, outBack, span, type Act, type Thing } from './world';
@@ -27,7 +27,7 @@ export function tingkat(thing: Thing): Act {
   const relayout = () => {
     ScrollTrigger.refresh();
     window.__lenis?.resize();
-    window.__lenis?.scrollTo(track, { immediate: true, offset: -64 }); // the section changed height under you
+    window.__lenis?.scrollTo(landY(track), { immediate: true }); // the section changed height under you
   };
   /** each tier's offset to the tin's mouth, for flying it in or out */
   const toTin = () => {

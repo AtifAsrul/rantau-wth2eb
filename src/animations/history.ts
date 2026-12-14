@@ -36,6 +36,10 @@ export function initHistory() {
   mm.add(WIDE, () => {
     let distance = 0, years: number[] = [], centres: number[] = [], current = '';
     const digits = [...roll.querySelectorAll<HTMLElement>('.roll__d > span')];
+    // the serif has no tabular figures (a 1 is half as wide as a 0), so each digit's cell eases to the width of the
+    // digit rolling into it instead of the year jumping sideways
+    const glyph: Record<string, number> = {};
+    const cell = (d: HTMLElement) => d.parentElement!;
 
     const layout = () => {
       distance = Math.max(0, row.scrollWidth - innerWidth);
@@ -47,6 +51,12 @@ export function initHistory() {
       linePath.setAttribute('d', d);
       years = miles.map(m => Number(m.dataset.year));
       centres = miles.map(m => m.offsetLeft + m.offsetWidth / 2);
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;visibility:hidden';
+      roll.append(probe);
+      for (const ch of '0123456789') { probe.textContent = ch; glyph[ch] = probe.getBoundingClientRect().width; }
+      probe.remove();
+      digits.forEach(d => { cell(d).style.width = `${glyph[d.textContent!]}px`; });
     };
 
     const setYear = (y: string) => {
@@ -57,6 +67,7 @@ export function initHistory() {
         const d = digits[i];
         if (!d || (prev && prev[i] === ch)) return;
         d.textContent = ch;
+        gsap.to(cell(d), { width: glyph[ch], duration: 0.42, ease: 'expo.out', overwrite: true });
         gsap.fromTo(d, { yPercent: prev && y > prev ? 70 : -70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.42, ease: 'expo.out' });
       });
     };
@@ -88,7 +99,7 @@ export function initHistory() {
     });
     layout();
     st.refresh();
-    return () => { section.style.height = ''; gsap.set(row, { clearProps: 'transform' }); };
+    return () => { section.style.height = ''; gsap.set(row, { clearProps: 'transform' }); digits.forEach(d => { cell(d).style.width = ''; }); };
   });
 
   mm.add(`not all and ${WIDE}`, () => {

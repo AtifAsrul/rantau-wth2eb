@@ -3,15 +3,15 @@
 // underneath, and the new place slides up over the photograph like a fresh sheet while the old one shrinks back and
 // darkens (global.css, html[data-vt]). The scroll seams between sections (seams.ts) do the other three. Without the
 // API the page simply scrolls there. Reduced motion: main.ts never calls this, so links simply jump.
-import { ScrollTrigger, getLenis, setJumper } from './scroll';
+import { ScrollTrigger, getLenis, setJumper, landY } from './scroll';
 
 let busy = false;
 function jump(target: HTMLElement, before?: () => void) {
   const lenis = getLenis();
   const land = () => {
     before?.();
-    if (lenis) { lenis.start(); lenis.scrollTo(target, { offset: -64, immediate: true, force: true }); }
-    else target.scrollIntoView();
+    if (lenis) { lenis.start(); lenis.scrollTo(landY(target), { immediate: true, force: true }); }
+    else scrollTo(0, landY(target));
     ScrollTrigger.update();
     history.replaceState(null, '', `#${target.id}`);
     if (!target.matches('a, button, input, select, textarea, [tabindex]')) target.setAttribute('tabindex', '-1');
@@ -19,7 +19,7 @@ function jump(target: HTMLElement, before?: () => void) {
   };
   if (!document.startViewTransition || busy) {
     before?.();
-    if (lenis) { lenis.start(); lenis.scrollTo(target, { offset: -64, duration: 1.2 }); } else target.scrollIntoView({ behavior: 'smooth' });
+    if (lenis) { lenis.start(); lenis.scrollTo(landY(target), { duration: 1.2 }); } else scrollTo({ top: landY(target), behavior: 'smooth' });
     return;
   }
   busy = true;

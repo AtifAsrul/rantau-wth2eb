@@ -3,6 +3,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* clip on html too: on phones a clip on body alone still lets off-screen start positions widen the layout viewport */
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar) + var(--s-2)); overflow-x: clip; }
+/* a section lands with its top on the top of the screen, where its seam (seams.ts) ends; its own padding clears the bar */
+main > section, body > footer { scroll-margin-top: calc(-1 * (var(--bar) + var(--s-2))); }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: clip; }
 body {

@@ -1,7 +1,7 @@
 // How one section hands over to the next as you scroll, after kopp's reel of page transitions that don't feel
 // generated. Each section declares its entrance with data-seam, and the hand-over takes one screen of scroll:
 //   bend      — the new page rises laid back from the bottom of the screen, flattening as it lands (About, Festival)
-//   box       — it opens out of a small rounded box in the middle of the screen (History, Programme)
+//   box       — its first screen, in miniature in a rounded box in the middle, grows to fill the screen (History, Programme)
 //   diagonal  — a slanted edge wipes it on across the screen while its title comes into focus (Vision, Join)
 //   stack     — it slides up over the last one as a fresh sheet with rounded corners (Committee, the footer)
 //   clear     — a stack whose sheet stays see-through, for Highlights: its first screen is the 3D tin, drawn behind the
@@ -35,7 +35,10 @@ function clear(el: HTMLElement) {
 }
 
 export function initSeams() {
-  const hold = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)').matches;
+  // read live: a window resized across 900px, or a laptop docked to a touch screen, changes mode at the next refresh
+  const desk = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
+  let hold = desk.matches;
+  desk.addEventListener('change', () => { hold = desk.matches; ScrollTrigger.refresh(); });
   document.querySelectorAll<HTMLElement>('[data-seam]').forEach(sec => {
     // the sheet it lands on: the section before it, skipping the scripts Astro puts after some sections (the footer
     // follows <main>, so its sheet is main's last section)
@@ -113,10 +116,13 @@ function paint(s: Seam, p: number, hold: boolean) {
     }
     if (kind === 'box') {
       if (pin) {
-        // a box in the middle of the screen, growing to fill it
-        sec.style.transform = `translateY(${(-top).toFixed(1)}px)`;
-        const x = (1 - t) * vw * 0.32, y = (1 - t) * vh * 0.36, b = s.h - vh + y;
-        sec.style.clipPath = `inset(${y.toFixed(1)}px ${x.toFixed(1)}px ${b.toFixed(1)}px ${x.toFixed(1)}px round ${(r * 1.2).toFixed(1)}px)`;
+        // its whole first screen, shrunk into a rounded box in the middle of the screen and growing to fill it (a
+        // window cut into the full-size page showed mostly empty paper and words cut in half)
+        const k = 0.34 + 0.66 * t;
+        sec.style.transformOrigin = `50% ${(vh / 2).toFixed(1)}px`;
+        sec.style.transform = `translateY(${(-top).toFixed(1)}px) scale(${k.toFixed(4)})`;
+        // the clip is in the section's own space, so the radius is divided by the scale to read the same on screen
+        sec.style.clipPath = `inset(0 0 ${(s.h - vh).toFixed(1)}px 0 round ${((r * 1.2) / k).toFixed(1)}px)`;
       } else {
         sec.style.clipPath = `inset(0 ${((1 - t) * 14).toFixed(2)}% 0 ${((1 - t) * 14).toFixed(2)}% round ${r.toFixed(1)}px)`;
       }
@@ -131,7 +137,9 @@ function paint(s: Seam, p: number, hold: boolean) {
   }
   // the first blocks follow a beat behind, so the page reads as one sheet with things riding on it
   s.kids.forEach((k, i) => { const q = io(span(p, 0.15 + i * 0.07, 0.75 + i * 0.04)); k.style.translate = on && q < 1 ? `0 ${((1 - q) * 48).toFixed(1)}px` : ''; });
-  if (kind === 'diagonal' && s.title) s.title.style.filter = on ? `blur(${((1 - span(p, 0.3, 1)) * 14).toFixed(1)}px)` : '';
+  // held, the title waits at the top of the screen and sharpens as the wipe lands; scrolling freely it passes the
+  // middle of the screen, where it is read, well before the seam ends, so there it is sharp by then
+  if (kind === 'diagonal' && s.title) s.title.style.filter = on ? `blur(${((1 - (pin ? span(p, 0.3, 1) : span(p, 0.1, 0.6))) * 14).toFixed(1)}px)` : '';
 
   // ── the section being left: held still at the bottom of the screen, shrinking and darkening
   if (!prev) return;
