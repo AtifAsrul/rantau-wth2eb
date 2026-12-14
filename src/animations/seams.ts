@@ -100,7 +100,7 @@ function paint(s: Seam, p: number, hold: boolean) {
   // ── the section arriving
   if (!on) sec.style.transform = sec.style.transformOrigin = sec.style.clipPath = sec.style.background = '';
   if (on) {
-    if (!isClear && kind !== 'bend') sec.style.background = 'var(--paper)';
+    if (!isClear) sec.style.background = 'var(--paper)'; // a sheet: it covers the one it lands on (no 3D sits in a bend's first screen)
     const r = (1 - t) * 28;
     if (kind === 'bend') {
       // laid back about a hinge on the bottom edge of the screen; only the part above the hinge is shown (the rest
@@ -159,17 +159,7 @@ function paint(s: Seam, p: number, hold: boolean) {
   // a held section is its own layer: its doodles multiply onto it, so it multiplies onto the paper
   prev.style.mixBlendMode = 'multiply';
   prev.style.setProperty('--veil', (t * 0.42).toFixed(3));
-  if (kind === 'bend') {
-    // Both bend sections contain WebGL. Clip the departing sheet against
-    // the projected edge instead of painting paper over the shared canvas.
-    const angle = (1 - t) * 55 * Math.PI / 180;
-    const hinge = vh - top;
-    const edge = hinge * Math.cos(angle) / (1 + hinge * Math.sin(angle) / 1200);
-    const scale = 1 - t * 0.08;
-    prev.style.transformOrigin = '50% 100%';
-    prev.style.scale = scale.toFixed(4);
-    prev.style.clipPath = `inset(0 0 ${(edge / scale).toFixed(1)}px 0)`;
-  } else if (isClear) {
+  if (isClear) {
     // cut the old section off above the rising edge (its bottom sits on the bottom of the screen)
     prev.style.clipPath = `inset(0 0 ${(vh - top).toFixed(1)}px 0)`;
     clips.set(prev.id, [0, top]);
