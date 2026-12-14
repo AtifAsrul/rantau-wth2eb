@@ -51,14 +51,17 @@ export function initInkset() {
     el.append(copy, visual);
     const letters = splitLetters(visual);
     const n = letters.length;
-    const last = new Float32Array(n).fill(-1);
+    // Compare integer steps exactly. Fractional Float32 values never matched
+    // the corresponding JS doubles, repainting stationary letters on each tick.
+    const last = new Int8Array(n).fill(-1);
 
     const paint = (p: number) => {
       const head = p * (n + WINDOW);
       for (let i = 0; i < n; i++) {
-        const k = Math.round(clamp((head - i) / WINDOW) * 40) / 40; // 40 steps is smooth and spares the style writes
-        if (k === last[i]) continue;
-        last[i] = k;
+        const step = Math.round(clamp((head - i) / WINDOW) * 40);
+        if (step === last[i]) continue;
+        last[i] = step;
+        const k = step / 40;
         const s = letters[i].style;
         if (outline) {
           s.color = mix(PAPER, INK, k);

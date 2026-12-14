@@ -27,5 +27,4 @@ export function initRise() {
       },
     });
   });
-  ScrollTrigger.refresh();
 }

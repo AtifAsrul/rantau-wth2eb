@@ -110,7 +110,9 @@ const [tCta, vCta, sCta] = f.ctas;
   .tix__type { display: grid; font: 450 .9rem / 1.3 var(--sans); }
   .tix__p { font: 400 1.3rem / 1.1 var(--serif); }
   .tix__step { display: inline-flex; align-items: center; gap: .5rem; }
-  .tix__b { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; color: var(--paper); border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; transition: background-color var(--fast), color var(--fast); }
+  .tab { min-height: 2.75rem; }
+  .tix__b { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--paper); border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; transition: background-color var(--fast), color var(--fast); }
+  .tix__b:focus-visible { outline-color: var(--yellow); }
   .tix__b:hover, .tix__b:focus-visible { color: var(--ink); background: var(--paper); }
   .tix__b :global(.icon) { width: 1rem; height: 1rem; }
   .tix__n { min-width: 1.2ch; text-align: center; font: 500 1rem / 1 var(--sans); font-variant-numeric: tabular-nums; }
@@ -119,7 +121,7 @@ const [tCta, vCta, sCta] = f.ctas;
   .tix__go { justify-self: start; }
   /* ink on the ink panel would vanish: a faint paper rim keeps the pill's shape while it is filled */
   .tix__go:is(:hover, :focus-visible) { outline: 1px solid var(--pencil); outline-offset: -1px; }
-  .tix__note { font: 450 .75rem / 1.4 var(--sans); color: #B7BBCB; }
+  .tix__note { font: 450 .875rem / 1.4 var(--sans); color: #B7BBCB; }
 
   .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3) var(--s-5); }
   /* the stall link is the Volunteer button's partner: the same type size, its baseline on the button's */

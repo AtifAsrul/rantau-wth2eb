@@ -33,15 +33,22 @@ export function runPreloader(): Promise<boolean> {
       document.dispatchEvent(new Event('rantau:intro-done')); // proximity, the hero kite and the 3D world wait for this
     };
     const reveal = () => { if (!started) { started = true; resolve(false); } };
-    setTimeout(() => { reveal(); close(); }, 5000);
+    const failsafe = setTimeout(() => { reveal(); close(); }, 5000);
 
-    const tl = gsap.timeline({ paused: true, onComplete: close });
+    const tl = gsap.timeline({ paused: true, onComplete: () => { clearTimeout(failsafe); close(); } });
     if (import.meta.env.DEV) Object.assign(window, { __preTl: tl }); // lets a test scrub the intro frame by frame
     // 1. the bands rise letter by letter, the bottom band leading and the top one a beat behind, each from a little
     //    off to one side, so for a moment the letters read cut and then close up clean
-    letters.forEach((l, i) => {
+    // Sample GSAP's original ease once. The browser can then run all 18
+    // transforms on the compositor while the scroll effects initialise.
+    const ease = gsap.parseEase('expo.out');
+    const bands = [-6, 6].map(x => Array.from({ length: 61 }, (_, i) => {
+      const left = 1 - ease(i / 60);
+      return { transform: `translate3d(${x * left}%, ${150 * left}%, 0)` };
+    }));
+    const rise = () => letters.forEach((l, i) => {
       l.querySelectorAll<HTMLElement>('.pre__s').forEach((s, b) => {
-        tl.fromTo(s, { y: 0, yPercent: 150, xPercent: (b === 1 ? -1 : 1) * 6 }, { yPercent: 0, xPercent: 0, duration: 0.85, ease: 'expo.out' }, 0.05 + i * 0.065 + (2 - b) * 0.07);
+        s.animate(bands[b === 1 ? 0 : 1], { delay: 50 + i * 65 + (2 - b) * 70, duration: 850, fill: 'both' });
       });
     });
     // 2. the sheet lifts off the page from the bottom edge up, carrying the word; the hero rises in under it
@@ -53,6 +60,10 @@ export function runPreloader(): Promise<boolean> {
 
     // the word must set in its own face (Safari often gets the web font late): wait for it, at most WAIT_MS
     const font = document.fonts?.load('400 1em "Instrument Serif"') ?? Promise.resolve();
-    Promise.race([font, new Promise(r => setTimeout(r, WAIT_MS))]).catch(() => {}).then(() => { if (!done) tl.play(); });
+    Promise.race([font, new Promise(r => setTimeout(r, WAIT_MS))]).catch(() => {}).then(() => {
+      if (done) return;
+      rise();
+      tl.play();
+    });
   });
 }

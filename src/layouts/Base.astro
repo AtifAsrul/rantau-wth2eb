@@ -2,6 +2,7 @@
 import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource-variable/instrument-sans/wght.css';
+import sans from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
 import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
 import '../styles/global.css';
 
@@ -25,6 +26,7 @@ const { title, description } = Astro.props;
     <meta property="og:site_name" content="Rantau UK (demo, fictional organisation)" />
     <meta name="twitter:card" content="summary" />
     <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
     <!-- motion layout from the first paint (sticky stages, tall tracks); main.ts removes it again for reduced motion -->
     <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('has-motion', ...('WebGL2RenderingContext' in window ? ['has-world'] : [])); try { if (sessionStorage.getItem('rantau:seen') !== '1') document.documentElement.classList.add('has-preload'); } catch {} }</script>
   </head>

@@ -34,6 +34,18 @@ export const scrollVelocity = () => velocity;
  *  scroll-margin. Sections cancel that room (global.css), so they land exactly where their seam ends; anything
  *  inside a section clears the bar. Lenis would add the same CSS room again to an element target, so pass this number. */
 export function landY(el: HTMLElement) {
+  // The years share a sticky stage on desktop. Their vertical offset is
+  // identical, so invert History's moving reading point to find each stop.
+  const mile = el.closest<HTMLElement>('[data-year]');
+  const track = mile?.closest<HTMLElement>('[data-track]');
+  if (mile && track && matchMedia('(min-width: 900px)').matches && !reduceMotion()) {
+    const distance = Math.max(0, track.offsetHeight - innerHeight);
+    const centre = mile.offsetLeft + mile.offsetWidth / 2;
+    const p = (centre - innerWidth * 0.35) / (distance + innerWidth * 0.45);
+    let top = 0;
+    for (let e: HTMLElement | null = track; e; e = e.offsetParent as HTMLElement | null) top += e.offsetTop;
+    return Math.round(top + distance * Math.min(1, Math.max(0, p)));
+  }
   let y = 0;
   for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
   const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
@@ -52,7 +64,12 @@ export function scrollToTarget(target: string | HTMLElement, before?: () => void
   if (jumper) return jumper(el, before);
   before?.();
   if (lenis) lenis.scrollTo(landY(el));
-  else el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' });
+  else {
+    el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' });
+    if (!el.matches('a, button, input, select, textarea, [tabindex]')) el.tabIndex = -1;
+    el.focus({ preventScroll: true });
+    if (el.id) history.replaceState(null, '', `#${el.id}`);
+  }
 }
 
 export { gsap, ScrollTrigger };

@@ -22,8 +22,10 @@ export function initHistory() {
   const ukPaths = map ? createDrawable(map.querySelectorAll('[data-uk] path')) : null;
   const pins = map ? [...map.querySelectorAll<HTMLElement>('.pin')] : [];
 
+  let lastMap = -1;
   const drawMap = (p: number) => {
-    if (!ukPaths) return;
+    if (!ukPaths || p === lastMap) return;
+    lastMap = p;
     animate(ukPaths, { draw: `0 ${clamp(p * 1.15).toFixed(3)}`, duration: 0 });
     pins.forEach((pin, i) => {
       const on = clamp((p - 0.62 - i * 0.045) / 0.08);
@@ -36,10 +38,18 @@ export function initHistory() {
   mm.add(WIDE, () => {
     let distance = 0, years: number[] = [], centres: number[] = [], current = '';
     const digits = [...roll.querySelectorAll<HTMLElement>('.roll__d > span')];
-    // the serif has no tabular figures (a 1 is half as wide as a 0), so each digit's cell eases to the width of the
-    // digit rolling into it instead of the year jumping sideways
+    // The serif has no tabular figures, so slide each slot to follow the preceding digit.
     const glyph: Record<string, number> = {};
     const cell = (d: HTMLElement) => d.parentElement!;
+    const mapMile = miles.find(el => map && el.contains(map));
+    let mapLeft = 0, cellWidth = 0;
+    const position = (year: string, duration: number) => {
+      let x = 0;
+      digits.forEach((digit, i) => {
+        gsap.to(cell(digit), { x: x - i * cellWidth, duration, ease: 'expo.out', overwrite: true });
+        x += glyph[year[i]];
+      });
+    };
 
     const layout = () => {
       distance = Math.max(0, row.scrollWidth - innerWidth);
@@ -51,23 +61,32 @@ export function initHistory() {
       linePath.setAttribute('d', d);
       years = miles.map(m => Number(m.dataset.year));
       centres = miles.map(m => m.offsetLeft + m.offsetWidth / 2);
-      const probe = document.createElement('span');
-      probe.style.cssText = 'position:absolute;visibility:hidden';
-      roll.append(probe);
-      for (const ch of '0123456789') { probe.textContent = ch; glyph[ch] = probe.getBoundingClientRect().width; }
-      probe.remove();
-      digits.forEach(d => { cell(d).style.width = `${glyph[d.textContent!]}px`; });
+      mapLeft = mapMile?.offsetLeft ?? 0;
+      // Read all ten widths in a single layout pass. Fixed slots move into
+      // proportionally spaced positions without reflowing the row each frame.
+      const probes = Array.from('0123456789', ch => {
+        const probe = document.createElement('span');
+        probe.style.cssText = 'position:absolute;visibility:hidden';
+        probe.textContent = ch;
+        return probe;
+      });
+      roll.append(...probes);
+      probes.forEach((probe, i) => { glyph[i] = probe.getBoundingClientRect().width; });
+      probes.forEach(probe => probe.remove());
+      cellWidth = Math.ceil(Math.max(...Object.values(glyph)));
+      digits.forEach(d => { cell(d).style.width = `${cellWidth}px`; });
+      position(current || String(years[0]), 0);
     };
 
     const setYear = (y: string) => {
       if (y === current) return;
       const prev = current;
       current = y;
+      position(y, 0.42);
       y.split('').forEach((ch, i) => {
         const d = digits[i];
         if (!d || (prev && prev[i] === ch)) return;
         d.textContent = ch;
-        gsap.to(cell(d), { width: glyph[ch], duration: 0.42, ease: 'expo.out', overwrite: true });
         gsap.fromTo(d, { yPercent: prev && y > prev ? 70 : -70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.42, ease: 'expo.out' });
       });
     };
@@ -91,8 +110,7 @@ export function initHistory() {
         setYear(String(years[best]));
         // the map draws while 2006 travels from the right edge to the middle
         if (map) {
-          const m = miles.find(el => el.contains(map))!;
-          const left = m.offsetLeft + x;
+          const left = mapLeft + x;
           drawMap(span(left, innerWidth * 0.9, innerWidth * 0.25));
         }
       },

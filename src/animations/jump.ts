@@ -8,17 +8,22 @@ import { ScrollTrigger, getLenis, setJumper, landY } from './scroll';
 let busy = false;
 function jump(target: HTMLElement, before?: () => void) {
   const lenis = getLenis();
-  const land = () => {
-    before?.();
-    if (lenis) { lenis.start(); lenis.scrollTo(landY(target), { immediate: true, force: true }); }
-    else scrollTo(0, landY(target));
-    ScrollTrigger.update();
+  const focusTarget = () => {
     history.replaceState(null, '', `#${target.id}`);
     if (!target.matches('a, button, input, select, textarea, [tabindex]')) target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });
   };
+  const land = () => {
+    before?.();
+    const y = landY(target);
+    if (lenis) { lenis.start(); lenis.scrollTo(y, { immediate: true, force: true }); }
+    else scrollTo(0, y);
+    ScrollTrigger.update();
+    focusTarget();
+  };
   if (!document.startViewTransition || busy) {
     before?.();
+    focusTarget();
     if (lenis) { lenis.start(); lenis.scrollTo(landY(target), { duration: 1.2 }); } else scrollTo({ top: landY(target), behavior: 'smooth' });
     return;
   }

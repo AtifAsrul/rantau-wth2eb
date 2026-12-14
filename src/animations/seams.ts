@@ -81,7 +81,8 @@ export function initSeams() {
     measuring = false;
     // in page order, so a section that is both arriving and leaving ends up with the leaving styles (it is the one
     // being covered)
-    seams.forEach(s => { s.h = s.sec.offsetHeight; paint(s, s.st.progress, hold); });
+    seams.forEach(s => { s.h = s.sec.offsetHeight; });
+    seams.forEach(s => paint(s, s.st.progress, hold));
   });
 }
 
@@ -97,9 +98,9 @@ function paint(s: Seam, p: number, hold: boolean) {
   const pin = hold && (kind === 'box' || kind === 'diagonal');
 
   // ── the section arriving
-  sec.style.transform = sec.style.transformOrigin = sec.style.clipPath = sec.style.background = '';
+  if (!on) sec.style.transform = sec.style.transformOrigin = sec.style.clipPath = sec.style.background = '';
   if (on) {
-    if (!isClear) sec.style.background = 'var(--paper)'; // a sheet: it covers the one it lands on
+    if (!isClear) sec.style.background = 'var(--paper)'; // a sheet: it covers the one it lands on (no 3D sits in a bend's first screen)
     const r = (1 - t) * 28;
     if (kind === 'bend') {
       // laid back about a hinge on the bottom edge of the screen; only the part above the hinge is shown (the rest
@@ -143,11 +144,15 @@ function paint(s: Seam, p: number, hold: boolean) {
 
   // ── the section being left: held still at the bottom of the screen, shrinking and darkening
   if (!prev) return;
-  prev.style.translate = prev.style.scale = prev.style.transformOrigin = prev.style.clipPath = prev.style.mixBlendMode = prev.style.zIndex = '';
-  prev.style.removeProperty('--veil');
-  prev.classList.remove('seam-out');
-  clips.delete(prev.id); clips.delete(sec.id);
-  if (!on || !hold) return;
+  if (!on || !hold) {
+    if (prev.classList.contains('seam-out')) {
+      prev.style.translate = prev.style.scale = prev.style.transformOrigin = prev.style.clipPath = prev.style.mixBlendMode = prev.style.zIndex = '';
+      prev.style.removeProperty('--veil');
+      prev.classList.remove('seam-out');
+    }
+    if (isClear) { clips.delete(prev.id); clips.delete(sec.id); }
+    return;
+  }
   prev.classList.add('seam-out');
   prev.style.zIndex = '0';
   prev.style.translate = `0 ${(p * dist).toFixed(1)}px`;

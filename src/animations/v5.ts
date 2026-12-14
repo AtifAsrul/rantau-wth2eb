@@ -32,8 +32,11 @@ function initEmphasis() {
 
 export function initV5() {
   initEmphasis();
-  // section titles
-  document.querySelectorAll<HTMLElement>('[data-chars]').forEach(el => charsIn(el));
+  // Split just before entry. Measuring and splitting all seven headings on
+  // the first frame forces repeated layout while the intro is playing.
+  document.querySelectorAll<HTMLElement>('[data-chars]').forEach(el => {
+    ScrollTrigger.create({ trigger: el, start: 'top 115%', once: true, onEnter: () => charsIn(el) });
+  });
 
   // blocks that simply arrive: up and out of a soft blur
   document.querySelectorAll<HTMLElement>('[data-reveal]').forEach(el => {
@@ -108,7 +111,7 @@ function initRoll() {
 export function heroIn(titlePlaced = false) {
   const title = titlePlaced ? null : document.querySelector<HTMLElement>('[data-hero-title]');
   const tl = gsap.timeline();
-  // global.css hides these before first paint (with a 2.5s CSS failsafe); take over from that failsafe now
+  // Take over from the CSS failsafe on repeat visits.
   gsap.set(titlePlaced ? '[data-hero-in]' : '.hero__word, [data-hero-in]', { opacity: 1, animation: 'none' });
   if (title) {
     // proximity.ts wraps letters in .prox-c spans: spring those, so the two effects share the same letters

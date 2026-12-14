@@ -151,8 +151,9 @@ p { max-width: 34em; text-wrap: pretty; }
 .ink-w { white-space: nowrap; }
 .prox-c, .mark__ch { display: inline-block; transform-origin: 50% 85%; }
 
-/* the hero waits, unpainted, for its spring-in (v5.ts heroIn); without motion it is simply there */
-.has-motion .hero__word, .has-motion [data-hero-in] { opacity: 0; animation: hero-failsafe 0s 2.5s forwards; } /* shown anyway if the script never runs */
+/* On a first visit the sheet covers the hero. Lay out and paint the actual
+   type behind it immediately, then play the entrance as the sheet lifts. */
+.has-motion:not(.has-preload) .hero__word, .has-motion:not(.has-preload) [data-hero-in] { opacity: 0; animation: hero-failsafe 0s 2.5s forwards; }
 @keyframes hero-failsafe { to { opacity: 1; } }
 .ch-w { white-space: nowrap; }
 .sec__t { grid-column: 1 / -1; font-size: var(--t-title); line-height: .88; letter-spacing: -.035em; }
