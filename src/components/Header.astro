@@ -16,7 +16,7 @@ const tickets = c.flagship_event.ctas[0];
 </header>
 
 <!-- phones: two big actions, balun-style, from after the hero until the footer -->
-<nav class="dock" aria-label="Quick actions" data-dock>
+<nav class="dock" aria-label="Quick actions" data-dock inert>
   <a class="dock__a dock__a--red" href={tickets.href}>Get tickets</a>
   <a class="dock__a" href={c.about.hero_cta_secondary.href}>Join us</a>
 </nav>
@@ -28,7 +28,11 @@ const tickets = c.flagship_event.ctas[0];
   const hero = document.getElementById('top');
   const foot = document.querySelector('.site-foot');
   let past = false, atFoot = false;
-  const paint = () => { bar.classList.toggle('is-past', past); dock.classList.toggle('is-on', past && !atFoot); };
+  const paint = () => {
+    bar.classList.toggle('is-past', past);
+    dock.classList.toggle('is-on', past && !atFoot);
+    dock.inert = !past || atFoot;
+  };
   if (hero) new IntersectionObserver(([e]) => { past = !e.isIntersecting; paint(); }, { rootMargin: '-30% 0px 0px 0px' }).observe(hero);
   if (foot) new IntersectionObserver(([e]) => { atFoot = e.isIntersecting; paint(); }).observe(foot);
 </script>

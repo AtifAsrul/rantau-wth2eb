@@ -15,7 +15,7 @@ const mov = existsSync(`${dir}.mov`);
     class:list={['doodle', { 'doodle--block': block }, cls]}
     style={block ? undefined : `--s:${size}em`}
     data-doodle muted loop playsinline preload="none"
-    poster={`/doodles/${name}.webp`} width="360" height="360"
+    data-poster={`/doodles/${name}.webp`} width="360" height="360"
     aria-hidden={label ? undefined : 'true'} aria-label={label} role={label ? 'img' : undefined} tabindex="-1">
     {/* video/quicktime, not video/mp4: Chrome on macOS/Windows answers "probably" to mp4+hvc1 but drops HEVC alpha,
         which would paint each doodle as a solid navy square. Only Safari claims quicktime, so Chrome/Firefox fall

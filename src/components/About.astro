@@ -107,7 +107,7 @@ const cell = { [year.value]: 'year', [assoc.value]: 'asso', [chap.value]: 'chap'
   .fact__v { font: 400 clamp(3rem, 1.6rem + 3.6vw, 6rem) / .85 var(--serif); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
   .fact__v :global(.dg) { display: inline-block; }
   .b--year .fact__v { font-size: clamp(4.5rem, 2rem + 7vw, 10rem); }
-  .fact__l { max-width: 14em; }
+  .fact__l { max-width: 14em; overflow-wrap: anywhere; }
 
   /* 1998: an old trishaw man pedals across his own year (reel: a person breaking the big type) */
   .b--year { align-content: end; }

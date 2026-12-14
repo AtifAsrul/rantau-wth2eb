@@ -43,14 +43,16 @@ export function initProximity() {
     const ls: Letter[] = letters(root).map(el => ({ el, cx: 0, cy: 0, p: 0 }));
 
     // measure in page coordinates once; scrolling only shifts them by scrollY
-    const measure = () => ls.forEach(l => {
-      const t = l.el.style.transform;
-      l.el.style.transform = '';
-      const r = l.el.getBoundingClientRect();
-      l.cx = r.left + r.width / 2 + scrollX;
-      l.cy = r.top + r.height / 2 + scrollY;
-      l.el.style.transform = t;
-    });
+    const measure = () => {
+      const transforms = ls.map(l => l.el.style.transform);
+      ls.forEach(l => { l.el.style.transform = ''; });
+      ls.forEach(l => {
+        const r = l.el.getBoundingClientRect();
+        l.cx = r.left + r.width / 2 + scrollX;
+        l.cy = r.top + r.height / 2 + scrollY;
+      });
+      ls.forEach((l, i) => { l.el.style.transform = transforms[i]; });
+    };
 
     const pointer = { x: -1e4, y: -1e4, active: false, last: 0 };
     let ghostFrom = performance.now() + 600, settled = false, released = 0; // released: when the intro let go
@@ -63,7 +65,6 @@ export function initProximity() {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const k = 1 - Math.exp(-SMOOTHING * dt);
-      const box = root.getBoundingClientRect();
       // behind the intro the word is the preloader's copy: keep the letters at rest so the hand-off is seamless
       const hold = document.documentElement.classList.contains('has-preload');
       // after the hand-off the effect fades up over RAMP_MS instead of reaching the pointer in a few frames
@@ -71,6 +72,7 @@ export function initProximity() {
       let px = pointer.x, py = pointer.y, active = pointer.active && !hold;
       const tg = (now - ghostFrom) / 1000;
       if (!hold && !pointer.active && now - pointer.last > IDLE_MS && tg > 0 && tg < GHOST_PASS) {
+        const box = root.getBoundingClientRect();
         px = box.left + box.width * (0.5 + 0.46 * Math.sin(tg * 0.55));
         py = box.top + box.height * (0.5 + 0.22 * Math.sin(tg * 0.9 + 1));
         active = true;
