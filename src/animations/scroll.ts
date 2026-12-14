@@ -21,12 +21,25 @@ export function startScroll(): Lenis | null {
   gsap.ticker.add(time => lenis!.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
   window.__lenis = lenis;
+  if (import.meta.env.DEV) Object.assign(window, { __ST: ScrollTrigger }); // lets a test read every trigger
   return lenis;
 }
 
 export const getLenis = () => lenis;
 /** Signed scroll velocity in px per frame (0 without Lenis). */
 export const scrollVelocity = () => velocity;
+
+/** Where a jump to el puts the top of the screen. Its layout top (offsetTop, so a section mid-seam, which is
+ *  transformed, still lands right) less the room CSS keeps for the bar: scroll-padding on html, less the target's
+ *  scroll-margin. Sections cancel that room (global.css), so they land exactly where their seam ends; anything
+ *  inside a section clears the bar. Lenis would add the same CSS room again to an element target, so pass this number. */
+export function landY(el: HTMLElement) {
+  let y = 0;
+  for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+  const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  return Math.max(0, Math.round(y - pad - margin));
+}
 
 /** How a jump is shown: jump.ts sets this to its page transition. `before` runs at the moment the page jumps. */
 let jumper: ((el: HTMLElement, before?: () => void) => void) | null = null;
@@ -38,7 +51,7 @@ export function scrollToTarget(target: string | HTMLElement, before?: () => void
   if (!el) { before?.(); return; }
   if (jumper) return jumper(el, before);
   before?.();
-  if (lenis) lenis.scrollTo(el, { offset: -64 });
+  if (lenis) lenis.scrollTo(landY(el));
   else el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' });
 }
 
