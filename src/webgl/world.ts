@@ -15,6 +15,9 @@ import { gsap } from '../animations/scroll';
 /** A client rect as its centre and size, in CSS pixels. */
 export type Box = { x: number; y: number; w: number; h: number };
 export const boxOf = (el: Element): Box => {
+  // a section mid-bend (seams.ts) is tilted toward the eye below its hinge, where it is clipped: its rect there is
+  // thousands of px across, so anything anchored in it would be drawn huge over the page above. Treat it as hidden.
+  if (el.closest('[style*="rotateX"]')) return { x: 0, y: 0, w: 0, h: 0 };
   const r = el.getBoundingClientRect();
   return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
 };
