@@ -45,7 +45,7 @@ export function initFestival() {
     gsap.fromTo(el.querySelector('.f3__n'), { yPercent: 80, scale: 1.8, rotate: -8, opacity: 0 }, { yPercent: 0, scale: 1, rotate: 0, opacity: 1, duration: 0.7, ease: 'expo.out' });
     const disc = el.querySelector('.f3__dd');
     if (disc) gsap.fromTo(disc, { scale: 0.2, rotate: -40 }, { scale: 1, rotate: 0, duration: 0.8, ease: 'back.out(1.8)' });
-    gsap.fromTo(el.querySelectorAll('.f3__ct, .f3__cb'), { y: 40, opacity: 0, clipPath: 'inset(0 0 100% 0)' }, { y: 0, opacity: 1, clipPath: 'inset(0 0 0% 0)', duration: 0.6, ease: 'power3.out', stagger: 0.08, delay: 0.1 });
+    gsap.fromTo(el.querySelectorAll('.f3__ct, .f3__cb'), { y: 40, opacity: 0, clipPath: 'inset(-20% -10% 100% -10%)' }, { y: 0, opacity: 1, clipPath: 'inset(-20% -10% -45% -10%)', clearProps: 'clipPath', duration: 0.6, ease: 'power3.out', stagger: 0.08, delay: 0.1 });
   };
   ScrollTrigger.create({
     trigger: root, start: 'top top', end: 'bottom bottom',
@@ -75,6 +75,6 @@ function intro() {
   gsap.fromTo('[data-fest-icons] .fest-icons__i', { scale: 0 }, { scale: 1, duration: 0.7, ease: 'back.out(3)', stagger: 0.09, delay: 0.15,
     scrollTrigger: { trigger: '[data-fest-icons]', start: 'top 88%', once: true } });
   const desc = document.querySelector<HTMLElement>('[data-fest-desc]');
-  if (desc) gsap.fromTo(desc, { clipPath: 'inset(0 0 100% 0)', y: 30 }, { clipPath: 'inset(0 0 0% 0)', y: 0, duration: 1.2, ease: 'power3.out', clearProps: 'clipPath',
+  if (desc) gsap.fromTo(desc, { clipPath: 'inset(-20% -10% 100% -10%)', y: 30 }, { clipPath: 'inset(-20% -10% -45% -10%)', y: 0, duration: 1.2, ease: 'power3.out', clearProps: 'clipPath',
     scrollTrigger: { trigger: desc, start: 'top 85%', once: true } });
 }

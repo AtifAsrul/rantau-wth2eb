@@ -38,7 +38,7 @@ const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(
   <figure class="kl wrap" data-kiteline hidden>
     <script type="application/json" data-kl-people set:html={JSON.stringify(people.map(p => ({ id: p.id, name: p.name, role: p.role, from: `${p.hometown} → ${p.uk_base}`, art: p.art })))} />
     <div class="kl__stage" data-kl-stage></div>
-    <p class="kl__read" aria-live="polite" data-kl-read><span class="kl__hint ui-0 pencil">Eight of us fly the network. Point at a kite.</span></p>
+    <p class="kl__read" aria-live="polite" data-kl-read></p>
   </figure>
 
   <!-- the eight people as portrait cards: the whole committee on phones and with reduced motion, and the row of
@@ -71,8 +71,8 @@ const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(
           <blockquote class="balloon take__q"><p>{p.quote}</p></blockquote>
         </div>
         <nav class="take__nav ui-0" aria-label="Committee">
-          <button type="button" class="take__step take__step--prev" data-step="-1"><Icon name="arrow-right" /><span><span class="sr-only">Previous: </span>{people[(i + people.length - 1) % people.length].name}</span></button>
-          <button type="button" class="take__step" data-step="1"><span><span class="sr-only">Next: </span>{people[(i + 1) % people.length].name}</span><Icon name="arrow-right" /></button>
+          <button type="button" class="take__step take__step--prev" data-step="-1"><Icon name="arrow-right" class="arrow__i" /><span><span class="sr-only">Previous: </span>{people[(i + people.length - 1) % people.length].name}</span></button>
+          <button type="button" class="take__step" data-step="1"><span><span class="sr-only">Next: </span>{people[(i + 1) % people.length].name}</span><Icon name="arrow-right" class="arrow__i" /></button>
         </nav>
       </div>
     </dialog>
@@ -175,10 +175,8 @@ const people = m.members.map((p, i) => ({ ...p, id: slug(p.name), art: svg(face(
   .take__nav { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); }
   /* previous and next: one control, mirrored */
   .take__step { display: inline-flex; align-items: center; gap: .5em; min-height: 2.75rem; padding: 0; color: var(--ink); background: none; border: 0; font: 450 var(--t-0) / 1 var(--sans); cursor: pointer; }
-  .take__step :global(svg) { width: 1.4em; height: 1.4em; transition: translate .4s var(--ease); }
+  .take__step :global(svg) { width: 1.4em; height: 1.4em; }
   .take__step--prev :global(svg) { scale: -1 1; }
-  .take__step:hover :global(svg) { translate: .25em 0; }
-  .take__step--prev:hover :global(svg) { translate: -.25em 0; }
   .take__step:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
 
   @media (max-width: 899px) {

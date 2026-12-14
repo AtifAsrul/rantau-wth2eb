@@ -16,7 +16,7 @@ let velocity = 0;
 
 export function startScroll(): Lenis | null {
   if (lenis || reduceMotion()) return lenis;
-  lenis = new Lenis({ lerp: 0.1, autoRaf: false }); // in-page links go through scrollToTarget (kite.ts flies them)
+  lenis = new Lenis({ lerp: 0.1, autoRaf: false }); // in-page links go through scrollToTarget (jump.ts shows them)
   lenis.on('scroll', (l: Lenis) => { velocity = l.velocity; ScrollTrigger.update(); });
   gsap.ticker.add(time => lenis!.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -28,16 +28,17 @@ export const getLenis = () => lenis;
 /** Signed scroll velocity in px per frame (0 without Lenis). */
 export const scrollVelocity = () => velocity;
 
-/** How a jump is shown: kite.ts sets this to its flyby (the page jumps while the kite covers the screen). */
-let jumper: ((el: HTMLElement) => void) | null = null;
+/** How a jump is shown: jump.ts sets this to its page transition. `before` runs at the moment the page jumps. */
+let jumper: ((el: HTMLElement, before?: () => void) => void) | null = null;
 export const setJumper = (fn: typeof jumper) => { jumper = fn; };
 
-/** Scroll to a selector or element: behind the kite when motion runs, else through Lenis or the browser. */
-export function scrollToTarget(target: string | HTMLElement) {
+/** Scroll to a selector or element: as a page transition when motion runs, else through Lenis or the browser. */
+export function scrollToTarget(target: string | HTMLElement, before?: () => void) {
   const el = typeof target === 'string' ? document.querySelector<HTMLElement>(target) : target;
-  if (!el) return;
-  if (jumper) jumper(el);
-  else if (lenis) lenis.scrollTo(el, { offset: -64 });
+  if (!el) { before?.(); return; }
+  if (jumper) return jumper(el, before);
+  before?.();
+  if (lenis) lenis.scrollTo(el, { offset: -64 });
   else el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' });
 }
 

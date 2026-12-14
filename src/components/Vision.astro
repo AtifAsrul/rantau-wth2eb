@@ -21,14 +21,14 @@ if (joined !== v.vision) throw new Error(`Vision cuts drifted from content.json:
 const people: [string, number, number][] = [['basikal', 2, 2], ['batu', 9, 3], ['kelapa', 10, 5], ['sekolah', 1, 7], ['burung', 6, 7]];
 const flower = 'M111.0 59.5A9 9 0 1 0 129.0 59.5A9 9 0 1 0 111.0 59.5ZM121.0 66.8A9 9 0 1 0 139.0 66.8A9 9 0 1 0 121.0 66.8ZM117.2 78.5A9 9 0 1 0 135.2 78.5A9 9 0 1 0 117.2 78.5ZM104.8 78.5A9 9 0 1 0 122.8 78.5A9 9 0 1 0 104.8 78.5ZM101.0 66.8A9 9 0 1 0 119.0 66.8A9 9 0 1 0 101.0 66.8Z';
 ---
-<section class="vision section" id="vision" aria-labelledby="vision-t" data-seam="scribble">
+<section class="vision section" id="vision" aria-labelledby="vision-t" data-seam="diagonal">
   <Songket class="vis__band" />
   <div class="wrap grid vis">
     <h2 id="vision-t" class="sec__t vis__t" data-chars>Vision &amp; Mission</h2>
 
     <div class="vis__mission" id="mission" data-reveal>
       <h3 class="h-sub vis__lab">Our mission</h3>
-      <p class="vis__lead"><span class="vis__q" aria-hidden="true">“</span><span set:html={emph(v.mission, [['connect, support and celebrate', 'red'], ['find their way alone', 'hl']])} /></p>
+      <p class="vis__lead"><span class="vis__q" aria-hidden="true">“</span><span set:html={emph(v.mission, [['connect, support and celebrate', 'red'], ['find their way alone', 'hl']])} /><span class="vis__qe" aria-hidden="true">”</span></p>
     </div>
 
     <h3 class="h-sub vis__lab vis__lab--v">Our vision</h3>
@@ -85,6 +85,7 @@ const flower = 'M111.0 59.5A9 9 0 1 0 129.0 59.5A9 9 0 1 0 111.0 59.5ZM121.0 66.
   /* the statements are set apart from body copy: display size, a red quote mark hung in the margin, a highlight;
      the body round them is sans, so the two never read alike */
   .vis__lead { position: relative; grid-column: 4 / -1; font: 400 clamp(2.2rem, 1.2rem + 3vw, 4.4rem) / 1.04 var(--serif); letter-spacing: -.02em; max-width: 18em; }
+  .vis__qe { display: inline-block; margin-left: .06em; font-size: 1.6em; line-height: 0; vertical-align: -.32em; color: var(--red); }
   .vis__q { position: absolute; right: 100%; top: -.12em; margin-right: .12em; font-size: 1.6em; line-height: 1; color: var(--red); }
   .vis__lab--v { grid-column: 1 / -1; margin-top: var(--s-5); }
 

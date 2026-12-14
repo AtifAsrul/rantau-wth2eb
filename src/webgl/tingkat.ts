@@ -2,6 +2,7 @@
 // highlights) slides out toward you and lands face up, big, with its highlight printed on its floor, then slides home.
 // Then the lid closes. All of it is scroll position, so scrolling back runs it backwards.
 import { gsap, ScrollTrigger } from '../animations/scroll';
+import { seamClip } from '../animations/seams';
 import { Matrix4 } from 'three';
 import { boxOf, inOut, near, onScreen, outBack, span, type Act, type Thing } from './world';
 
@@ -90,6 +91,7 @@ export function tingkat(thing: Thing): Act {
     if (!seen() || track.classList.contains('is-all')) return false;
     const sb = boxOf(slot);
     if (!onScreen(sb)) return false;
+    thing.clip = seamClip('highlights');
     const p = main.progress;
     facing(p);
     // a little small and low in its column, so the lid has room to swing open above the stack

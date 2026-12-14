@@ -13,7 +13,7 @@ const chapters: [string, string][] = [['#about', 'About'], ['#history', 'History
 // the street: 40 people cut from the crowd sheets, waist up (public/crowd/p01–p40.webp)
 const walkers = Array.from({ length: 40 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`).join(',');
 ---
-<footer class="site-foot" id="contact" data-seam="kite" aria-labelledby="foot-t">
+<footer class="site-foot" id="contact" data-seam="stack" aria-labelledby="foot-t">
   <h2 id="foot-t" class="sr-only">Contact and links</h2>
 
   <form class="wrap news" data-news novalidate>

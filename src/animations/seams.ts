@@ -1,141 +1,59 @@
-// How one section hands over to the next. After a reel of page transitions that don't feel generated (kopp: bending
-// pages, a blue scribble, a clip from a small box, a dark sweep, a colour stack, a diagonal clip with a blurred
-// title, a logo cover), each section declares its entrance in markup with data-seam, all scrubbed by the scroll:
-//   bend      — it comes up from below bent back like a page, flattening as it lands (Hero → About)
-//   box       — it opens out of a small rounded box in the middle of the screen (About → History)
-//   scribble  — a huge navy pen scribble covers the screen and is rubbed out again, uncovering it (→ Vision)
-//   stack     — it slides up over the last one like a fresh sheet; the old sheet shrinks and sinks (→ Committee, Join)
-//   diagonal  — a diagonal edge wipes it on while its title comes into focus (→ Festival)
-//   sweep     — a navy panel sweeps across; the last section dims under it in steps (→ Highlights)
-//   cover     — a navy cover rises with the kite on it, the kite draws itself, the cover lifts away (→ Programme)
-//   kite      — it opens out of a diamond, the logo's kite, growing from the middle of the screen with a red edge (→ Footer)
-// Only transforms, clips and opacity, never layout, so nothing shifts. Everything ends with its styles cleared.
-// Reduced motion: main.ts never calls this.
+// How one section hands over to the next as you scroll, after kopp's reel of page transitions that don't feel
+// generated. Each section declares its entrance with data-seam, and the hand-over takes one screen of scroll:
+//   bend      — the new page rises laid back from the bottom of the screen, flattening as it lands (About, Festival)
+//   box       — it opens out of a small rounded box in the middle of the screen (History, Programme)
+//   diagonal  — a slanted edge wipes it on across the screen while its title comes into focus (Vision, Join)
+//   stack     — it slides up over the last one as a fresh sheet with rounded corners (Committee, the footer)
+//   clear     — a stack whose sheet stays see-through, for Highlights: its first screen is the 3D tin, drawn behind the
+//               page, so the old section is cut off above the rising edge instead, and the 3D world does the same
+// On wide screens driven by Lenis the old section is held still for that screen (it shrinks a little and darkens
+// under a navy veil) while the new one arrives over it; box and diagonal also hold the new one at the top of the
+// screen, so the box grows and the edge wipes over a still picture. On touch, where the browser scrolls and a held
+// section would shake, only the new section's own effect plays.
+// Only transforms, clips and a veil, never layout. ScrollTrigger measures with every seam style removed
+// (refreshInit) and they come back after it (refresh): a transform on a tall section while it measures throws
+// every trigger inside it off (it once froze the festival's whole 3D run). Reduced motion: main.ts never calls this.
 import { gsap, ScrollTrigger } from './scroll';
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
 const io = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-const steps = (t: number, n: number) => Math.round(t * n) / n;
 
-/** run fn(progress) as the section's top travels from `start` to `end` (and once, on every refresh) */
-function scrub(sec: HTMLElement, start: string, end: string | (() => string), fn: (p: number) => void) {
-  ScrollTrigger.create({ trigger: sec, start, end, onUpdate: st => fn(st.progress), onRefresh: st => fn(st.progress) });
+type Seam = { kind: string; sec: HTMLElement; prev: HTMLElement | null; st: ScrollTrigger; kids: HTMLElement[]; title: HTMLElement | null; h: number };
+const seams: Seam[] = [];
+let measuring = false;
+// where the clear seam's edge is, for the 3D world: section id → the band of the screen it may draw in
+const clips = new Map<string, [number, number]>();
+/** the band of the viewport (top, bottom px) the 3D object of this section may draw in, or null for all of it */
+export const seamClip = (id: string) => clips.get(id) ?? null;
+
+const PROPS = ['transform', 'transformOrigin', 'translate', 'scale', 'clipPath', 'background', 'mixBlendMode', 'zIndex'] as const;
+function clear(el: HTMLElement) {
+  PROPS.forEach(p => { el.style[p] = ''; });
+  el.style.removeProperty('--veil');
+  el.classList.remove('seam-out');
 }
-/** a transform on a section isolates it, and its doodles would multiply onto nothing (white boxes): while it
- *  moves, the section itself multiplies onto the paper instead (ink on paper barely changes) */
-const blend = (el: HTMLElement, on: boolean) => { el.style.mixBlendMode = on ? 'multiply' : ''; };
-
-/** one fixed layer over the page that the cover-type seams draw on */
-function layer(cls: string, html = '') {
-  const el = document.createElement('div');
-  el.className = `seam-fx ${cls}`;
-  el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = html;
-  document.body.append(el);
-  return el;
-}
-
-const KITE = `<svg viewBox="0 0 240 240" class="seam-kite"><path d="M120 12L204 70L120 168L36 70Z" pathLength="1"/><path d="M120 12V168M36 70C78 58 162 58 204 70" pathLength="1"/><path d="M120 166C118 196 150 196 152 216C153 228 140 232 128 230" pathLength="1"/></svg>`;
 
 export function initSeams() {
+  const hold = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)').matches;
   document.querySelectorAll<HTMLElement>('[data-seam]').forEach(sec => {
-    const kind = sec.dataset.seam;
-    const prev = sec.previousElementSibling as HTMLElement | null;
-
-    if (kind === 'bend') {
-      const kids = [...sec.querySelectorAll<HTMLElement>(':scope > .wrap > *, :scope > .wrap')].slice(0, 6);
-      scrub(sec, 'top bottom', 'top 25%', p => {
-        const t = io(p);
-        sec.style.transformOrigin = '50% 0%';
-        sec.style.transform = p < 1 ? `perspective(1400px) translateY(${(1 - t) * 90}px) rotateX(${(1 - t) * 16}deg) skewY(${(1 - t) * 2}deg)` : '';
-        blend(sec, p < 1);
-        // the first blocks follow a beat behind, so the page reads as one sheet with things riding on it
-        kids.forEach((k, i) => { const q = io(span(p, 0.1 + i * 0.08, 0.7 + i * 0.05)); k.style.translate = q < 1 ? `0 ${(1 - q) * 40}px` : ''; });
-      });
-    }
-
-    if (kind === 'box') {
-      scrub(sec, 'top bottom', 'top 15%', p => {
-        const t = io(p), x = (1 - t) * 28, y = (1 - t) * 22, r = (1 - t) * 2.5;
-        sec.style.clipPath = p < 1 ? `inset(${y}% ${x}% 0% ${x}% round ${r}rem)` : '';
-      });
-    }
-
-    if (kind === 'scribble') {
-      // a zigzag of one huge pen stroke across the whole screen: drawn on, then rubbed out from where it began
-      const fx = layer('seam-scribble', `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M-12 4C30 0 70 10 112 6C70 22 30 14 -12 26C30 40 70 30 112 44C70 58 30 50 -12 64C30 76 70 70 112 82C70 96 30 90 -12 104"/></svg>`);
-      const path = fx.querySelector('path')!;
-      scrub(sec, 'top 92%', 'top 8%', p => {
-        const a = span(p, 0, 0.5), b = span(p, 0.5, 1);
-        fx.style.visibility = p > 0 && p < 1 ? 'visible' : 'hidden';
-        path.style.strokeDasharray = b > 0 ? `0 ${b} ${1 - b} 2` : `${a} 2`;
-      });
-    }
-
-    if (kind === 'stack' && prev) {
-      sec.classList.add('seam-sheet');
-      const tilt = sec.id === 'join' ? -1.5 : 0;
-      scrub(sec, 'top bottom', 'top 10%', p => {
-        const t = io(p);
-        prev.style.transformOrigin = '50% 100%';
-        prev.style.transform = p > 0 ? `translateY(${t * 6}%) scale(${1 - t * 0.08})` : '';
-        prev.style.opacity = p > 0 ? String(1 - t * 0.5) : '';
-        blend(prev, p > 0);
-        sec.style.transform = tilt && p < 1 ? `rotate(${(1 - t) * tilt}deg)` : '';
-      });
-    }
-
-    if (kind === 'diagonal') {
-      const title = sec.querySelector<HTMLElement>('h2');
-      scrub(sec, 'top bottom', 'top 20%', p => {
-        // the wiping edge runs across the screen (not the tall section): from the bottom left to the top right, the
-        // bottom of the screen leading its top by 40% of the width
-        const t = io(p), w = innerWidth, bot = (t * 1.4) * w, top = bot - 0.4 * w;
-        const r = sec.getBoundingClientRect(), y0 = -r.top, y1 = innerHeight - r.top;
-        sec.style.clipPath = p < 1 ? `polygon(0 0, ${top.toFixed(0)}px 0, ${top.toFixed(0)}px ${y0.toFixed(0)}px, ${bot.toFixed(0)}px ${y1.toFixed(0)}px, ${bot.toFixed(0)}px 100%, 0 100%)` : '';
-        if (title) title.style.filter = p < 1 ? `blur(${((1 - span(p, 0.3, 1)) * 14).toFixed(1)}px)` : '';
-      });
-    }
-
-    if (kind === 'sweep' && prev) {
-      const fx = layer('seam-sweep');
-      // only the last section dims: the arriving one stays at full strength (its 3D tin can't be dimmed with it)
-      scrub(sec, 'top bottom', 'top 20%', p => {
-        fx.style.visibility = p > 0 && p < 1 ? 'visible' : 'hidden';
-        fx.style.transform = `translateX(${(-110 + io(p) * 220).toFixed(2)}%)`;
-        // the dimming goes in steps, like a lamp turned down notch by notch (no soft gradient anywhere)
-        prev.style.opacity = p > 0 ? String(1 - steps(span(p, 0, 0.6), 5) * 0.75) : '';
-      });
-    }
-
-    if (kind === 'cover') {
-      const fx = layer('seam-cover', KITE);
-      const lines = [...fx.querySelectorAll<SVGPathElement>('path')];
-      scrub(sec, 'top 85%', 'top 5%', p => {
-        // up from the bottom (0–.35), the kite draws itself (.2–.6), up and away (.65–1)
-        const up = io(span(p, 0, 0.35)), off = io(span(p, 0.65, 1)), d = span(p, 0.2, 0.6);
-        fx.style.visibility = p > 0 && p < 1 ? 'visible' : 'hidden';
-        fx.style.transform = `translateY(${((1 - up) * 100 - off * 100).toFixed(2)}%)`;
-        lines.forEach(l => { l.style.strokeDasharray = `${d.toFixed(3)} 2`; }); // pathLength=1
-        fx.style.setProperty('--swing', `${(Math.sin(p * 18) * 8 * (1 - off)).toFixed(1)}deg`);
-      });
-    }
-
-    if (kind === 'kite') {
-      // the window is a diamond centred on the screen (not on the tall section), its edge drawn in red as it grows
-      const fx = layer('seam-kitewin', '<svg><path/></svg>');
-      const edge = fx.querySelector('path')!;
-      // it ends at the page's end, which comes before 'top 15%' when the footer is shorter than the screen
-      scrub(sec, 'top bottom', () => `top ${Math.max(15, 100 - (sec.offsetHeight / innerHeight) * 100 + 2).toFixed(0)}%`, p => {
-        const r = sec.getBoundingClientRect(), cx = innerWidth / 2, cy = innerHeight / 2 - r.top;
-        const k = io(p) * Math.max(innerWidth, innerHeight) * 1.25;
-        const pts = [[cx, cy - k], [cx + k, cy], [cx, cy + k], [cx - k, cy]];
-        sec.style.clipPath = p < 1 ? `polygon(${pts.map(([x, y]) => `${x.toFixed(0)}px ${y.toFixed(0)}px`).join(',')})` : '';
-        fx.style.visibility = p > 0 && p < 1 ? 'visible' : 'hidden';
-        edge.setAttribute('d', `M${pts.map(([x, y]) => `${x.toFixed(0)} ${(y + r.top).toFixed(0)}`).join('L')}Z`);
-      });
-    }
+    // the sheet it lands on: the section before it, skipping the scripts Astro puts after some sections (the footer
+    // follows <main>, so its sheet is main's last section)
+    const secs = [...document.querySelectorAll<HTMLElement>('main > section, body > footer')];
+    const prev = secs[secs.indexOf(sec) - 1] ?? null;
+    const s = {
+      kind: sec.dataset.seam!, sec, prev, h: sec.offsetHeight,
+      kids: [...sec.querySelectorAll<HTMLElement>(':scope > .wrap > *, :scope > .wrap')].slice(0, 6),
+      title: sec.querySelector<HTMLElement>('h2, h3'),
+    } as Seam;
+    // one screen: from the new section's top at the bottom of the screen to its top at the top (or, for a section
+    // shorter than the screen, the end of the page)
+    s.st = ScrollTrigger.create({
+      trigger: sec, start: 'top bottom',
+      end: () => (sec.offsetHeight < innerHeight ? 'bottom bottom' : 'top top'),
+      onUpdate: st => { if (!measuring) paint(s, st.progress, hold); },
+    });
+    seams.push(s);
 
     // the songket band, where a section has one, is woven in tile by tile (40px tiles), like a shuttle passing
     const band = sec.querySelector<HTMLElement>('[data-songket]');
@@ -143,7 +61,6 @@ export function initSeams() {
       clipPath: 'inset(0 0% 0 0)', duration: 1.1, ease: `steps(${Math.max(8, Math.ceil(band.offsetWidth / 40))})`,
       scrollTrigger: { trigger: band, start: 'top 92%', once: true },
     });
-
     // every seam ends the same way: the section's first block rises out of a mask
     const first = sec.querySelector<HTMLElement>('[data-seam-in]');
     if (first) gsap.from(first.children, {
@@ -151,4 +68,91 @@ export function initSeams() {
       scrollTrigger: { trigger: first, start: 'top 85%', once: true },
     });
   });
+
+  ScrollTrigger.addEventListener('refreshInit', () => {
+    measuring = true;
+    seams.forEach(s => { clear(s.sec); if (s.prev) clear(s.prev); s.kids.forEach(k => { k.style.translate = ''; }); if (s.title) s.title.style.filter = ''; });
+    clips.clear();
+  });
+  ScrollTrigger.addEventListener('refresh', () => {
+    measuring = false;
+    // in page order, so a section that is both arriving and leaving ends up with the leaving styles (it is the one
+    // being covered)
+    seams.forEach(s => { s.h = s.sec.offsetHeight; paint(s, s.st.progress, hold); });
+  });
+}
+
+function paint(s: Seam, p: number, hold: boolean) {
+  const { sec, prev, kind } = s;
+  const on = p > 0 && p < 1;
+  const vh = innerHeight, vw = innerWidth;
+  const dist = Math.max(1, s.st.end - s.st.start);
+  const top = vh - p * dist; // where the new section's top is on screen, before any of this
+  const t = io(p);
+  const isClear = kind === 'clear';
+  // box and diagonal pin the new section to the top of the screen while they play
+  const pin = hold && (kind === 'box' || kind === 'diagonal');
+
+  // ── the section arriving
+  sec.style.transform = sec.style.transformOrigin = sec.style.clipPath = sec.style.background = '';
+  if (on) {
+    if (!isClear) sec.style.background = 'var(--paper)'; // a sheet: it covers the one it lands on
+    const r = (1 - t) * 28;
+    if (kind === 'bend') {
+      // laid back about a hinge on the bottom edge of the screen; only the part above the hinge is shown (the rest
+      // would come toward the eye, and is off screen anyway)
+      const hinge = vh - top, a = (1 - t) * (hold ? 55 : 20);
+      sec.style.transformOrigin = `50% ${hinge.toFixed(1)}px`;
+      sec.style.transform = `perspective(1200px) rotateX(${a.toFixed(2)}deg)`;
+      sec.style.clipPath = `inset(0 0 ${Math.max(0, s.h - hinge).toFixed(1)}px 0 round ${r.toFixed(1)}px ${r.toFixed(1)}px 0 0)`;
+    }
+    if (kind === 'stack' || kind === 'clear') {
+      const tilt = sec.id === 'contact' ? -1.2 : 0;
+      if (tilt) sec.style.transform = `rotate(${((1 - t) * tilt).toFixed(3)}deg)`;
+      if (!isClear) sec.style.clipPath = `inset(0 round ${r.toFixed(1)}px ${r.toFixed(1)}px 0 0)`;
+    }
+    if (kind === 'box') {
+      if (pin) {
+        // a box in the middle of the screen, growing to fill it
+        sec.style.transform = `translateY(${(-top).toFixed(1)}px)`;
+        const x = (1 - t) * vw * 0.32, y = (1 - t) * vh * 0.36, b = s.h - vh + y;
+        sec.style.clipPath = `inset(${y.toFixed(1)}px ${x.toFixed(1)}px ${b.toFixed(1)}px ${x.toFixed(1)}px round ${(r * 1.2).toFixed(1)}px)`;
+      } else {
+        sec.style.clipPath = `inset(0 ${((1 - t) * 14).toFixed(2)}% 0 ${((1 - t) * 14).toFixed(2)}% round ${r.toFixed(1)}px)`;
+      }
+    }
+    if (kind === 'diagonal') {
+      // the edge runs from the bottom left of the screen to the top right, the bottom leading by 40% of the width;
+      // y0..y1 are the screen's rows in the section's own space
+      const bot = t * 1.4 * vw, tp = bot - 0.4 * vw, y0 = pin ? 0 : -top, y1 = y0 + vh;
+      if (pin) sec.style.transform = `translateY(${(-top).toFixed(1)}px)`;
+      sec.style.clipPath = `polygon(0 0, ${tp.toFixed(0)}px 0, ${tp.toFixed(0)}px ${y0.toFixed(0)}px, ${bot.toFixed(0)}px ${y1.toFixed(0)}px, ${bot.toFixed(0)}px ${s.h}px, 0 ${s.h}px)`;
+    }
+  }
+  // the first blocks follow a beat behind, so the page reads as one sheet with things riding on it
+  s.kids.forEach((k, i) => { const q = io(span(p, 0.15 + i * 0.07, 0.75 + i * 0.04)); k.style.translate = on && q < 1 ? `0 ${((1 - q) * 48).toFixed(1)}px` : ''; });
+  if (kind === 'diagonal' && s.title) s.title.style.filter = on ? `blur(${((1 - span(p, 0.3, 1)) * 14).toFixed(1)}px)` : '';
+
+  // ── the section being left: held still at the bottom of the screen, shrinking and darkening
+  if (!prev) return;
+  prev.style.translate = prev.style.scale = prev.style.transformOrigin = prev.style.clipPath = prev.style.mixBlendMode = prev.style.zIndex = '';
+  prev.style.removeProperty('--veil');
+  prev.classList.remove('seam-out');
+  clips.delete(prev.id); clips.delete(sec.id);
+  if (!on || !hold) return;
+  prev.classList.add('seam-out');
+  prev.style.zIndex = '0';
+  prev.style.translate = `0 ${(p * dist).toFixed(1)}px`;
+  // a held section is its own layer: its doodles multiply onto it, so it multiplies onto the paper
+  prev.style.mixBlendMode = 'multiply';
+  prev.style.setProperty('--veil', (t * 0.42).toFixed(3));
+  if (isClear) {
+    // cut the old section off above the rising edge (its bottom sits on the bottom of the screen)
+    prev.style.clipPath = `inset(0 0 ${(vh - top).toFixed(1)}px 0)`;
+    clips.set(prev.id, [0, top]);
+    clips.set(sec.id, [top, vh]);
+  } else {
+    prev.style.transformOrigin = '50% 100%';
+    prev.style.scale = (1 - t * 0.08).toFixed(4);
+  }
 }

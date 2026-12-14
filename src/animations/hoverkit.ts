@@ -4,12 +4,11 @@
 //   gasing  — a spinning top runs along the button's top edge, spinning, then wobbles on the corner
 //   plane   — a paper airmail plane loops over the link and docks nose-first on its arrow
 //   kite    — a little layang-layang climbs off the corner on its string and dances there
-//   tarik   — teh tarik: a cup above the corner pours a long stream into a glass
 // All sit above the control's top edge, never over its label. Fine pointers only; nothing under reduced motion.
 import { onTen } from './tempo';
 
 const NS = 'http://www.w3.org/2000/svg';
-export type Kind = 'gasing' | 'plane' | 'kite' | 'tarik';
+export type Kind = 'gasing' | 'plane' | 'kite';
 const ink = 'var(--ink)', red = 'var(--red)', paper = 'var(--paper)';
 
 type Box = { l: number; t: number; r: number; b: number; w: number; h: number };
@@ -60,28 +59,10 @@ const kite: Draw = (f, b, s) => {
   </g>`;
 };
 
-const tarik: Draw = (f, b, s) => {
-  // the cup rises over the right end and tips; the stream arcs down to a glass on the left of the top edge, its dashes
-  // running a step each frame. The pour grows for 5 frames, then keeps pulling.
-  const up = Math.min(1, f / 4), cx = b.r - 10, cy = b.t - 26 * up - 6, gx = b.r - b.w * 0.45, gy = b.t - 2;
-  const pour = Math.min(1, Math.max(0, (f - 3) / 5));
-  const sx = cx - 9, sy = cy - 2, mx = (sx + gx) / 2, my = Math.min(sy, gy) - 18;
-  return `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${(-48 * up).toFixed(0)}) scale(${(1.25 * s).toFixed(2)})">
-      <path d="M-8 -8H8L6 8H-6Z" fill="${paper}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>
-      <path d="M8 -4C13 -4 13 4 7 4" fill="none" stroke="${ink}" stroke-width="1.4"/>
-      <path d="M-7 -2H7" stroke="${red}" stroke-width="2"/>
-    </g>
-    ${pour && s >= 1 ? `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${gx.toFixed(1)} ${(gy - 12).toFixed(1)}" fill="none" stroke="${red}" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="7 5" stroke-dashoffset="${-f * 4}" pathLength="${(60 / pour).toFixed(0)}"/>` : ''}
-    <g transform="translate(${gx.toFixed(1)} ${gy.toFixed(1)}) scale(${(1.25 * up * s).toFixed(2)})">
-      <path d="M-7 -14H7L5 0H-5Z" fill="${paper}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>
-      <path d="M-6 ${(-6 - pour * 6).toFixed(1)}H6" stroke="${red}" stroke-width="2"/>
-    </g>`;
-};
-
-export const KINDS: Record<Kind, Draw> = { gasing, plane, kite, tarik };
+export const KINDS: Record<Kind, Draw> = { gasing, plane, kite };
 // which companion a control gets, picked in a hover lab (a fifth, a bouncing ketupat, read as a lattice at this size
 // and was dropped); data-hover on an element overrides
-const KIND_OF: [string, Kind][] = [['.shout', 'gasing'], ['.news__go', 'plane'], ['.btn', 'tarik'], ['.arrow', 'plane'], ['.link', 'kite']];
+const KIND_OF: [string, Kind][] = [['.shout', 'gasing'], ['.news__go', 'plane'], ['.btn', 'kite'], ['.arrow', 'plane'], ['.link', 'kite']];
 const POP = [0.35, 0.8, 1.15, 1], GONE = [0.75, 0.4, 0];
 
 export function initHoverKit() {
