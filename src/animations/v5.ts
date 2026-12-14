@@ -83,7 +83,24 @@ export function initV5() {
   });
 
   initLogoKite();
+  initRoll();
   if (finePointer()) initDirectional();
+}
+
+/** Every pill button and arrow link gets the same label rollover (global.css .roll): its words are copied once,
+ *  the copy waits below, and on hover the label rolls up and away as the copy rolls into its place. */
+function initRoll() {
+  document.querySelectorAll<HTMLElement>('.btn, .arrow').forEach(b => {
+    const label = [...b.childNodes].find(n => n.textContent!.trim() && (n.nodeType === Node.TEXT_NODE || (n instanceof HTMLSpanElement && !n.classList.contains('sr-only'))));
+    if (!label) return;
+    const roll = document.createElement('span');
+    roll.className = 'roll';
+    const a = document.createElement('span'), copy = document.createElement('span');
+    a.textContent = copy.textContent = label.textContent!.trim();
+    copy.setAttribute('aria-hidden', 'true');
+    roll.append(a, copy);
+    label.replaceWith(roll);
+  });
 }
 
 /** The hero arrives after the preloader: the name springs up letter by letter, the rest follows down the column. */

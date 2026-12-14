@@ -48,6 +48,8 @@ const v1 = new Vector3(), v2 = new Vector3(), s1 = new Vector3(), s2 = new Vecto
 /** One object: its parts as meshes in one group, and the maths to seat, land and blend them. */
 export class Thing {
   group = new Group();
+  /** the band of the viewport (top, bottom px) it may draw in while a seam cuts across it, or null (seams.ts) */
+  clip: [number, number] | null = null;
   parts: Record<string, Part> = {};
   centre: Vector3;
   view: Matrix4;
@@ -180,7 +182,21 @@ export function createWorld() {
       if (r === true) moved = true;
     });
     if (!moved || (!any && !drawn)) return;
-    renderer.render(scene, camera);
+    if (!things.some(t => t.group.visible && t.clip)) renderer.render(scene, camera);
+    else {
+      // a seam cuts across the screen: each object draws only in its own band, one pass each
+      const vis = things.map(t => t.group.visible);
+      renderer.autoClear = false; renderer.clear(); renderer.setScissorTest(true);
+      things.forEach((t, i) => {
+        if (!vis[i]) return;
+        things.forEach((o, k) => { o.group.visible = k === i; });
+        const [a, b] = t.clip ?? [0, H];
+        renderer.setScissor(0, H - b, W, Math.max(0, b - a));
+        renderer.render(scene, camera);
+      });
+      things.forEach((o, k) => { o.group.visible = vis[k]; });
+      renderer.setScissorTest(false); renderer.autoClear = true;
+    }
     drawn = any; dirty = false;
   }
 

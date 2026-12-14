@@ -8,7 +8,7 @@ import c from '../../content.json';
 const f = c.flagship_event;
 const [tCta, vCta, sCta] = f.ctas;
 ---
-<section class="programme section" id="programme" data-seam="cover" aria-labelledby="programme-t">
+<section class="programme section" id="programme" data-seam="box" aria-labelledby="programme-t">
   <Songket class="seam-band" />
   <div class="wrap grid prog">
     <h3 id="programme-t" class="prog__t" data-chars>Programme</h3>
@@ -48,7 +48,7 @@ const [tCta, vCta, sCta] = f.ctas;
         })}
       </ul>
       <p class="tix__sum"><span class="label">Estimated total</span><output class="tix__total" data-total>£16</output></p>
-      <a class="btn tix__go" href={tCta.href} data-dialog="dlg-tickets">{tCta.label}</a>
+      <a class="btn tix__go" href={tCta.href} data-dialog="dlg-tickets">{tCta.label} <Icon name="arrow-right" class="arrow__i" /></a>
       <p class="tix__note">A demo: nothing is booked or paid.</p>
     </div>
 
@@ -121,10 +121,12 @@ const [tCta, vCta, sCta] = f.ctas;
   .tix__go:is(:hover, :focus-visible) { outline: 1px solid var(--pencil); outline-offset: -1px; }
   .tix__note { font: 450 .75rem / 1.4 var(--sans); color: #B7BBCB; }
 
-  .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
+  .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3) var(--s-5); }
+  /* the stall link is the Volunteer button's partner: the same type size, its baseline on the button's */
+  #stalls .link { font-size: clamp(1.15rem, 1rem + .45vw, 1.4rem); margin-bottom: 1.05em; }
   /* the Volunteer button and what points at it */
   .shout-at { position: relative; padding: 3.6rem 0 0 6.4rem; margin-right: 2.6rem; }
-  .shout { font-size: var(--t-1); padding: 1em 1.6em .95em; gap: .6em; transition: rotate .45s cubic-bezier(.34, 1.56, .64, 1), scale .45s cubic-bezier(.34, 1.56, .64, 1); }
+  .shout { font-size: clamp(1.15rem, 1rem + .45vw, 1.4rem); padding: 1.05em 1.5em 1em; gap: .6em; transition: rotate .45s cubic-bezier(.34, 1.56, .64, 1), scale .45s cubic-bezier(.34, 1.56, .64, 1); }
   /* its ink comes in from the arrows' side, with a spring that runs past and settles */
   .shout::before { left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; translate: none; border-radius: inherit; scale: 0 1; transform-origin: 0 50%; transition: scale .55s cubic-bezier(.34, 1.56, .64, 1); }
   .shout:hover::before, .shout:focus-visible::before { scale: 1 1; }
@@ -140,11 +142,10 @@ const [tCta, vCta, sCta] = f.ctas;
     .shout-at:is(:hover, :focus-within) .shout__ar--t { animation: jab-y .5s steps(5) infinite .1s; }
     .shout-at:is(:hover, :focus-within) .shout__bang { animation: bang .4s steps(4) infinite; }
     .shout-at:is(:hover, :focus-within) .shout__bang--2 { animation-delay: .2s; }
-    .shout:is(:hover, :focus-visible) .arrow__i { animation: arrow-through .55s cubic-bezier(.5, 0, .2, 1) both; }
   }
   @media (max-width: 599px) {
     .shout-at { padding: 3rem 0 0 3.4rem; margin-right: 0; }
-    .shout { font-size: var(--t-0); }
+    .shout, #stalls .link { font-size: var(--t-0); }
     .shout__ar--l { width: 3.2rem; bottom: .5rem; }
     .shout__ar--t { left: 2rem; width: 2.4rem; }
     .shout__bang { right: -.2rem; top: .2rem; }

@@ -1,13 +1,13 @@
-// The hero's kite: a small layang-layang (the logo's diamond) flying a tilted loop round RANTAU, on twos at 10 fps
-// like stop-motion. The loop has depth: on its far half the kite is drawn in a layer behind the letters, smaller,
-// showing the plain back of its sail; on its near half it comes round in front, bigger, face on. So it visibly passes
-// behind the word and back out in front of it. Its tail swings and it banks into the turns each frame.
+// The hero's kite: a small layang-layang (the logo's diamond) flying a tilted loop round RANTAU, all the time, at the
+// screen's own frame rate. The loop has depth: on its far half the kite is drawn in a layer behind the letters,
+// smaller, showing the plain back of its sail; on its near half it comes round in front, bigger, face on. It banks
+// into the turns and its tail swings. Nothing here listens to the pointer.
 // Waits for the intro; stops off screen. Reduced motion: one still kite at the top right, in front.
-import { onTen } from './tempo';
+import { gsap } from './scroll';
 import { onScreen, reduceMotion } from '../utils/motion';
 
 const NS = 'http://www.w3.org/2000/svg';
-const LAP = 56; // frames per lap: 5.6 s round the word
+const LAP = 7; // seconds per lap round the word
 
 // drawn in a 100 × 190 box, the spars crossing at (50, 42)
 const face = `
@@ -30,50 +30,57 @@ export function initHeroKite() {
   const word = title?.querySelector<HTMLElement>('[data-hero-word]');
   if (!title || !word) return;
 
-  const layer = (cls: string) => {
+  // two layers, each holding the kite drawn once: the face in front, the back behind; only the transform and the
+  // tail change per frame
+  const layer = (cls: string, art: string) => {
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', `hk ${cls}`);
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('focusable', 'false');
     const g = document.createElementNS(NS, 'g');
+    g.innerHTML = `${art}<g data-tail></g>`;
     svg.append(g);
-    return { svg, g };
+    return { svg, g, tail: g.querySelector('[data-tail]')! };
   };
-  const behind = layer('hk--back'), front = layer('hk--front');
+  const behind = layer('hk--back', back), front = layer('hk--front', face);
   title.prepend(behind.svg);
   title.append(front.svg);
 
-  let frame = 0, theta = -Math.PI * 0.15;
-  const draw = () => {
+  // the loop is measured once per layout, not every frame
+  let box = { cx: 0, cy: 0, rx: 0, ry: 0, h: 0 };
+  const measure = () => {
     const r = word.getBoundingClientRect(), t = title.getBoundingClientRect();
-    // the loop, in the title's own coordinates, a little wider than the word and tipped like a ring seen from above
-    const cx = r.left - t.left + r.width / 2, cy = r.top - t.top + r.height * 0.46;
-    const rx = r.width * 0.56, ry = r.height * 0.42, tip = -0.18;
-    const ox = Math.cos(theta) * rx, oy = Math.sin(theta) * ry;
-    const x = cx + ox * Math.cos(tip) - oy * Math.sin(tip), y = cy + ox * Math.sin(tip) + oy * Math.cos(tip);
+    box = { cx: r.left - t.left + r.width / 2, cy: r.top - t.top + r.height * 0.46, rx: r.width * 0.56, ry: r.height * 0.42, h: r.height };
+  };
+  const tip = -0.18, still = LAP * 0.21;
+  let running = false, t0 = 0, held = still;
+  const draw = (time: number) => {
+    const theta = -Math.PI * 0.15 + (time / LAP) * Math.PI * 2;
+    const ox = Math.cos(theta) * box.rx, oy = Math.sin(theta) * box.ry;
+    const x = box.cx + ox * Math.cos(tip) - oy * Math.sin(tip), y = box.cy + ox * Math.sin(tip) + oy * Math.cos(tip);
     const near = Math.sin(theta); // +1 nearest the viewer, -1 furthest behind the letters
-    const size = r.height * (0.16 + 0.24 * (near + 1) / 2) / 100; // px per drawing unit
-    // banking into the turn: it leans the way it is heading, with a jitter like a hand-held frame
-    const jit = Math.sin(frame * 12.9898) * 3;
-    const bank = -Math.cos(theta) * 24 + jit;
-    const swing = Math.sin(frame * 0.9) * 9;
+    const size = box.h * (0.16 + 0.24 * (near + 1) / 2) / 100; // px per drawing unit
+    const bank = -Math.cos(theta) * 22 + Math.sin(time * 2.3) * 3; // leans the way it heads, with a little flutter
     const on = near >= 0 ? front : behind, off = near >= 0 ? behind : front;
-    off.g.innerHTML = '';
-    on.g.innerHTML = (near >= 0 ? face : back) + tail(swing);
-    on.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${bank.toFixed(1)}) scale(${size.toFixed(3)}) translate(-50 -42)`);
+    off.g.style.display = 'none';
+    on.g.style.display = '';
+    on.tail.innerHTML = tail(Math.sin(time * 5.5) * 9);
+    on.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${bank.toFixed(2)}) scale(${size.toFixed(4)}) translate(-50 -42)`);
   };
+  measure();
+  addEventListener('resize', () => { measure(); if (!running) draw(still); });
+  document.fonts?.ready.then(measure);
 
-  if (reduceMotion()) { theta = Math.PI * 0.32; draw(); return; }
+  if (reduceMotion()) { draw(still); return; }
 
-  let stop: (() => void) | null = null;
-  const step = () => { frame++; theta += (Math.PI * 2) / LAP; draw(); };
+  const tick = (time: number) => draw(held + time - t0);
   const run = (on: boolean) => {
-    if (on && !stop) { draw(); stop = onTen(step); }
-    if (!on && stop) { stop(); stop = null; }
+    if (on && !running) { running = true; t0 = gsap.ticker.time; gsap.ticker.add(tick); }
+    if (!on && running) { running = false; held += gsap.ticker.time - t0; gsap.ticker.remove(tick); }
   };
-  const go = () => onScreen(title, run, '80px 0px');
-  // the intro lands its RANTAU on this one: the kite only takes off once it has
-  if (document.documentElement.classList.contains('has-preload')) document.addEventListener('rantau:intro-done', () => setTimeout(go, 500), { once: true });
+  draw(still);
+  const go = () => { measure(); onScreen(title, run, '80px 0px'); };
+  // it takes off once the intro has gone
+  if (document.documentElement.classList.contains('has-preload')) document.addEventListener('rantau:intro-done', () => setTimeout(go, 300), { once: true });
   else go();
-  addEventListener('resize', () => { if (!stop) draw(); });
 }

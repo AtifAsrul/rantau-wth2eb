@@ -122,16 +122,22 @@ const groups = [
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
-  // 2. Every link closes the drawer, then scrolls to its place (through Lenis), and committee names open their page.
+  // 2. Every link goes straight to its place as a page transition: the open menu is the old page in the transition's
+  //    photograph, and at the moment the page jumps the drawer is put away at once (html.menu-snap hides it while
+  //    its own close plays out unseen). Committee names then open their page. mailto links are left alone.
+  const html = document.documentElement;
   root.querySelectorAll<HTMLAnchorElement>('[data-menu-link]').forEach(a => a.addEventListener('click', e => {
-    e.preventDefault();
     const href = a.getAttribute('href')!;
-    api?.close();
-    setTimeout(() => {
+    if (!href.startsWith('#')) return;
+    e.preventDefault();
+    scrollToTarget(href, () => {
+      html.classList.add('menu-snap');
+      api?.close();
       getLenis()?.start(); // the close timeline restarts Lenis only when it ends (~0.5 s); a stopped Lenis ignores scrollTo
-      scrollToTarget(href);
-      document.querySelector<HTMLElement>(href)?.dispatchEvent(new CustomEvent('menu:arrive', { bubbles: true }));
-    }, 260);
+      setTimeout(() => html.classList.remove('menu-snap'), 1300);
+      // after the transition has landed (committee.ts opens the member's page 0.7 s after this)
+      setTimeout(() => document.querySelector<HTMLElement>(href)?.dispatchEvent(new CustomEvent('menu:arrive', { bubbles: true })), 400);
+    });
   }));
 
   // 3. aria-current on the section you're reading
@@ -157,9 +163,12 @@ const groups = [
   .mldm_toggle[aria-expanded="true"] .mldm_toggle_icon--hand .mt-close { opacity: 1; rotate: 0deg; scale: 1; }
   .mldm_toggle { position: relative; inset: auto; z-index: 60; color: var(--ink); font: 500 var(--t-s) var(--sans); }
   .mldm_overlay { z-index: 50; }
+  .menu-snap .mldm_overlay { visibility: hidden; }
   /* the page is put away behind a solid sheet while the menu is open: nothing of the hero shows round the panels */
   .mldm_scrim { background-color: var(--paper-2); }
   @media (min-width: 768px) {
+    /* the toggle now sits on the left, over the panel's top corner: the panel's content starts below it */
+    .mldm_panel_inner { padding-top: calc(var(--bar) + 1.5rem); }
     .mldm_panel_primary { width: min(46vw, 40rem); }
     .mldm_panel_secondary { left: calc(1rem + min(46vw, 40rem) + .5rem); width: min(30vw, 24rem); }
   }

@@ -16,7 +16,7 @@ import { initCommittee } from './committee';
 import { initKiteLine } from './kiteline';
 import { initCrowd } from './crowd';
 import { initV5, heroIn } from './v5';
-import { initKite } from './kite';
+import { initJump } from './jump';
 import { initHeroKite } from './herokite';
 import { initSeams } from './seams';
 import { initBloom } from './bloom';
@@ -52,7 +52,7 @@ if (reduceMotion()) {
   initDoodles();
   initProximity();
   initV5();
-  initKite();
+  initJump();
   initHeroKite();
   initSeams();
   initBoard();

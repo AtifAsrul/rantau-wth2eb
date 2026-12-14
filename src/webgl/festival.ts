@@ -4,6 +4,7 @@
 // caption slams in beside it (animations/festival.ts); then everything settles and the field steps left for the
 // zone list, where pointing at a zone lights it again. All of it is scroll position, so scrolling back rewinds it.
 import { ScrollTrigger } from '../animations/scroll';
+import { seamClip } from '../animations/seams';
 import { Euler, Matrix4, Vector3 } from 'three';
 import { boxOf, inOut, near, onScreen, span, type Act, type Thing } from './world';
 import { FT, stopAt } from '../utils/festtime';
@@ -28,6 +29,7 @@ export function festival(thing: Thing): Act {
     if (!seen()) return false;
     const sb = boxOf(slot);
     if (!onScreen(sb)) return false;
+    thing.clip = seamClip('festival');
     const p = main.progress;
     const { zone, k } = stopAt(p);
     const lift = inOut(span(p, FT.lift[0], FT.lift[1])) * (1 - inOut(span(p, FT.settle[0], FT.settle[1])));
