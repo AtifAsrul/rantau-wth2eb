@@ -38,3 +38,9 @@ The posters disagree on several other dates and describe judging in two levels o
 - [Instagram information pack](https://www.instagram.com/p/Df9iaWVEekk/?img_index=1)
 
 Both links were retained from the user-supplied briefing. Automated reading was unsuccessful on 4 December 2026, so current form fields, post contents, and any later updates remain unverified. No form was submitted and no account-follow action was performed.
+
+## Credits
+
+- Icons: [Streamline](https://streamlinehq.com) Freehand set, CC BY 4.0.
+- Footer crowd walk adapted from Skiper UI (skiper39 CrowdCanvas).
+- Type: Instrument Serif and Instrument Sans.

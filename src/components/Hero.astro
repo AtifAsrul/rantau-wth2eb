@@ -1,15 +1,13 @@
 ---
-// The hero, from Shane's sketch: RANTAU across the middle, a hand-drawn hill along the bottom with a path climbing from
-// the bottom-left, and the kite (Kite.astro, fixed) that rises off that path, arcs over the word with its string round
-// the U, then follows the reader down the page (animations/kite.ts). The title is painted from the first frame (LCP).
+// The hero, from Shane's sketch: RANTAU across the middle, with a kite flying round the letters
+// (animations/herokite.ts). The title is painted from the first frame (LCP).
 import Icon from './Icon.astro';
-import Kite from './Kite.astro';
 import c from '../../content.json';
 const a = c.about;
 ---
 <section class="hero" id="top" aria-labelledby="hero-t">
   <div class="wrap hero__in">
-    <p class="hero__eyebrow ui" data-hero-in>{a.full_name}<span class="pencil"> · since {a.founded}</span></p>
+    <p class="hero__eyebrow ui" data-hero-in>{a.full_name}<span class="pencil">, Since {a.founded}</span></p>
     <h1 id="hero-t" class="hero__title" aria-label="Rantau UK" data-proximity data-hero-title>
       <span class="hero__word" data-prox-word data-hero-word>RANTAU</span>
       <span class="hero__uk ui" data-hero-in>UK</span>
@@ -21,25 +19,20 @@ const a = c.about;
     </div>
   </div>
 
-  <!-- the ground: a hill drawn by hand, and the path the kite was carried up -->
-  <svg class="hero__land" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <path class="hero__hill" pathLength="1" d="M-10 214C180 206 330 190 520 176S860 150 1040 140 1330 116 1450 108" />
-    <path class="hero__trail" d="M70 258C92 232 104 214 126 202S150 170 176 156 214 128 240 104" data-kite-anchor />
-  </svg>
-  <Kite />
 </section>
 
 <style>
   .hero { position: relative; min-height: calc(100svh - var(--bar) - 2rem); display: grid; align-items: center; padding-block: var(--s-6) clamp(7rem, 16vw, 12rem); overflow: clip; }
   .hero__in { display: grid; justify-items: center; text-align: center; gap: var(--s-3); }
-  .hero__title { position: relative; display: flex; align-items: flex-start; margin: 0; color: var(--ink); }
+  .hero__title { position: relative; isolation: isolate; display: flex; align-items: flex-start; margin: 0; color: var(--ink); }
+  /* the kite's two layers (animations/herokite.ts): one under the letters for the far side of its loop, one over */
+  .hero__title :global(.hk) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .hero__title :global(.hk--back) { z-index: -1; }
+  .hero__title :global(.hk--front) { z-index: 2; }
   .hero__word { display: block; font-size: clamp(5.5rem, 21vw, 21rem); line-height: .8; letter-spacing: -.03em; }
   .hero__uk { margin: .6em 0 0 .5em; font-size: var(--t-0); letter-spacing: .02em; color: var(--red); }
   .hero__tag { font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem); line-height: 1.05; letter-spacing: -.01em; max-width: none; }
   .hero__ctas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-2) var(--s-4); margin-top: var(--s-2); }
-  .hero__land { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(6rem, 18vw, 16rem); pointer-events: none; overflow: visible; }
-  .hero__land path { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-  .hero__trail { stroke-dasharray: 5 7; }
   @media (max-width: 767px) {
     .hero { min-height: calc(100svh - var(--bar) - 2rem); }
     .hero__uk { margin-left: .3em; }

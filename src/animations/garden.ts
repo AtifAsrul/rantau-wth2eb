@@ -294,13 +294,31 @@ export function initGarden(input: HTMLInputElement, stage: HTMLElement): () => v
       svg.classList.remove('is-focus');
       const box = word.getBBox();
       const cx = W / 2, cy = baseY - fs * 0.45;
-      const env = envelope(svg, Math.min(W * 0.42, 240));
-      const flap = env.lastElementChild!;
-      gsap.set(env, { x: cx, y: cy });
+      const ew = Math.min(W * 0.42, 240), eh = ew * 0.62;
+      // 1. a ruled letter sheet slides in under the word, three panels tall, so it can fold in three
+      const sheet = letterSheet(svg, Math.min(W * 0.5, 300), Math.max(fs * 2.6, eh * 1.6));
+      const top = sheet.querySelector('[data-panel="0"]')!, bot = sheet.querySelector('[data-panel="2"]')!;
+      svg.insertBefore(sheet, svg.firstChild); // under the word: the word is written on it
+      gsap.set(sheet, { x: cx, y: cy });
+      // 2. the envelope, its flap, the wax seal and the postmark (stamped later)
+      const env = envelope(svg, ew);
+      const flap = env.querySelector<SVGElement>('[data-flap]')!;
+      const seal = waxSeal(env, eh), spread = seal.querySelector<SVGElement>('[data-spread]')!;
+      const mark = postmark(env, ew, eh);
+      const trail = make('path', { class: 'g-line', 'stroke-width': 1.6, 'stroke-dasharray': '2 7', opacity: 0.55, d: '' }, svg) as SVGPathElement;
+      gsap.set(env, { x: cx, y: cy + eh * 0.15, opacity: 0 });
+      gsap.set([seal, mark], { opacity: 0 });
+      // the flight: a kite's arc up and away to the right, swaying once on the way
+      const fly = { t: 0 };
+      const at = (t: number) => {
+        const x = cx + t * W * 0.95, y = cy - Math.sin(t * Math.PI * 0.62) * H * 1.25 + Math.sin(t * Math.PI * 3) * 24 * (1 - t);
+        return [x, y];
+      };
+      const pts: string[] = [];
       return new Promise<void>(done => {
         gsap.timeline({
           onComplete() {
-            env.remove();
+            env.remove(); sheet.remove(); trail.remove();
             gsap.set(word, { clearProps: 'all' });
             sending = false;
             clear();
@@ -308,12 +326,39 @@ export function initGarden(input: HTMLInputElement, stage: HTMLElement): () => v
             done();
           },
         })
-          .from(env, { scale: 0.6, opacity: 0, duration: 0.35, ease: 'back.out(1.6)', transformOrigin: '50% 50%' })
-          .to(word, { scale: 0.18, opacity: 0, y: cy - (box.y + box.height / 2), duration: 0.5, ease: 'power2.in', transformOrigin: '50% 50%' }, 0.05)
-          .fromTo(flap, { scaleY: -1 }, { scaleY: 1, duration: 0.32, ease: 'power2.inOut', transformOrigin: '50% 0%' }, 0.5)
-          .to(env, { y: cy - 14, rotation: -5, duration: 0.28, ease: 'power2.out' }, 0.85)
-          .to(env, { x: cx + W * 0.85, y: cy - H * 1.5, rotation: 16, scale: 0.5, duration: 0.8, ease: 'power2.in' }, 1.1)
-          .to(env, { opacity: 0, duration: 0.25 }, 1.65);
+          // the word settles onto the sheet
+          .from(sheet, { y: cy + 40, opacity: 0, duration: 0.35, ease: 'power3.out' })
+          .to(word, { scale: 0.42, y: cy - (box.y + box.height / 2), duration: 0.45, ease: 'power2.inOut', transformOrigin: '50% 50%' }, 0.05)
+          // folded in three: the top comes down over it, the bottom comes up, the word goes inside
+          .to(top, { scaleY: -1, duration: 0.34, ease: 'power2.inOut', transformOrigin: '50% 100%' }, 0.5)
+          .to(word, { opacity: 0, duration: 0.12 }, 0.62)
+          .to(bot, { scaleY: -1, duration: 0.34, ease: 'power2.inOut', transformOrigin: '50% 0%' }, 0.82)
+          // into the envelope, and the flap shuts
+          .to(env, { opacity: 1, y: cy, duration: 0.25, ease: 'power2.out' }, 1.12)
+          .to(sheet, { y: cy + eh * 0.1, scale: 0.8, opacity: 0, duration: 0.3, ease: 'power2.in' }, 1.25)
+          .fromTo(flap, { scaleY: -1 }, { scaleY: 1, duration: 0.32, ease: 'power2.inOut', transformOrigin: '50% 0%' }, 1.5)
+          // the wax seal pressed on the flap's point: it lands too big, squashes, and its red spreads a little
+          .fromTo(seal, { opacity: 0, scale: 1.9, rotation: -24 }, { opacity: 1, scale: 0.86, rotation: 0, duration: 0.2, ease: 'power3.in', transformOrigin: '50% 50%' }, 1.85)
+          .to(seal, { scale: 1, duration: 0.35, ease: 'back.out(3)' }, 2.05)
+          .fromTo(spread, { scale: 0.9, opacity: 0.6 }, { scale: 1.7, opacity: 0, duration: 0.5, ease: 'power2.out', transformOrigin: '50% 50%' }, 2.05)
+          .to(env, { y: cy + 3, duration: 0.08, yoyo: true, repeat: 1 }, 2.05)
+          // the postmark, stamped on twos: it thumps on in three frames, a hand stamp
+          .to(mark, { opacity: 1, duration: 0.3, ease: 'steps(3)' }, 2.35)
+          .fromTo(mark, { scale: 1.3 }, { scale: 1, duration: 0.3, ease: 'steps(3)', transformOrigin: '50% 50%' }, 2.35)
+          .to(env, { scale: 0.97, duration: 0.1, yoyo: true, repeat: 1, transformOrigin: '50% 50%' }, 2.45)
+          // lift, and away like a kite: an arc up and off to the right, leaving an airmail trail behind it
+          .to(env, { y: cy - 14, rotation: -5, duration: 0.25, ease: 'power2.out' }, 2.75)
+          .to(fly, {
+            t: 1, duration: 1.1, ease: 'power2.in',
+            onUpdate() {
+              const [x, y] = at(fly.t), [x2, y2] = at(Math.min(1, fly.t + 0.02));
+              gsap.set(env, { x, y: y - 14, rotation: -5 + Math.atan2(y2 - y, x2 - x) * 40 / Math.PI + 10, scale: 1 - fly.t * 0.55 });
+              pts.push(`${x.toFixed(1)} ${(y - 14 + eh * 0.4).toFixed(1)}`);
+              trail.setAttribute('d', `M${pts.join('L')}`);
+            },
+          }, 3.0)
+          .to(env, { opacity: 0, duration: 0.25 }, 3.85)
+          .to(trail, { opacity: 0, duration: 0.5 }, 3.8);
       });
     },
   });
@@ -346,7 +391,41 @@ function envelope(svg: SVGSVGElement, w: number) {
     <rect class="g-red" x="${w / 2 - 40}" y="${-h / 2 + 16}" width="22" height="27" rx="1"/>
     <circle class="g-paper" cx="${w / 2 - 29}" cy="${-h / 2 + 29.5}" r="5"/>
     <path class="g-line" stroke-width="1.3" opacity=".7" d="M${-w * 0.22} ${h * 0.12}h${w * 0.3}M${-w * 0.22} ${h * 0.24}h${w * 0.22}"/>
-    <path class="g-paper" stroke="var(--navy,#0B1033)" stroke-width="1.4" stroke-linejoin="round" d="M${-w / 2} ${-h / 2}L0 ${h * 0.14}L${w / 2} ${-h / 2}Z"/>`;
+    <path class="g-paper" stroke="var(--navy,#0B1033)" stroke-width="1.4" stroke-linejoin="round" data-flap d="M${-w / 2} ${-h / 2}L0 ${h * 0.14}L${w / 2} ${-h / 2}Z"/>`;
+  return g;
+}
+
+/** A letter sheet centred on 0,0 in three panels (top, middle, bottom) with ruled lines, to be folded in three. */
+function letterSheet(svg: SVGSVGElement, w: number, h: number) {
+  const g = make('g', {}, svg), p = h / 3;
+  g.innerHTML = [1, 0, 2].map(i => `<g data-panel="${i}">
+    <rect class="g-paper" x="${-w / 2}" y="${-h / 2 + i * p}" width="${w}" height="${p}"/>
+    <path class="g-line" stroke-width="1" opacity=".22" d="M${-w / 2 + 14} ${-h / 2 + i * p + p * 0.35}h${w - 28}M${-w / 2 + 14} ${-h / 2 + i * p + p * 0.7}h${w - 28}"/>
+    <rect class="g-line" x="${-w / 2}" y="${-h / 2 + i * p}" width="${w}" height="${p}" stroke-width="1.2"/></g>`).join('');
+  return g; // the middle panel stays put and is drawn first, so the two folds land over it
+}
+
+/** A red wax seal with a bunga raya pressed into it, on the flap's point; its spread ring is [data-spread]. */
+function waxSeal(env: SVGGElement, h: number) {
+  const r = Math.max(12, h * 0.14), g = make('g', { transform: `translate(0 ${(h * 0.14).toFixed(1)})` }, env), s = make('g', {}, g);
+  const petals = Array.from({ length: 5 }, (_, i) => `<ellipse class="g-eye" rx="${(r * 0.2).toFixed(1)}" ry="${(r * 0.34).toFixed(1)}" cy="${(-r * 0.36).toFixed(1)}" transform="rotate(${i * 72})" opacity=".55"/>`).join('');
+  s.innerHTML = `<circle class="g-red" r="${(r * 1.05).toFixed(1)}" opacity=".5" data-spread/>
+    <path class="g-red" d="M${-r} 0C${-r} ${-r * 1.1} ${r * 0.2} ${-r * 1.15} ${r * 0.95} ${-r * 0.4}S${r * 0.9} ${r * 1.05} 0 ${r * 1.02}S${-r * 1.08} ${r * 0.5} ${-r} 0Z"/>
+    <circle class="g-line" r="${(r * 0.72).toFixed(1)}" stroke-width="1" opacity=".35"/>${petals}<circle class="g-paper" r="${(r * 0.12).toFixed(1)}" opacity=".7"/>`;
+  return s;
+}
+
+/** A round postmark over the stamp: two rings, LONDON and KUALA LUMPUR round the edge, today's date across,
+ *  and wavy cancellation lines running off to the left. */
+function postmark(env: SVGGElement, w: number, h: number) {
+  const r = Math.max(16, h * 0.2), id = `garden-pm-${envelopes}`;
+  const date = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' }).toUpperCase();
+  const g = make('g', { transform: `translate(${(w / 2 - 44).toFixed(1)} ${(-h / 2 + 30).toFixed(1)}) rotate(-12)` }, env);
+  const waves = [-0.35, 0, 0.35].map(k => `<path class="g-line" stroke-width="1.3" d="M${(-r * 1.1).toFixed(1)} ${(k * r).toFixed(1)}c-8 -5 -14 5 -22 0s-14 5 -22 0 -14 5 -22 0"/>`).join('');
+  g.innerHTML = `<defs><path id="${id}" d="M${-r * 0.78} 0A${r * 0.78} ${r * 0.78} 0 1 1 ${r * 0.78} 0A${r * 0.78} ${r * 0.78} 0 1 1 ${-r * 0.78} 0"/></defs>
+    <g opacity=".72"><circle class="g-line" r="${r.toFixed(1)}" stroke-width="1.4"/><circle class="g-line" r="${(r * 0.56).toFixed(1)}" stroke-width="1"/>
+    <text class="g-dot" font-size="${(r * 0.26).toFixed(1)}" font-family="var(--sans, sans-serif)" letter-spacing="1"><textPath href="#${id}" startOffset="2%">LONDON · KUALA LUMPUR ·</textPath></text>
+    <text class="g-dot" font-size="${(r * 0.24).toFixed(1)}" font-family="var(--sans, sans-serif)" text-anchor="middle" dy="${(r * 0.09).toFixed(1)}">${date}</text>${waves}</g>`;
   return g;
 }
 

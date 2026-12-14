@@ -3,25 +3,7 @@
 // name opens that person.
 import { gsap } from './scroll';
 
-/** The deck: the cards wait in one pile, then are dealt into a fan across the stage as the track scrolls past. */
-function dealDeck() {
-  const deck = document.querySelector<HTMLElement>('[data-deck]');
-  const cards = [...(deck?.querySelectorAll<HTMLElement>('[data-deck-card]') ?? [])];
-  if (!deck || !cards.length || matchMedia('(max-width: 899px)').matches) return;
-  const n = cards.length, spread = 26; // degrees either side
-  const fan = (i: number) => {
-    const a = (i / (n - 1) - 0.5) * 2 * spread * Math.PI / 180, R = Math.min(innerWidth * 0.62, 900);
-    return { x: Math.sin(a) * R, y: (1 - Math.cos(a)) * R * 0.9 - 30, rotate: a * 180 / Math.PI * 0.9 };
-  };
-  const tl = gsap.timeline({ scrollTrigger: { trigger: deck, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
-  cards.forEach((c, i) => {
-    gsap.set(c, { x: 0, y: -i * 2, rotate: (i % 2 ? 1 : -1) * (2 + i), zIndex: n - i });
-    tl.to(c, { x: () => fan(i).x, y: () => fan(i).y, rotate: () => fan(i).rotate, zIndex: i + 1, duration: 1, ease: 'power2.inOut' }, i * 0.18);
-  });
-}
-
 export function initCommittee() {
-  dealDeck();
   document.addEventListener('take:open', e => {
     const d = e.target as HTMLDialogElement;
     const row = (e as CustomEvent).detail.row as HTMLElement | null;

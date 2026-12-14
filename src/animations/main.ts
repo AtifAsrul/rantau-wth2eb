@@ -13,16 +13,22 @@ import { initHistory } from './history';
 import { initTali } from './tali';
 import { initPointer } from './pointer';
 import { initCommittee } from './committee';
+import { initKiteLine } from './kiteline';
 import { initCrowd } from './crowd';
 import { initV5, heroIn } from './v5';
 import { initKite } from './kite';
+import { initHeroKite } from './herokite';
 import { initSeams } from './seams';
+import { initBloom } from './bloom';
+import { initHoverKit } from './hoverkit';
 
 const html = document.documentElement;
 
 if (reduceMotion()) {
   html.classList.remove('has-motion', 'has-world');
   initCrowd(); // one still frame of the street
+  initBloom(); // one still flower on hover
+  initHeroKite(); // one still kite
 } else {
   html.classList.add('has-motion');
   startScroll();
@@ -33,7 +39,7 @@ if (reduceMotion()) {
     // the 3D world loads after the intro has closed (parsing three.js mid-glide drops frames); without WebGL the sticky stages fold back to drawn lists
     const world = () => import('../webgl/start')
       .then(m => m.startWorld())
-      .catch(() => { html.classList.remove('has-world'); ScrollTrigger.refresh(); });
+      .catch(() => { html.classList.remove('has-world', 'f3-on'); ScrollTrigger.refresh(); });
     if (html.classList.contains('has-world')) {
       // and only once the hero has finished rising (~.6 s after the intro closes)
       if (html.classList.contains('has-preload')) document.addEventListener('rantau:intro-done', () => setTimeout(world, 650), { once: true });
@@ -47,6 +53,7 @@ if (reduceMotion()) {
   initProximity();
   initV5();
   initKite();
+  initHeroKite();
   initSeams();
   initBoard();
   initOdometers();
@@ -54,7 +61,10 @@ if (reduceMotion()) {
   initTali();
   initPointer();
   initCommittee();
+  initKiteLine();
   initCrowd();
+  initBloom();
+  initHoverKit();
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
 }

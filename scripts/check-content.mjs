@@ -14,6 +14,9 @@ const norm = s => s.replace(/\s+/g, ' ').trim();
 const text = norm(decode(html
   .replace(/<script[\s\S]*?<\/script>/gi, ' ')
   .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+  // inline emphasis (utils/emph.ts) sits inside a sentence: drop it without a space, ring drawing included
+  .replace(/<svg class="ring"[\s\S]*?<\/svg>/gi, '')
+  .replace(/<\/?(mark|em)\b[^>]*>/gi, '')
   .replace(/<[^>]+>/g, ' ')));
 
 const leaves = [];

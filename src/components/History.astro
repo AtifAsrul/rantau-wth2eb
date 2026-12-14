@@ -5,15 +5,21 @@
 import Doodle from './Doodle.astro';
 import { hand } from '../utils/hand';
 import { ukBox, gb, ni, pins } from '../art/uk';
+import { emph } from '../utils/emph';
 import c from '../../content.json';
 const h = c.history;
+// one or two phrases a milestone worth catching the eye on (utils/emph.ts)
+const marks: [string, 'hl' | 'red' | 'ring'][][] = [
+  [["'Rantau'", 'ring']], [['300 people', 'hl']], [['a network of associations', 'red']], [['Both are still running today.', 'hl']],
+  [['first British winter', 'red']], [['9,000 people', 'hl']], [['6,000 visitors', 'hl']], [['42 associations in 7 regional chapters', 'red']],
+];
 const chapters = c.about.chapters;
 const [vbW, vbH] = ukBox.split(' ').slice(2).map(Number);
 
 // one loop per milestone until the history sheet arrives (scripts/doodles/grid.py swaps these for its 8 tiles)
 const art: Record<number, string> = { 1998: 'tehtarik', 2001: 'kuali', 2006: 'tube', 2012: 'tablet', 2017: 'pelajar', 2020: 'kafe', 2023: 'satay', 2026: 'keluarga' };
 ---
-<section class="history section" id="history" data-seam="open" aria-labelledby="history-t">
+<section class="history section" id="history" data-seam="box" aria-labelledby="history-t">
   <div class="wrap grid hist__head">
     <h2 id="history-t" class="sec__t hist__t" data-chars>History</h2>
     <p class="sec__lead hist__intro">{h.intro}</p>
@@ -24,12 +30,12 @@ const art: Record<number, string> = { 1998: 'tehtarik', 2001: 'kuali', 2006: 'tu
       <p class="hist__roll" aria-hidden="true" data-year-roll>{String(h.milestones[0].year).split('').map(d => <span class="roll__d"><span>{d}</span></span>)}</p>
       <svg class="hist__line" aria-hidden="true" focusable="false" data-tali="history"><path pathLength="1" d="" /></svg>
       <ol class="miles" data-track-row>
-        {h.milestones.map(m => (
+        {h.milestones.map((m, i) => (
           <li class:list={['mile', { 'mile--map': m.year === 2006 }]} id={`y${m.year}`} data-year={m.year}>
             <div class="mile__art"><Doodle name={art[m.year]} block /></div>
             <p class="mile__year" {...hand(m.title, { max: 2.4 })}>{m.year}</p>
             <h3 class="mile__t">{m.title}</h3>
-            <p class="mile__b">{m.body}</p>
+            <p class="mile__b" set:html={emph(m.body, marks[i])} />
             {m.year === 2006 && (
               <figure class="ukmap" id="chapters" aria-labelledby="chapters-t">
                 <div class="ukmap__box">
@@ -68,7 +74,10 @@ const art: Record<number, string> = { 1998: 'tehtarik', 2001: 'kuali', 2006: 'tu
   .miles { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; display: grid; gap: var(--s-7); }
   .mile { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-2); align-items: start; }
   .mile__year { grid-column: 1 / 6; grid-row: 1 / 4; font-size: var(--t-4); line-height: .8; font-variant-numeric: lining-nums; }
-  .mile__art { grid-column: 9 / -1; grid-row: 1 / 4; max-width: 18rem; justify-self: end; }
+  .mile__art { grid-column: 9 / -1; grid-row: 1 / 4; max-width: 18rem; justify-self: end; position: relative; z-index: 1; }
+  /* the drawings are transparent line art: standing in front of a big year, its strokes would show through them.
+     A feathered paper halo knocks the year back behind each figure, with no edge to read as a box */
+  .mile__art::before { content: ''; position: absolute; inset: 4% 2%; z-index: -1; border-radius: 50%; background: var(--paper); filter: blur(22px); pointer-events: none; }
   .mile__t { grid-column: 6 / 9; font-size: var(--t-2); line-height: 1; }
   .mile__b { grid-column: 6 / 9; }
 
@@ -106,9 +115,11 @@ const art: Record<number, string> = { 1998: 'tehtarik', 2001: 'kuali', 2006: 'tu
 
   @media (max-width: 899px) {
 
-    .miles { gap: var(--s-6); }
-    .mile__year { grid-column: 1 / -1; grid-row: auto; font-size: var(--t-3); }
-    .mile__art { grid-column: 7 / -1; grid-row: 1; max-width: 9rem; }
+    .miles { gap: var(--s-5); }
+    /* the year runs big across the row and the figure steps in front of its tail, over the halo */
+    .mile { row-gap: var(--s-1); }
+    .mile__year { grid-column: 1 / -1; grid-row: 1; align-self: end; font-size: clamp(4rem, 22vw, 9rem); }
+    .mile__art { grid-column: 7 / -1; grid-row: 1; align-self: end; width: 100%; max-width: 12rem; margin-bottom: -.6rem; }
     .mile__t, .mile__b, .ukmap { grid-column: 1 / -1; }
     .pin__l { font-size: .75rem; }
     .pin:nth-child(4) .pin__l { order: -1; }

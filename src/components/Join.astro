@@ -8,7 +8,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 const dialogFor: Record<string, string> = { 'Become a member': 'dlg-join', Volunteer: 'dlg-volunteer', 'Affiliate your association': 'dlg-join', 'Partner with us': 'dlg-join' };
 const actionFor: Record<string, string> = { 'Become a member': c.about.hero_cta_secondary.label, Volunteer: 'Volunteer', 'Affiliate your association': 'Affiliate', 'Partner with us': 'Partner' };
 ---
-<section class="join section" id="join" data-seam="slide" aria-labelledby="join-t">
+<section class="join section" id="join" data-seam="stack" aria-labelledby="join-t">
   <div class="wrap grid join__head">
     <h2 id="join-t" class="sec__t join__t" data-chars>Get involved</h2>
   </div>

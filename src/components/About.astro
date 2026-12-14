@@ -1,27 +1,35 @@
 ---
-// About: the intro (summary, the cast walking under it), "rantau" as a dictionary entry, the description, then the
-// key facts beside a gasing uri that spins while you read them and lies down on its rim as you leave (webgl/gasing.ts).
+// About: the intro (summary, the cast walking under it, the description beside "rantau" as a dictionary entry), then
+// the key facts as an editorial bento: each figure gets a cell drawn to match it (an old trishaw man pedalling past
+// 1998, 42 dots for 42 associations, the 7 chapters on the map, a street of members walking by), with the gasing
+// spinning in its own open cell, no floor under it, only its shadow, and lying down as you leave (webgl/gasing.ts
+// reads #facts and [data-gasing-facts]). Only Shane's doodle loops here: the crowd cut-outs belong to the footer.
+// The rules, dots, map and walkers all arrive with the scroll (animations/v5.ts, factsIn).
 import Doodle from './Doodle.astro';
 import { gasing2d } from '../art/ink';
+import { ukBox, gb, ni, pins } from '../art/uk';
+import { emph } from '../utils/emph';
 import c from '../../content.json';
 const a = c.about;
+const [vbW, vbH] = ukBox.split(' ').slice(2).map(Number);
 
 // the people the summary names (students, families, professionals) walk on their own line under it, not in the text
 const cast = ['pelajar', 'keluarga', 'kerja'];
-
+// the members' street: walk-cycle loops, each walking in place while the street carries them along
+const street = ['keluarga', 'boba', 'kerja', 'skate', 'tube', 'gym'];
+const [year, assoc, chap, members, vol] = a.key_facts;
+const cell = { [year.value]: 'year', [assoc.value]: 'asso', [chap.value]: 'chap', [members.value]: 'memb', [vol.value]: 'vol' };
 ---
-<section class="about section" id="about" data-seam="fade" aria-labelledby="about-t">
+<section class="about section" id="about" data-seam="bend" aria-labelledby="about-t">
   <div class="wrap grid about__intro">
     <h2 id="about-t" class="sec__t">What is {a.name}</h2>
     <p class="about__sum" data-inkset>{a.summary}</p>
     <div class="about__cast" aria-hidden="true">{cast.map(n => <Doodle name={n} size={8} />)}</div>
-
-    <p class="about__desc ui-0" data-reveal>{a.description}</p>
-
+    <p class="about__desc ui-0" data-reveal set:html={emph(a.description, [['six students', 'red'], ['the biggest Malaysian festival in Europe', 'hl'], ['run by volunteers', 'ring']])} />
     <dl class="dict" data-reveal>
       <dt class="dict__word"><span class="dict__hw">rantau</span> <span class="pencil">(n.)</span></dt>
       <dd class="dict__malay"><em>{a.full_name_malay}</em></dd>
-      <dd class="dict__mean">{a.name_meaning}</dd>
+      <dd class="dict__mean" set:html={emph(a.name_meaning, [['Anak rantau', 'hl'], ['tens of thousands of us', 'red']])} />
       <dd class="dict__more ui-0 pencil">{a.full_name}. Founded {a.founded} · based in {a.based_in}.</dd>
     </dl>
   </div>
@@ -31,14 +39,30 @@ const cast = ['pelajar', 'keluarga', 'kerja'];
     <div class="spin__stage" data-spin-stage>
       <div class="wrap spin__in">
         <h3 id="facts-t" class="spin__t" data-chars>Key facts</h3>
-        <div class="spin__slot" data-gasing-facts aria-hidden="true"><span class="spin__2d" set:html={gasing2d} /></div>
-        <ol class="facts">
-          {a.key_facts.map((f, i) => (
-            <li class="fact">
-              <p class="fact__line"><span class="fact__v" data-count-to={f.value}>{f.value}</span> <span class="fact__l ui-0">{f.label}</span></p>
-            </li>
-          ))}
-        </ol>
+        <div class="bento">
+          <ol class="facts">
+            {a.key_facts.map(f => (
+              <li class={`b b--${cell[f.value]}`}>
+                <p class="b__fig"><span class="fact__v" data-count-to={f.value}>{f.value}</span> <span class="fact__l ui-0">{f.label}</span></p>
+                {cell[f.value] === 'year' && <span class="b__who" aria-hidden="true" data-fact-who><Doodle name="beca" block /></span>}
+                {cell[f.value] === 'asso' && <span class="dots" aria-hidden="true" data-dots>{Array.from({ length: Number(f.value) }, () => <span />)}</span>}
+                {cell[f.value] === 'chap' && (
+                  <span class="mini" aria-hidden="true">
+                    <svg viewBox={ukBox} focusable="false" data-mini-map><path d={gb} pathLength="1" /><path d={ni} pathLength="1" /></svg>
+                    {Object.values(pins).map(([x, y], i) => <span class="mini__pin" style={`--x:${(x / vbW * 100).toFixed(1)}%;--y:${(y / vbH * 100).toFixed(1)}%;--i:${i}`} />)}
+                  </span>
+                )}
+                {cell[f.value] === 'memb' && (
+                  <span class="street" aria-hidden="true" data-walkers>
+                    {street.map(n => <span class="street__p" data-walker><Doodle name={n} block /></span>)}
+                  </span>
+                )}
+                {cell[f.value] === 'vol' && <span class="b__art" aria-hidden="true" data-fact-art><Doodle name="satay" block /></span>}
+              </li>
+            ))}
+          </ol>
+          <div class="b b--top spin__slot" data-gasing-facts aria-hidden="true"><span class="spin__shadow" data-gasing-shadow /><span class="spin__2d" set:html={gasing2d} /></div>
+        </div>
       </div>
     </div>
   </div>
@@ -46,48 +70,101 @@ const cast = ['pelajar', 'keluarga', 'kerja'];
 
 <style>
   .about { padding-bottom: 0; }
-  .about__intro { row-gap: var(--s-6); align-items: start; }
+  /* the cast and the description share the left, the dictionary entry stands beside them: no dead band */
+  .about__intro { row-gap: var(--s-5); align-items: start; }
   .about__sum { grid-column: 1 / -1; font-size: clamp(2rem, 1.2rem + 2.6vw, 3.75rem); line-height: 1.08; letter-spacing: -.02em; max-width: 22em; }
-  .about__cast { grid-column: 1 / -1; min-width: 0; display: flex; gap: clamp(1.5rem, 5vw, 5rem); align-items: flex-end; margin-top: calc(var(--s-6) * -.6); }
+  .about__cast { grid-column: 1 / 8; grid-row: 3; min-width: 0; display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: var(--s-2); }
   .about__cast :global(.doodle) { margin: 0; vertical-align: baseline; }
-  .about__desc { grid-column: 3 / 8; max-width: 32em; }
-  .dict { grid-column: 9 / -1; display: grid; gap: var(--s-1); }
+  .about__desc { grid-column: 1 / 7; grid-row: 4; max-width: 34em; }
+  .dict { grid-column: 9 / -1; grid-row: 3 / 5; align-self: end; display: grid; gap: var(--s-1); }
   .dict__word { font-size: var(--t-2); line-height: 1; }
   .dict__malay { font-size: var(--t-1); }
   .dict__mean { margin-top: var(--s-1); line-height: 1.5; }
 
-  .spin { position: relative; margin-top: var(--s-7); }
+  .spin { position: relative; margin-top: var(--section); }
   .spin__stage { position: relative; }
-  .spin__in { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-5); padding-block: var(--s-6); }
-  .spin__t { grid-column: 1 / -1; font-size: clamp(3rem, 1.5rem + 5vw, 7.5rem); line-height: .9; letter-spacing: -.03em; }
-  .spin__slot { grid-column: 7 / -1; grid-row: 1 / 3; align-self: center; width: 100%; max-width: 30rem; justify-self: end; color: var(--ink); }
+  .spin__in { position: relative; display: grid; row-gap: var(--s-4); padding-block: var(--s-6); }
+  .spin__t { font-size: clamp(2.75rem, 1.5rem + 3.4vw, 5.5rem); line-height: .9; letter-spacing: -.03em; }
+
+  /* the bento: hairline rules between cells, no fills (the 3D gasing draws behind the page, through its cell) */
+  /* the rules are drawn lines (pseudo-elements), not borders, so they can draw themselves on with the scroll (--ln) */
+  .bento {
+    --rule-c: var(--ink); --ln: 1;
+    position: relative;
+    display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr; grid-template-rows: repeat(2, minmax(13rem, 1fr));
+    grid-template-areas: "year top asso asso" "memb top chap vol";
+  }
+  .bento::before, .bento::after { content: ''; position: absolute; z-index: 1; left: 0; top: 0; background: var(--rule-c); pointer-events: none; }
+  .bento::before { width: 100%; height: 1px; transform: scaleX(var(--ln)); transform-origin: left; }
+  .bento::after { width: 1px; height: 100%; transform: scaleY(var(--ln)); transform-origin: top; }
+  .facts { display: grid; grid-area: 1 / 1 / -1 / -1; grid-template-columns: subgrid; grid-template-rows: subgrid; }
+  .b { position: relative; min-width: 0; overflow: clip; display: grid; align-content: space-between; gap: var(--s-2); padding: clamp(1rem, .6rem + 1vw, 1.5rem); }
+  .b::before, .b::after { content: ''; position: absolute; z-index: 1; background: var(--rule-c); pointer-events: none; }
+  .b::before { left: 0; right: 0; bottom: 0; height: 1px; transform: scaleX(var(--ln)); transform-origin: left; }
+  .b::after { top: 0; bottom: 0; right: 0; width: 1px; transform: scaleY(var(--ln)); transform-origin: top; }
+  .b--year { grid-area: year; } .b--asso { grid-area: asso; } .b--chap { grid-area: chap; } .b--memb { grid-area: memb; } .b--vol { grid-area: vol; } .b--top { grid-area: top; }
+  .b__fig { position: relative; z-index: 1; display: grid; gap: .35em; max-width: none; }
+  .fact__v { font: 400 clamp(3rem, 1.6rem + 3.6vw, 6rem) / .85 var(--serif); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .fact__v :global(.dg) { display: inline-block; }
+  .b--year .fact__v { font-size: clamp(4.5rem, 2rem + 7vw, 10rem); }
+  .fact__l { max-width: 14em; }
+
+  /* 1998: an old trishaw man pedals across his own year (reel: a person breaking the big type) */
+  .b--year { align-content: end; }
+  .b__who { position: absolute; z-index: 2; right: -4%; bottom: 2%; width: min(52%, 15rem); pointer-events: none; }
+
+  /* 42 associations: one dot each, inked in as the cell arrives */
+  .dots { display: grid; grid-template-columns: repeat(14, 1fr); gap: .45rem; align-self: end; max-width: 26rem; }
+  .dots span { aspect-ratio: 1; border-radius: 50%; background: var(--ink); }
+  .dots span:nth-child(7n) { background: var(--red); }
+
+  /* 7 chapters on the map */
+  .b--chap { grid-template-columns: 1fr; }
+  .mini { position: absolute; right: 7%; bottom: 7%; height: 50%; aspect-ratio: 360.4 / 545.2; }
+  .mini svg { width: 100%; height: 100%; }
+  .mini path { fill: none; stroke: var(--ink); stroke-width: 2.4; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: var(--draw, 0); }
+  .mini__pin { position: absolute; left: var(--x); top: var(--y); width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: var(--red); }
+
+  /* 5,800+ members: people walking in place while the street slides them along (v5.ts wraps each one round) */
+  .street { position: relative; display: flex; align-items: flex-end; gap: 0; overflow: clip; height: clamp(7rem, 4.5rem + 5vw, 11rem); margin-inline: calc(-1 * clamp(1rem, .6rem + 1vw, 1.5rem)); }
+  .street__p { flex: none; height: 100%; aspect-ratio: 1; }
+  :global(.has-motion) .street__p { position: absolute; left: 0; bottom: 0; }
+
+  .b__art { position: absolute; right: 4%; bottom: 4%; width: 58%; }
+  .b__art :global(.doodle) { width: 100%; height: auto; }
+
+  /* the gasing's cell: the 2D drawing until the 3D world takes over */
+  .b--top { display: grid; place-items: center; color: var(--ink); }
+  .spin__2d { width: 72%; }
   .spin__2d :global(svg) { display: block; width: 100%; height: auto; overflow: visible; }
-  :global(.world-on) .spin__2d { visibility: hidden; }
-  .facts { grid-column: 1 / 7; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5) var(--s-4); align-content: center; }
-  .fact { display: grid; gap: .15rem; }
-  .fact:first-child { grid-column: 1 / -1; } /* five facts: the founding year gets the full row */
-  .fact__line { display: grid; gap: .3em; max-width: none; }
-  .fact__v { font: 400 clamp(3.5rem, 1.8rem + 4.5vw, 6.5rem) / .85 var(--serif); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  /* open cell: no rule under the top, so it spins on nothing but its own shadow */
+  .b--top::before { display: none; }
+  /* the shadow under the tip: halftone ink, an ellipse that tightens as the top stands and stretches as it lies down
+     (gasing.ts writes --gx, --sx, --so each frame; the 2D drawing leaves it at rest) */
+  .spin__shadow { position: absolute; left: 50%; top: calc(50% + var(--ty, 37%)); width: 46%; aspect-ratio: 5 / 1; margin: -4.6% 0 0 -23%; border-radius: 50%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Ccircle cx='2.5' cy='2.5' r='1.15' fill='%230B1033'/%3E%3C/svg%3E");
+    transform: translateX(var(--gx, 0px)) scale(var(--sx, .7), var(--sz, 1)); opacity: var(--so, 1); pointer-events: none; }
+  :global(.world-on) .spin__2d, :global(.world-on) .spin__shadow { visibility: hidden; }
 
   /* with the 3D world running, the stage holds still for two screens while the top spins, slows and lies down */
   :global(.has-world) .spin { height: 230svh; }
   :global(.has-world) .spin__stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
-  :global(.has-world) .spin__in { height: 100%; align-content: center; padding-block: calc(var(--bar) + var(--s-3)) var(--s-4); }
-  :global(.has-world) .spin__t { grid-column: 1 / 7; grid-row: 1; }
-  :global(.has-world) .facts { grid-row: 2; }
-  :global(.has-world) .spin__slot { grid-column: 7 / -1; grid-row: 1 / 3; aspect-ratio: 1; }
+  :global(.has-world) .spin__in { height: 100%; grid-template-rows: auto minmax(0, 1fr); align-content: stretch; padding-block: calc(var(--bar) + var(--s-3)) var(--s-4); }
 
   @media (max-width: 767px) {
-    .about__sum, .dict, .about__desc { grid-column: 1 / -1; grid-row: auto; }
-    .spin__t, .facts { grid-column: 1 / -1; }
-    .spin__slot { grid-column: 1 / -1; grid-row: auto; max-width: 22rem; justify-self: center; }
-    .facts { grid-column: 1 / -1; }
-    :global(.has-world) .spin__t { grid-column: 1 / -1; }
-    :global(.has-world) .spin__in { align-content: start; padding-bottom: calc(var(--s-4) + 4.5rem); }
-    :global(.has-world) .spin__slot { grid-column: 1 / -1; grid-row: 2; height: 30svh; width: auto; aspect-ratio: auto; }
-    :global(.has-world) .facts { grid-column: 1 / -1; grid-row: 3; gap: var(--s-3); }
-    .fact__v { font-size: clamp(2.6rem, 10vw, 3.5rem); }
-    .about__cast { gap: 1rem; }
+    .about__sum, .about__cast, .dict, .about__desc { grid-column: 1 / -1; grid-row: auto; }
+    .about__cast { justify-content: space-around; }
     .about__cast :global(.doodle) { height: min(6rem, 26vw); } /* the inline --s is for wide screens */
+    .bento { grid-template-columns: 1fr 1fr; grid-template-rows: none; grid-auto-rows: minmax(9.5rem, auto);
+      grid-template-areas: "year year" "asso chap" "memb memb" "vol top"; }
+    .b--year { min-height: 14rem; }
+    .b--top::before { display: block; }
+    .fact__v { font-size: clamp(2.6rem, 11vw, 3.5rem); }
+    .b--year .fact__v { font-size: clamp(4rem, 19vw, 6rem); }
+    .dots { grid-template-columns: repeat(7, 1fr); gap: .3rem; }
+    /* phones scroll the bento through; the gasing follows its cell and still lies down as the track ends */
+    :global(.has-world) .spin { height: auto; }
+    :global(.has-world) .spin__stage { position: relative; height: auto; overflow: visible; }
+    :global(.has-world) .spin__in { height: auto; padding-block: var(--s-4); }
   }
 </style>

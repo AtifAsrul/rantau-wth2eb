@@ -1,83 +1,96 @@
-// The hero kite (Shane's sketch): it lifts off the top of the hill trail as you scroll, arcs over RANTAU with its
-// string round the U, and settles above the word's right side. Every point hangs off the word, so it lives in the
-// hero's sky and scrolls away with it; once the hero is gone it is hidden and costs nothing.
-import { gsap, scrollVelocity } from './scroll';
-import { clamp } from '../utils/math';
+// The kite that carries you: a huge layang-layang, the same diamond as the logo, as the in-page jump. Click any
+// in-page link (the menu, the buttons, "back to the top") and the kite swoops in from the bottom left, growing as it
+// comes at you until its sail fills the screen; the page jumps behind it; it sweeps on up and away and its tail
+// uncovers the place you asked for.
+// Reduced motion: main.ts never calls this, so links simply jump.
+import { gsap, ScrollTrigger, getLenis, setJumper } from './scroll';
 
-type V = [number, number];
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const mix = (a: V, b: V, t: number): V => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
-const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const bez = (p: V[], t: number): V => {
-  const u = 1 - t;
-  return [0, 1].map(i => u * u * u * p[0][i] + 3 * u * u * t * p[1][i] + 3 * u * t * t * p[2][i] + t * t * t * p[3][i]) as V;
+// drawn in a 400 × 470 box: the sail is the diamond (200,10) (390,150) (200,360) (10,150), the spars cross at COVER
+const W = 400, H = 470;
+const COVER = [200, 168];
+const HALF = { side: 186, up: 150 }; // the diamond's reach from COVER that a screen rectangle must fit inside
+const TAIL = 300;                    // how far the tail hangs below COVER
+
+const FLOWER = 'M111.0 59.5A9 9 0 1 0 129.0 59.5A9 9 0 1 0 111.0 59.5ZM121.0 66.8A9 9 0 1 0 139.0 66.8A9 9 0 1 0 121.0 66.8ZM117.2 78.5A9 9 0 1 0 135.2 78.5A9 9 0 1 0 117.2 78.5ZM104.8 78.5A9 9 0 1 0 122.8 78.5A9 9 0 1 0 104.8 78.5ZM101.0 66.8A9 9 0 1 0 119.0 66.8A9 9 0 1 0 101.0 66.8Z';
+const flower = (x: number, y: number, s: number) =>
+  `<g transform="translate(${x} ${y}) scale(${s}) translate(-120 -70)"><path d="${FLOWER}" fill="var(--red)"/><circle cx="120" cy="70" r="3.8" fill="var(--paper)"/></g>`;
+
+function drawing() {
+  const ink = 'var(--ink)', paper = 'var(--paper)', red = 'var(--red)';
+  // pucuk rebung teeth along the cross spar, the songket border a kite maker paints on
+  const teeth = Array.from({ length: 11 }, (_, i) => { const x = 40 + i * 32; return `<path d="M${x - 8} 150L${x} 136L${x + 8} 150Z" fill="${ink}"/>`; }).join('');
+  const bows = [372, 404, 436].map((y, i) => { const x = 200 + Math.sin(i * 1.7) * 18; return `<path d="M${x} ${y}l-16 -9v18zM${x} ${y}l16 -9v18z" fill="${red}"/>`; }).join('');
+  return `
+  <svg viewBox="0 0 ${W} ${H}" focusable="false" aria-hidden="true">
+    <defs><pattern id="kite-dots" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="4" cy="4" r="1.5" fill="${ink}"/></pattern></defs>
+    <g data-kite-tail><path d="M200 360C188 384 214 404 200 424S190 452 204 466" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>${bows}</g>
+    <path d="M200 10L390 150L200 360L10 150Z" fill="${paper}" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M200 10L10 150L200 360Z" fill="${ink}"/>
+    <path d="M200 150L390 150L200 360Z" fill="url(#kite-dots)"/>
+    <path d="M200 10V360M10 150C80 134 320 134 390 150" fill="none" stroke="${paper}" stroke-width="5"/>
+    <path d="M200 150L390 150" stroke="${ink}" stroke-width="4"/>
+    ${teeth}
+    ${flower(200, 168, 1.9)}
+  </svg>`;
+}
+
+const make = () => {
+  const el = document.createElement('div');
+  el.className = 'kitefly';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = drawing();
+  document.body.append(el);
+  gsap.set(el, { autoAlpha: 0, transformOrigin: `${COVER[0]}px ${COVER[1]}px` });
+  return el;
 };
+/** place the kite so its COVER point sits at screen (x, y), scaled s, turned r degrees */
+const place = (x: number, y: number, s: number, r: number) => ({ x: x - COVER[0], y: y - COVER[1], scale: s, rotation: r });
+/** the scale at which the screen rectangle fits inside the diamond: w/a + h/b ≤ 1 */
+const coverScale = () => 1.1 * ((innerWidth / 2) / HALF.side + (innerHeight / 2) / HALF.up);
 
-/** Where the kite is this frame, for the 3D kite (webgl/kite.ts) to draw itself in the same place. */
-export const kiteState = { x: 0, y: 0, size: 0, rot: 0, bank: 0, landed: 0 };
+let flying = false, kite: HTMLDivElement | undefined;
+function flyTo(target: HTMLElement) {
+  const lenis = getLenis();
+  const go = () => {
+    if (lenis) lenis.scrollTo(target, { offset: -64, immediate: true, force: true });
+    else target.scrollIntoView();
+    ScrollTrigger.update();
+  };
+  if (flying) { go(); return; }
+  flying = true;
+  const k = kite ??= make(), vw = innerWidth, vh = innerHeight, S = coverScale();
+  // the tail has to clear the top of the screen on the way out
+  const outY = -vh / 2 - (TAIL + 40) * S * 1.15 - vh * 0.1;
+  gsap.timeline({ onComplete: () => { gsap.set(k, { autoAlpha: 0 }); flying = false; } }).timeScale((window as { __kiteSpeed?: number }).__kiteSpeed ?? 1) // the capture scripts slow it down to look at it
+    .set(k, { autoAlpha: 1, ...place(-vw * 0.2, vh * 1.25, S * 0.06, -38) })
+    // in: across from the bottom left, growing faster and faster as it comes at you, levelling out
+    .to(k, { x: place(vw / 2, 0, 0, 0).x, duration: 0.55, ease: 'power2.out' }, 0)
+    .to(k, { y: place(0, vh / 2, 0, 0).y, duration: 0.55, ease: 'power3.out' }, 0)
+    .to(k, { scale: S, duration: 0.55, ease: 'expo.in' }, 0)
+    .to(k, { rotation: -3, duration: 0.55, ease: 'power2.out' }, 0)
+    .to(k.querySelector('[data-kite-tail]'), { rotation: 8, transformOrigin: '50% 0%', duration: 0.3, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 0)
+    // covered: the page moves behind it
+    .call(() => {
+      go();
+      history.replaceState(null, '', `#${target.id}`);
+      if (!target.matches('a, button, input, select, textarea, [tabindex]')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    }, undefined, 0.58)
+    // out: on up past you, a little bigger, its tail sweeping up the screen to let the new place through
+    .to(k, { y: place(0, vh / 2, 0, 0).y + outY, x: place(vw * 0.62, 0, 0, 0).x, scale: S * 1.15, rotation: 9, duration: 0.7, ease: 'power2.in' }, 0.64);
+}
 
 export function initKite() {
-  const root = document.querySelector<HTMLElement>('[data-kite]');
-  const body = root?.querySelector<HTMLElement>('[data-kite-body]');
-  const line = root?.querySelector<SVGPathElement>('[data-kite-string] path');
-  const hero = document.getElementById('top');
-  const word = document.querySelector<HTMLElement>('[data-hero-word]');
-  const trail = document.querySelector<SVGPathElement>('[data-kite-anchor]');
-  if (!root || !body || !line || !hero || !word || !trail) return;
-
-  // live screen-space points: the arc hangs off the word wherever the word has scrolled to, so it never leaves the screen
-  let W = innerWidth, H = innerHeight, size = body.offsetWidth;
-  addEventListener('resize', () => { W = innerWidth; H = innerHeight; size = body.offsetWidth; });
-  const L = trail.getTotalLength();
-  const at = (d: number): V => {
-    const m = trail.getScreenCTM(), q = trail.getPointAtLength(d);
-    const r = m ? new DOMPoint(q.x, q.y).matrixTransform(m) : new DOMPoint(W * 0.1, H);
-    return [r.x, r.y];
-  };
-
-  let t = 0, time = 0, sway = 0, last: V = [0, 0];
-  gsap.ticker.add((_, dtMs) => {
-    const dt = Math.min(dtMs, 50) / 1000;
-    time += dt;
-    const hr = hero.getBoundingClientRect(), wr = word.getBoundingClientRect();
-    const p = clamp(-hr.top / Math.max(1, hr.height * 0.6), 0, 1); // the climb is done by 60% of the hero
-    t += (p - t) * (1 - Math.exp(-dt / 0.12)); // a little lag, like a kite on a line
-    const vel = clamp(scrollVelocity() / 30, -1, 1);
-    sway += (vel - sway) * (1 - Math.exp(-dt / 0.25));
-
-    // where it flies: off the top of the hill trail, up and over the word, to a resting spot above its right side.
-    // Every point hangs off the word, so the kite stays in the hero's sky and scrolls away with it (no page-long ride)
-    if (hr.bottom < -H * 0.2) { // hero gone: park, hide, and let the 3D kite skip its frame
-      if (body.style.visibility !== 'hidden') { kiteState.size = 0; body.style.visibility = 'hidden'; line.setAttribute('d', ''); }
-      return;
-    }
-    body.style.visibility = '';
-    // the kite and its string live in the hero's sky: nothing of them shows below the hero's bottom edge
-    root.style.clipPath = `inset(0 0 ${Math.max(0, H - hr.bottom).toFixed(0)}px 0)`;
-    const lift = at(L), hand = at(0);
-    // it rides above the word and leaves through the top of the screen with the hero, string trailing after it
-    const rest: V = [wr.right - wr.width * 0.04, wr.top - Math.min(H * 0.26, wr.height * 1.1)];
-    const P: V[] = [lift, [wr.left + wr.width * 0.15, wr.top - H * 0.12], [wr.left + wr.width * 0.7, wr.top - H * 0.32], rest];
-    const pos: V = bez(P, t);
-
-    // life: wind, not jitter. A slow bob and lean that grow as it gains height, and a lean into the climb
-    const up = smooth(0, 0.25, t);
-    pos[0] += Math.sin(time * 0.7) * 10 * up;
-    pos[1] += Math.sin(time * 1.1) * 7 * up;
-    const dx = pos[0] - last[0];
-    last = pos;
-    const rot = clamp(dx * 0.35, -12, 12) + sway * 6 + Math.sin(time * 0.9) * 4 * up;
-    const bank = 1 - Math.min(0.2, Math.abs(sway) * 0.15 + Math.abs(dx) * 0.003);
-    gsap.set(body, { x: pos[0] - size / 2, y: pos[1] - size * 0.3, rotate: rot, scaleX: bank });
-    Object.assign(kiteState, { x: pos[0], y: pos[1], size, rot, bank: sway * 16 + clamp(dx * 0.5, -14, 14), landed: 0 });
-
-    // the string: tail to the hand at the foot of the trail, with a soft sag; while the kite is over the word it
-    // loops round the U's foot (Shane's sketch), then lets go of it as the kite settles
-    const ang = rot * Math.PI / 180, tail: V = [pos[0] - Math.sin(ang) * size * 0.4, pos[1] + Math.cos(ang) * size * 0.4];
-    const uFoot: V = [wr.right - wr.width * 0.06, wr.bottom - wr.height * 0.1];
-    const roundU = smooth(0.15, 0.4, t) * (1 - smooth(0.7, 0.95, t));
-    const round = mix(mix(tail, hand, 0.6), uFoot, roundU);
-    const sag: V = [lerp(tail[0], hand[0], 0.25), lerp(tail[1], hand[1], 0.25) + 30];
-    line.setAttribute('d', `M${tail[0].toFixed(1)} ${tail[1].toFixed(1)}C${sag[0].toFixed(1)} ${sag[1].toFixed(1)} ${round[0].toFixed(1)} ${round[1].toFixed(1)} ${hand[0].toFixed(1)} ${hand[1].toFixed(1)}`);
+  setJumper(flyTo);
+  // every in-page link that isn't a control of its own (dialog openers, the menu's links, which call scrollToTarget)
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (!a || a.matches('[data-dialog], [data-menu-link], [aria-controls]')) return;
+    const id = a.getAttribute('href')!.slice(1);
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    e.preventDefault();
+    flyTo(target);
   });
 }

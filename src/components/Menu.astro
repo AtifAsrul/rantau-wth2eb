@@ -157,7 +157,12 @@ const groups = [
   .mldm_toggle[aria-expanded="true"] .mldm_toggle_icon--hand .mt-close { opacity: 1; rotate: 0deg; scale: 1; }
   .mldm_toggle { position: relative; inset: auto; z-index: 60; color: var(--ink); font: 500 var(--t-s) var(--sans); }
   .mldm_overlay { z-index: 50; }
-  .mldm_scrim { background-color: rgb(236 234 228 / .72); }
+  /* the page is put away behind a solid sheet while the menu is open: nothing of the hero shows round the panels */
+  .mldm_scrim { background-color: var(--paper-2); }
+  @media (min-width: 768px) {
+    .mldm_panel_primary { width: min(46vw, 40rem); }
+    .mldm_panel_secondary { left: calc(1rem + min(46vw, 40rem) + .5rem); width: min(30vw, 24rem); }
+  }
   .mldm_panel { background-color: var(--paper); box-shadow: 0 0 0 1px var(--paper-2); }
   .mldm_primary { color: var(--pencil); }
   .mldm_primary_label { font: 400 clamp(2.4rem, 1.8rem + 2vw, 3.4rem) / 1 var(--serif); }

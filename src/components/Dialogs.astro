@@ -50,8 +50,12 @@ const dialogs = [
     const pretend = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-pretend]');
     if (pretend) {
       const d = pretend.closest('dialog')!, stage = d.querySelector<HTMLElement>('[data-garden-stage]'), input = d.querySelector<HTMLInputElement>('[data-garden-in]');
-      const show = () => { (d.querySelector('.dlg__done') as HTMLElement).hidden = false; if (input) input.value = ''; pretend.disabled = false; };
+      // the label swaps through a soft blur while the letter goes (reel: text state swap)
+      const label = pretend.dataset.label ??= pretend.textContent ?? '';
+      const swap = (t: string) => pretend.animate([{ filter: 'blur(0)', opacity: 1 }, { filter: 'blur(4px)', opacity: 0 }], { duration: 120 }).finished.then(() => { pretend.textContent = t; pretend.animate([{ filter: 'blur(4px)', opacity: 0 }, { filter: 'blur(0)', opacity: 1 }], { duration: 160 }); });
+      const show = () => { (d.querySelector('.dlg__done') as HTMLElement).hidden = false; if (input) input.value = ''; pretend.disabled = false; swap(label); };
       pretend.disabled = true;
+      swap('Sending\u2026');
       if (stage && input?.value.trim()) sendAway(stage).then(show); else show();
     }
   });

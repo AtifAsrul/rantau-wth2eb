@@ -2,11 +2,11 @@
 import { createWorld } from './world';
 import { gasing } from './gasing';
 import { tingkat } from './tingkat';
+import { festival } from './festival';
 import { ScrollTrigger } from '../animations/scroll';
 import gasingSpec from '../vendor/animemake/specs/gasing.anime.js';
 import tingkatSpec from '../vendor/animemake/specs/tingkat.anime.js';
-import kiteSpec from '../vendor/animemake/specs/kite.anime.js';
-import { kite3d } from './kite';
+import festivalSpec from '../vendor/animemake/specs/festival.anime.js';
 
 // Each object's build is ~20 ms of geometry: one at a time in idle time, so nothing on screen stalls (built in one
 // go it was a 60+ ms freeze, right as the intro's word landed)
@@ -18,9 +18,8 @@ export async function startWorld() {
   try {
     if (document.getElementById('facts')) { await idle(); world.add(gasingSpec, gasing); }
     if (document.getElementById('highlights')) { await idle(); world.add(tingkatSpec, tingkat); }
-    // the 3D kite on wide screens; phones keep the drawn one (lighter, and it reads better small). Last, so the
-    // drawn kite hands over (world-on below) in the same frame the 3D one starts growing in
-    if (document.querySelector('[data-kite]') && matchMedia('(min-width: 900px)').matches) { await idle(); world.add(kiteSpec, kite3d); document.documentElement.classList.add('kite-3d'); }
+    // the festival field only runs where its sticky track does (wide screens; festival.ts sets f3-on)
+    if (document.documentElement.classList.contains('f3-on')) { await idle(); world.add(festivalSpec, festival); }
   } catch (e) {
     world.destroy(); // no orphan canvas or ticker behind the fallback
     throw e;
@@ -33,8 +32,8 @@ export async function startWorld() {
   mq.addEventListener('change', () => {
     if (!mq.matches) return;
     world.destroy();
-    html.classList.remove('world-on', 'has-world');
-    document.querySelectorAll<HTMLElement>('[data-fact], [data-tier]').forEach(el => { el.style.opacity = el.style.transform = el.style.pointerEvents = el.style.userSelect = ''; });
+    html.classList.remove('world-on', 'has-world', 'f3-on');
+    document.querySelectorAll<HTMLElement>('[data-fact], [data-tier]').forEach(el => { el.style.opacity = el.style.transform = el.style.pointerEvents = el.style.userSelect = ''; el.inert = false; });
     ScrollTrigger.refresh();
   }, { once: true });
   return world;
